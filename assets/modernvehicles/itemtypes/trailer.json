@@ -2,11 +2,16 @@
 	code: "trailer",
 	class: "ItemDirtBike",
 	variantgroups: [
-		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black"] }
+		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black", "rusty", "patchwork"] }
 	],
 	shape: { base: "modernvehicles:entity/trailer", ignoreElements: ["LightsOn*", "BrakeOn*", "Loaded*"] },
+	shapeByType: { "*-patchwork": {}, "*": { ignoreElements: ["Patchwork*"] } },
 	textures: {
 		"paint": { base: "modernvehicles:entity/vehicle/trailer-paint-{color}" }
+	},
+	texturesByType: {
+		"*-rusty": { "base": { base: "modernvehicles:entity/vehicle/trailer-base-rusty" } },
+		"*-patchwork": { "base": { base: "modernvehicles:entity/vehicle/trailer-base-rusty" } }
 	},
 	attributes: {
 		rotateWhenFalling: false,

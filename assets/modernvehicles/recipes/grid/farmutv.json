@@ -26,5 +26,33 @@
 		width: 3,
 		height: 3,
 		output: { type: "item", code: "modernvehicles:farmutv-red" }
+	},
+	{
+		// A rusty gear instead of the leather: the rusty one
+		ingredientPattern: "SLS,WGW,CGC",
+		ingredients: {
+			"L": { type: "item", code: "game:gear-rusty" },
+			"S": { type: "item", code: "game:metalplate-steel", quantity: 2 },
+			"W": { type: "item", code: "game:plank-*" },
+			"C": { type: "item", code: "game:metalchain-steel" },
+			"G": { type: "item", code: "game:gear-temporal" }
+		},
+		width: 3,
+		height: 3,
+		output: { type: "item", code: "modernvehicles:farmutv-rusty" }
+	},
+	{
+		// A board instead of the leather: the one patched up from scrap
+		ingredientPattern: "SLS,WGW,CGC",
+		ingredients: {
+			"L": { type: "item", code: "game:plank-*" },
+			"S": { type: "item", code: "game:metalplate-steel", quantity: 2 },
+			"W": { type: "item", code: "game:plank-*" },
+			"C": { type: "item", code: "game:metalchain-steel" },
+			"G": { type: "item", code: "game:gear-temporal" }
+		},
+		width: 3,
+		height: 3,
+		output: { type: "item", code: "modernvehicles:farmutv-patchwork" }
 	}
 ]

@@ -317,6 +317,13 @@ namespace DirtBike.Sim
                         Tile b = Make(tx >> 2, tz >> 2, bl.Edge);
                         if (Shut(b)) break;
                         int j = (tz & 3) * N + (tx & 3);
+                        // onto a crest that already stands out it does not go: it rolls on to the next cell
+                        if (d < 1.2 && b.Ground.Top + b.H[j] > bl.Edge + BladeHeight)
+                        {
+                            int ex = (int)Math.Floor((qx + hx * Cell) * N), ez = (int)Math.Floor((qz + hz * Cell) * N);
+                            Tile next = Make(ex >> 2, ez >> 2, bl.Edge);
+                            if (!Shut(next) && next.Ground.Top + next.H[(ez & 3) * N + (ex & 3)] < b.Ground.Top + b.H[j] - 0.02) continue;
+                        }
                         double fits = Math.Min(over, most - b.Ground.Top - b.H[j]);
                         if (fits < over) Jam += (over - Math.Max(0, fits)) * Area;
                         if (fits > 0) Shift(a, i, b, j, fits);
@@ -346,7 +353,7 @@ namespace DirtBike.Sim
         /// <summary>Whatever is steeper than it can stand runs down, one pass over all pairs of neighbouring cells.</summary>
         void Slump(double dt, bool push)
         {
-            double k = 0.5 * (1 - Math.Exp(-dt * 26));
+            double calm = 0.5 * (1 - Math.Exp(-dt * 26)), busy = 0.5 * (1 - Math.Exp(-dt * 60));     // dirt under the blade runs quicker
             double top = bl.Edge + BladeHeight;
             int count = list.Count;
             for (int n = 0; n < count; n++)
@@ -358,7 +365,9 @@ namespace DirtBike.Sim
                 bool near = off < (HalfWidth + 2) * (HalfWidth + 2);
                 double tan = earth.Repose(a.Main) * (near && push && working ? 0.8 : 1);   // dirt on the move runs further than dirt at rest
                 // the ridge beside a finished lane has a firm face: it does not run back into it
-                Ahead(a.X + 0.5, a.Z + 0.5, out double aw);
+                double au = Ahead(a.X + 0.5, a.Z + 0.5, out double aw);
+                bool rolls = near && push && working && au < 1.6 && Math.Abs(aw) < HalfWidth + 1.3;     // past the ends of the blade too: that is where it piles up fastest
+                double k = near && push && working ? busy : calm;
                 bool ridge = off < (HalfWidth + 5) * (HalfWidth + 5) && push && Math.Abs(aw) > HalfWidth + 0.05;
                 for (int i0 = 0; i0 < N * N; i0++)
                 {
@@ -368,6 +377,8 @@ namespace DirtBike.Sim
                     {
                         int dx = Dx[d], dz = Dz[d], jx = ix + dx, jz = iz + dz;
                         double steep = tan * (d < 4 ? Cell : Cell * 1.41421356), ha = a.Ground.Top + a.H[i];
+                        // nothing holds what rides above the blade: it rolls out flat instead of standing up in teeth
+                        if (rolls && ha > top) steep *= 0.1;
                         Tile b = a;
                         if ((jx | jz) < 0 || jx >= N || jz >= N)
                         {

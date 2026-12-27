@@ -25,6 +25,14 @@ returns a slot per texel (0 own, 1 primary, 2 secondary, 3 accent, 4 dark, 5 whi
 Each face gets its own texels with noise, bevel highlights, wear, dirt and ray-traced occlusion. Faces buried in boxes of the same
 group are dropped. `isolate=` must list the spinning wheel groups.
 
+## Finishes (finish.py)
+Besides the six colours every vehicle gets two weathered finishes, `rusty` and `patchwork`; `build_vehicles.py` makes them along the way.
+Per vehicle there are only the faded colours (`RUSTY`), the donor machines of the panels (`PATCHWORK`) and the painted number (`NUMBER`).
+Sheets: `-base-rusty` (used by both), `-paint-rusty`, `-paint-patchwork` and `-patch`, the extra parts of the patchwork finish: plates, planks,
+tape, odd rims, a taped lamp. Those parts sit in groups `Patchwork<host group>`; entity and item types hide them for all other finishes with
+`shapeByType: { "*-patchwork": {}, "*": { ignoreElements: ["Patchwork*"] } }`. A new vehicle needs that line and the `texturesByType` below it.
+Panels are told apart by the names of the parts (up to the first `_`). `render.py --color rusty|patchwork` shows them.
+
 ## Joints and animations: the contract with src/DirtBikeRenderer.cs
 Unused ones may be left out; the renderer skips missing animations.
 

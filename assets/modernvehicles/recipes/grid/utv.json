@@ -24,5 +24,31 @@
 		width: 3,
 		height: 3,
 		output: { type: "item", code: "modernvehicles:utv-red" }
+	},
+	{
+		// A rusty gear instead of the leather: the rusty one
+		ingredientPattern: "SLS,GSG,CGC",
+		ingredients: {
+			"L": { type: "item", code: "game:gear-rusty" },
+			"S": { type: "item", code: "game:metalplate-steel", quantity: 2 },
+			"C": { type: "item", code: "game:metalchain-steel" },
+			"G": { type: "item", code: "game:gear-temporal" }
+		},
+		width: 3,
+		height: 3,
+		output: { type: "item", code: "modernvehicles:utv-rusty" }
+	},
+	{
+		// A board instead of the leather: the one patched up from scrap
+		ingredientPattern: "SLS,GSG,CGC",
+		ingredients: {
+			"L": { type: "item", code: "game:plank-*" },
+			"S": { type: "item", code: "game:metalplate-steel", quantity: 2 },
+			"C": { type: "item", code: "game:metalchain-steel" },
+			"G": { type: "item", code: "game:gear-temporal" }
+		},
+		width: 3,
+		height: 3,
+		output: { type: "item", code: "modernvehicles:utv-patchwork" }
 	}
 ]

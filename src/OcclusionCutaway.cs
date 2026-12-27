@@ -246,16 +246,16 @@ namespace DirtBike
         // ------------------------------------------------------------------ per frame
 
         static bool requested;
-        static double reqX, reqY, reqZ;
+        static double reqX, reqY, reqZ, reqOversize, reqAim;
 
         /// <summary>
-        /// Called by the chase camera each frame it drives the third-person view: the bike centre in WORLD
+        /// Called by the chase camera each frame it drives the third-person view: the vehicle's centre (aim above its wheel-bottom line) in WORLD
         /// coordinates, Y including the dimension adjustment (the space of EntityPlayer.CameraPos). Frame() makes it
         /// relative to CameraPos, the origin the chunk meshes are drawn from (camera shake and offset included).
         /// </summary>
-        public static void Request(double x, double y, double z)
+        public static void Request(double x, double y, double z, double oversize, double aim)
         {
-            requested = true;
+            requested = true; reqOversize = oversize; reqAim = aim;
             reqX = x; reqY = y; reqZ = z;
         }
 
@@ -323,7 +323,7 @@ namespace DirtBike
             double h = dt > 0 && !float.IsNaN(dt) ? dt : 0;
             strength = Math.Min(1, strength + h / FadeInTime);
             if (strength <= 0) strength = 1e-3;
-            shape = CutawayMath.Build(ex, ey, ez, bx, by, bz, cfg.CameraSeeThroughRadius, strength);
+            shape = CutawayMath.Build(ex, ey, ez, bx, by, bz, cfg.CameraSeeThroughRadius, strength, reqOversize, reqAim);
         }
 
         /// <summary>World leave: the cut off.</summary>

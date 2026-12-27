@@ -788,6 +788,7 @@ public class ShotBotSystem : ModSystem, IRenderer
                 int ms = (int)D(p[1]);
                 Press(false);   // what an earlier hold still has down
                 holdKeys = p.Skip(2).Select(code => capi.Input.GetHotKeyByCode(code)?.CurrentMapping?.KeyCode ?? -1).ToArray();
+                capi.Gui.OpenedGuis.RemoveAll(g => g.GetType().Name == "HudMouseTools");   // it "prefers" a free mouse, and then the game ignores Space and Ctrl
                 holdImmersive = capi.Settings.Bool["immersiveMouseMode"];
                 capi.Settings.Bool["immersiveMouseMode"] = true;
                 holdUntil = DateTime.UtcNow.AddMilliseconds(ms);
@@ -802,6 +803,7 @@ public class ShotBotSystem : ModSystem, IRenderer
                 int ms = (int)D(p[1]);
                 Press(false);   // what an earlier hold still has down
                 holdKeys = p.Skip(2).Select(code => capi.Input.GetHotKeyByCode(code)?.CurrentMapping?.KeyCode ?? -1).ToArray();
+                capi.Gui.OpenedGuis.RemoveAll(g => g.GetType().Name == "HudMouseTools");   // it "prefers" a free mouse, and then the game ignores Space and Ctrl
                 holdImmersive ??= capi.Settings.Bool["immersiveMouseMode"];
                 capi.Settings.Bool["immersiveMouseMode"] = true;
                 holdUntil = DateTime.UtcNow.AddMilliseconds(ms);

@@ -2,11 +2,16 @@
 	code: "atv",
 	class: "ItemDirtBike",
 	variantgroups: [
-		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black"] }
+		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black", "rusty", "patchwork"] }
 	],
 	shape: { base: "modernvehicles:entity/atv", ignoreElements: ["LightsOn*", "BrakeOn*"] },
+	shapeByType: { "*-patchwork": {}, "*": { ignoreElements: ["Patchwork*"] } },
 	textures: {
 		"paint": { base: "modernvehicles:entity/vehicle/atv-paint-{color}" }
+	},
+	texturesByType: {
+		"*-rusty": { "base": { base: "modernvehicles:entity/vehicle/atv-base-rusty" } },
+		"*-patchwork": { "base": { base: "modernvehicles:entity/vehicle/atv-base-rusty" } }
 	},
 	attributes: {
 		rotateWhenFalling: false,

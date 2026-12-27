@@ -38,31 +38,45 @@ def level(x, db):
     return softlimit(x / np.sqrt(np.mean(x ** 2)) * 10 ** (db / 20))
 
 
+def clank(rng, m, base):
+    """Steel on steel, loaded with dirt: many close modes that fit no scale and die at once. (Five clean partials per
+    link, as this once was, play like a xylophone.)"""
+    f = np.exp(rng.uniform(np.log(180), np.log(3400), 26)) * base
+    x = ring([(q, rng.uniform(.4, 1) * (600 / max(q, 600)) ** .6, rng.uniform(0, 6.28)) for q in f], [.011 * (500 / q) ** .55 for q in f], m)
+    return x / np.abs(x).max()
+
+
 def track(rng):
-    """64 shoes in 4 s, i.e. the track at 3.7 blocks/s at pitch 1. Every link has its own voice; it comes round again."""
-    n = 4 * SR
+    """112 shoes in 7 s, i.e. the track at 3.7 blocks/s at pitch 1. Every link has its own voice; it comes round again."""
+    n = 7 * SR
     y = np.zeros(n)
-    for k in range(64):
-        at = (k + rng.normal(0, .05)) * n / 64
-        hit = rng.uniform(.5, 1.0) * (1.35 if k % 2 else 1)
-        base = rng.uniform(.93, 1.07)
-        m = int(.16 * SR)
-        modes = [(f * base * rng.uniform(.985, 1.015), a, rng.uniform(0, 6.28)) for f, a in ((310, .8), (690, 1.0), (1130, .7), (1870, .45), (2960, .2))]
-        x = ring(modes, [.030, .022, .016, .010, .006], m)
-        x += .8 * rng.normal(0, 1, m) * np.exp(-np.arange(m) / (.004 * SR))
-        put(y, at, hit * x)
+    links = 112
+    slack = circular(lowpass, rng.normal(0, 1, n), 1.5)              # the chain hangs loose, then runs tight
+    slack = np.clip(1 + .35 * slack / slack.std(), .35, 1.9)
+    for k in range(links):
+        at = (k + rng.normal(0, .10)) * n / links
+        hit = rng.lognormal(0, .35) * (1.2 if k % 2 else 1) * slack[int(at) % n]
+        m = int(.12 * SR)
+        x = clank(rng, m, rng.uniform(.9, 1.1))
+        x += .5 * lowpass(rng.normal(0, 1, m), 3500) * np.exp(-np.arange(m) / (.006 * SR))
+        put(y, at, .75 * hit * x)
+        if rng.random() < .5:                                        # the pin follows the bush
+            put(y, at + rng.uniform(.010, .035) * SR, .35 * hit * clank(rng, m, 1.25))
         # the shoe goes down on the ground: a dull thump between two clanks
-        thump = ring([(95 * base, 1, 0), (170 * base, .5, 1)], [.035, .025], m)
-        put(y, at + n / 128, 1.5 * hit * thump)
-    # dry pins: a few squeals per turn
-    for at, f in ((.4, 1420), (1.75, 1630), (2.6, 1390), (3.3, 1540)):
-        m = int(rng.uniform(.10, .19) * SR)
+        thump = lowpass(rng.normal(0, 1, m), 220)
+        thump = thump / thump.std() * np.exp(-np.arange(m) / (.028 * SR)) * np.minimum(1, np.arange(m) / (.004 * SR))
+        put(y, at + n / links / 2, .55 * hit * thump)
+    # dry pins: a few hoarse squeaks, no two alike and none loud
+    for _ in range(5):
+        m = int(rng.uniform(.07, .16) * SR)
         t = np.arange(m) / SR
-        vib = f * (1 + .02 * np.sin(2 * np.pi * 31 * t) + .05 * t / t[-1])
-        put(y, at * SR, .16 * np.hanning(m) * np.sign(np.sin(2 * np.pi * np.cumsum(vib) / SR)))
-    rumble = circular(lowpass, rng.normal(0, 1, n), 140)
-    y += .5 * rumble / rumble.std() * y.std()
-    return level(circular(lowpass, y, 4200), -19)
+        f = rng.uniform(900, 1500) * (1 + rng.uniform(-.06, .08) * t / t[-1])
+        ph = 2 * np.pi * np.cumsum(f) / SR + np.cumsum(rng.normal(0, .06, m))
+        put(y, rng.uniform(0, n), .07 * np.hanning(m) * (np.sin(ph) + .5 * np.sin(2 * ph) + .3 * np.sin(3 * ph)))
+    rumble = circular(bandpass, rng.normal(0, 1, n), 45, 260)        # rollers under the frame
+    grind = circular(bandpass, rng.normal(0, 1, n), 300, 1800)
+    y += (.55 * rumble / rumble.std() + .22 * grind / grind.std()) * slack * y.std()
+    return level(circular(lowpass, y, 4200), -20)
 
 
 def earth(rng):
@@ -84,13 +98,18 @@ def earth(rng):
 
 
 def ram(rng):
-    n = 2 * SR
+    """A gear pump against the relief valve: oil rushing through, with the pump's whine inside it (it once was mostly one
+    236 Hz note, an organ pipe)."""
+    n = 3 * SR
     t = np.arange(n) / SR
-    wob = 1 + .004 * np.sin(2 * np.pi * 3 * t) + .003 * np.sin(2 * np.pi * 5.5 * t)
-    ph = 2 * np.pi * np.cumsum(np.full(n, 236.0)) / SR + .8 * np.sin(2 * np.pi * 3 * t)
-    y = sum(a * np.sin(k * ph + k) for k, a in ((1, 1), (2, .55), (3, .4), (4, .15), (7, .12))) * wob
-    h = circular(bandpass, rng.normal(0, 1, n), 700, 2600)
-    return level(y + .45 * h / h.std(), -24)
+    drift = circular(lowpass, rng.normal(0, 1, n), 6)
+    ph = 2 * np.pi * 236 * t + 1.6 * drift / drift.std()
+    y = sum(a * np.sin(k * ph + k * k) for k, a in ((1, .5), (2, .45), (3, .4), (4, .22), (5, .2), (7, .12)))
+    y *= 1 + .12 * np.sin(2 * np.pi * 26 * t)
+    flow = circular(bandpass, rng.normal(0, 1, n), 350, 2400)
+    gush = circular(lowpass, rng.normal(0, 1, n), 9)
+    y = y / y.std() + 1.15 * flow / flow.std() * np.clip(1 + .25 * gush / gush.std(), .3, 1.8)
+    return level(circular(lowpass, y, 3600), -25)
 
 
 def rip(rng):

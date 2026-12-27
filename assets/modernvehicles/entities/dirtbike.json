@@ -3,7 +3,7 @@
 	class: "EntityDirtBike",
 	tags: ["inanimate", "vehicle"],
 	variantgroups: [
-		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black"] }
+		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black", "rusty", "patchwork"] }
 	],
 	weight: 110,
 	// Square collision box (Vintage Story boxes don't rotate). Tall enough to cover the rider's head,
@@ -13,6 +13,7 @@
 	attributes: {
 		shouldSwivelFromMotion: false,
 		vehicle: {
+			mass: 190,   // kg with its driver
 			suspension: { front: 4, rear: 4 },
 			fuel: { tank: 8, per100km: 4.5, climb: 0.03, idle: 0.4 },
 			exhaust: { x: 23.6, y: 14.1, z: 4.7 },
@@ -51,8 +52,13 @@
 		renderer: "DirtBikeRenderer",
 		size: 1,
 		shape: { base: "modernvehicles:entity/dirtbike" },
+		shapeByType: { "*-patchwork": {}, "*": { ignoreElements: ["Patchwork*"] } },
 		textures: {
 			"paint": { base: "modernvehicles:entity/vehicle/dirtbike-paint-{color}" }
+		},
+		texturesByType: {
+			"*-rusty": { "base": { base: "modernvehicles:entity/vehicle/dirtbike-base-rusty" } },
+			"*-patchwork": { "base": { base: "modernvehicles:entity/vehicle/dirtbike-base-rusty" } }
 		},
 		behaviors: [
 			{ code: "modernvehiclesphysics" },

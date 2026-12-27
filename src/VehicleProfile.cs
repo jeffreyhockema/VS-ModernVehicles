@@ -16,6 +16,7 @@ namespace DirtBike
     /// vehicle: {
     ///     scale: { MaxSpeed: 1.25, ... },      // multipliers on the server's modernvehicles.json values (SimTuning field names)
     ///     set:   { WheelFront: 0.92, ... },    // absolute SimTuning values (geometry, suspension, model constants)
+    ///     mass: 190,                           // kg with its driver: what it does to an animal it hits (Impact)
     ///     wheelRadius: 0.4,                    // drawn tyre radius, blocks (wheel spin, lean pivot)
     ///     suspension: { front: 4.5, rear: 5 }, // travel of the model's wheels each way from ride height, model pixels (the
     ///                                          // number the shape's susp* animations were made with); missing = rigid wheels
@@ -40,7 +41,7 @@ namespace DirtBike
     ///     fuel: { tank, per100km, climb, idle } or { metresPerPoint },  // see FuelSpec
     ///     engine: { sounds: "modernvehicles:sounds/engine/dirtbike/", idle: 1750, redline: 11800,
     ///               on: [...], off: [...], gears: [...], shiftTime, popRate, pops, starts, startTime, crossfade, xfadeOn, xfadeOff,
-    ///               xfadeOnRatio, xfadeOffRatio, xfadeLoad, xfadeLoadRatio, cvt, lug, electric, blowOff }   (see EngineSpec)
+    ///               xfadeOnRatio, xfadeOffRatio, xfadeLoad, xfadeLoadRatio, cvt, lug, shiftUp, electric, blowOff }   (see EngineSpec)
     /// }
     /// </code>
     /// Scaling (not replacing) the config values means a server that makes the dirt bike faster makes every vehicle
@@ -54,6 +55,8 @@ namespace DirtBike
         readonly List<(FieldInfo f, float v)> scale = new List<(FieldInfo, float)>();
         readonly List<(FieldInfo f, float v)> set = new List<(FieldInfo, float)>();
 
+        /// <summary>kg, with its driver.</summary>
+        public float Mass = 300;
         public float WheelRadius = 0.35f;
         /// <summary>The front wheels' own radius; as the rear ones unless the profile says otherwise.</summary>
         public float WheelRadiusFront = 0.35f;
@@ -119,6 +122,7 @@ namespace DirtBike
             var p = new VehicleProfile();
             ReadFields(v["scale"], p.scale, code, log);
             ReadFields(v["set"], p.set, code, log);
+            p.Mass = Math.Max(10, v["mass"].AsFloat(p.Mass));
             p.WheelRadius = v["wheelRadius"].AsFloat(p.WheelRadius);
             p.WheelRadiusFront = v["wheelRadiusFront"].AsFloat(p.WheelRadius);
             p.Tractor = v["tractor"].AsBool(false);
@@ -201,6 +205,7 @@ namespace DirtBike
                 s.Starts = e["starts"].AsInt(s.Starts);
                 s.Cvt = e["cvt"].AsBool(s.Cvt);
                 s.Lug = e["lug"].AsFloat(s.Lug);
+                s.ShiftUp = e["shiftUp"].AsFloat(s.ShiftUp);
                 s.Electric = e["electric"].AsBool(s.Electric);
                 s.BlowOff = e["blowOff"].AsFloat(s.BlowOff);
                 s.Validate();

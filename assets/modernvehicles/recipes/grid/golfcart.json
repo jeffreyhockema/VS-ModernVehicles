@@ -25,5 +25,31 @@
 		width: 3,
 		height: 3,
 		output: { type: "item", code: "modernvehicles:golfcart-red" }
+	},
+	{
+		// A rusty gear instead of the leather: the rusty one
+		ingredientPattern: "WLW,PGP,W_W",
+		ingredients: {
+			"L": { type: "item", code: "game:gear-rusty" },
+			"W": { type: "item", code: "game:plank-*" },
+			"P": { type: "item", code: "game:metalplate-*", allowedVariants: ["copper", "tinbronze", "bismuthbronze", "blackbronze", "iron"] },
+			"G": { type: "item", code: "game:gear-temporal" }
+		},
+		width: 3,
+		height: 3,
+		output: { type: "item", code: "modernvehicles:golfcart-rusty" }
+	},
+	{
+		// A board instead of the leather: the one patched up from scrap
+		ingredientPattern: "WLW,PGP,W_W",
+		ingredients: {
+			"L": { type: "item", code: "game:plank-*" },
+			"W": { type: "item", code: "game:plank-*" },
+			"P": { type: "item", code: "game:metalplate-*", allowedVariants: ["copper", "tinbronze", "bismuthbronze", "blackbronze", "iron"] },
+			"G": { type: "item", code: "game:gear-temporal" }
+		},
+		width: 3,
+		height: 3,
+		output: { type: "item", code: "modernvehicles:golfcart-patchwork" }
 	}
 ]

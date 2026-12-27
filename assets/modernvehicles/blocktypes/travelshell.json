@@ -20,7 +20,10 @@
 		"paint-green": { base: "modernvehicles:entity/vehicle/traveltrailer-paint-green" },
 		"paint-orange": { base: "modernvehicles:entity/vehicle/traveltrailer-paint-orange" },
 		"paint-yellow": { base: "modernvehicles:entity/vehicle/traveltrailer-paint-yellow" },
-		"paint-black": { base: "modernvehicles:entity/vehicle/traveltrailer-paint-black" }
+		"paint-black": { base: "modernvehicles:entity/vehicle/traveltrailer-paint-black" },
+		"paint-rusty": { base: "modernvehicles:entity/vehicle/traveltrailer-paint-rusty" },
+		"paint-patchwork": { base: "modernvehicles:entity/vehicle/traveltrailer-paint-patchwork" },
+		"base-worn": { base: "modernvehicles:entity/vehicle/traveltrailer-base-rusty" }
 	},
 	blockmaterial: "Metal",
 	replaceable: 0,

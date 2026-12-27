@@ -26,5 +26,33 @@
 		width: 3,
 		height: 3,
 		output: { type: "item", code: "modernvehicles:tractor-red" }
+	},
+	{
+		// A rusty gear instead of the leather: the rusty one
+		ingredientPattern: "SLS,PGP,C_C",
+		ingredients: {
+			"L": { type: "item", code: "game:gear-rusty" },
+			"S": { type: "item", code: "game:metalplate-steel" },
+			"P": { type: "item", code: "game:metalplate-iron", quantity: 2 },
+			"G": { type: "item", code: "game:gear-temporal" },
+			"C": { type: "item", code: "game:metalchain-steel" }
+		},
+		width: 3,
+		height: 3,
+		output: { type: "item", code: "modernvehicles:tractor-rusty" }
+	},
+	{
+		// A board instead of the leather: the one patched up from scrap
+		ingredientPattern: "SLS,PGP,C_C",
+		ingredients: {
+			"L": { type: "item", code: "game:plank-*" },
+			"S": { type: "item", code: "game:metalplate-steel" },
+			"P": { type: "item", code: "game:metalplate-iron", quantity: 2 },
+			"G": { type: "item", code: "game:gear-temporal" },
+			"C": { type: "item", code: "game:metalchain-steel" }
+		},
+		width: 3,
+		height: 3,
+		output: { type: "item", code: "modernvehicles:tractor-patchwork" }
 	}
 ]

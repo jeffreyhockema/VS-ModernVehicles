@@ -26,5 +26,33 @@
 		width: 3,
 		height: 3,
 		output: { type: "item", code: "modernvehicles:clunker-red" }
+	},
+	{
+		// A rusty gear instead of the leather: the rusty one
+		ingredientPattern: "_LS,PRP,GPG",
+		ingredients: {
+			"L": { type: "item", code: "game:gear-rusty" },
+			"S": { type: "item", code: "game:stick" },
+			"P": { type: "item", code: "game:metalplate-copper" },
+			"R": { type: "item", code: "game:rope" },
+			"G": { type: "item", code: "game:gear-rusty", quantity: 4 }
+		},
+		width: 3,
+		height: 3,
+		output: { type: "item", code: "modernvehicles:clunker-rusty" }
+	},
+	{
+		// A board instead of the leather: the one patched up from scrap
+		ingredientPattern: "_LS,PRP,GPG",
+		ingredients: {
+			"L": { type: "item", code: "game:plank-*" },
+			"S": { type: "item", code: "game:stick" },
+			"P": { type: "item", code: "game:metalplate-copper" },
+			"R": { type: "item", code: "game:rope" },
+			"G": { type: "item", code: "game:gear-rusty", quantity: 4 }
+		},
+		width: 3,
+		height: 3,
+		output: { type: "item", code: "modernvehicles:clunker-patchwork" }
 	}
 ]

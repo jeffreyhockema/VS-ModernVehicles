@@ -38,6 +38,23 @@ namespace DirtBike
 
         /// <summary>Something was hit within reach.</summary>
         public readonly bool Any => best <= 1;
+        /// <summary>Where along the ray (1 = its end); where that is in the body's frame.</summary>
+        public readonly double Near => best;
+        public readonly double HitForward => pf + df * best;
+        public readonly double HitUp => pu + du * best;
+
+        /// <summary>Tests the outline of a model, raised by <paramref name="up"/>. Whoever stands in the middle of it points at it too.</summary>
+        public void Test(VehicleOutline.Row[] rows, double up, int box)
+        {
+            foreach (VehicleOutline.Row r in rows)
+            {
+                if (pf >= r.F0 && pf <= r.F1 && pu >= r.U0 + up && pu <= r.U1 + up && pl >= r.L0 && pl <= r.L1) { best = 0; Index = box; return; }
+                Test(r.F0, r.F1, r.U0 + up, r.U1 + up, r.L0, r.L1, box);
+            }
+        }
+
+        /// <summary>The same place belongs to another box; or another box is met earlier.</summary>
+        public void Take(double near, int box) { best = Math.Min(best, near); Index = box; }
 
         /// <summary>Tests a box (forward, up, left ranges).</summary>
         public void Test(double f0, double f1, double u0, double u1, double l0, double l1, int box)

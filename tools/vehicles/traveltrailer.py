@@ -1079,10 +1079,10 @@ def after(assets):
     from PIL import Image
     p = os.path.join(assets, "shapes", "entity", "traveltrailer.json")
     shape = json.load(open(p, encoding="utf-8"))
-    al = {k: np.array(Image.open(os.path.join(assets, "textures", t.split(":")[1] + ".png")).convert("RGBA"))[..., 3] > 127 for k, t in shape["textures"].items()}
+    al = {k: np.array(Image.open(os.path.join(assets, "textures", t.split(":")[1] + ".png")).convert("RGBA"))[..., 3] > 127 for k, t in shape["textures"].items() if k != "patch"}
     groups = {}
     for e, chain in boxes(shape):
-        if set(chain) & set(TOWED_ONLY):
+        if set(chain) & set(TOWED_ONLY) or any(c.startswith("Patchwork") for c in chain):     # the patchwork finish loses its extra parts when parked
             continue
         pre = next((PREFIX[c] for c in chain if c in PREFIX), "c")
         cuts = slice_box(e, al)
@@ -1100,6 +1100,8 @@ def after(assets):
             groups.setdefault((pre, c), []).append(q)
     zero, order = [0.0, 0.0, 0.0], ("c", "doorclosed", "dooropen", "lampon", "stepdown", "steplow", "crib")
     block = {k: shape[k] for k in ("editor", "textureWidth", "textureHeight", "textureSizes", "textures")}
+    for k in ("textureSizes", "textures"):
+        block[k] = {t: v for t, v in block[k].items() if t != "patch"}
     block["elements"] = [{"name": f"{a}_{cell_name(c)}", "from": zero, "to": zero, "rotationOrigin": zero, "faces": {}, "children": groups[a, c]}
                          for a, c in sorted(groups, key=lambda k: (order.index(k[0]), k[1]))]
     d = os.path.join(assets, "shapes", "block")

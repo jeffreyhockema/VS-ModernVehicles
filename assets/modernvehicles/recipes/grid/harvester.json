@@ -26,5 +26,33 @@
 		width: 3,
 		height: 3,
 		output: { type: "item", code: "modernvehicles:harvester-red" }
+	},
+	{
+		// A rusty gear instead of the leather: the rusty one
+		ingredientPattern: "PLP,CHC,PNP",
+		ingredients: {
+			"L": { type: "item", code: "game:gear-rusty" },
+			"P": { type: "item", code: "game:metalplate-iron", quantity: 2 },
+			"C": { type: "item", code: "game:metalchain-iron" },
+			"H": { type: "block", code: "game:chest-east" },
+			"N": { type: "item", code: "game:metalnailsandstrips-*", allowedVariants: ["copper", "tinbronze", "bismuthbronze", "blackbronze", "iron"] }
+		},
+		width: 3,
+		height: 3,
+		output: { type: "item", code: "modernvehicles:harvester-rusty" }
+	},
+	{
+		// A board instead of the leather: the one patched up from scrap
+		ingredientPattern: "PLP,CHC,PNP",
+		ingredients: {
+			"L": { type: "item", code: "game:plank-*" },
+			"P": { type: "item", code: "game:metalplate-iron", quantity: 2 },
+			"C": { type: "item", code: "game:metalchain-iron" },
+			"H": { type: "block", code: "game:chest-east" },
+			"N": { type: "item", code: "game:metalnailsandstrips-*", allowedVariants: ["copper", "tinbronze", "bismuthbronze", "blackbronze", "iron"] }
+		},
+		width: 3,
+		height: 3,
+		output: { type: "item", code: "modernvehicles:harvester-patchwork" }
 	}
 ]

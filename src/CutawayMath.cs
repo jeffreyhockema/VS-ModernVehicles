@@ -30,7 +30,10 @@ namespace DirtBike
         public const double EndGap = 0.8;
         public const double EndFade = 0.6;
         public const double RimFeather = 0.3;
-        public const double MinRadius = 0.6, MaxRadius = 3.0;
+        /// <summary>Limits of the setting (the radius around a bike) and of what a big vehicle makes of it.</summary>
+        public const double MinRadius = 0.6, MaxRadius = 3.0, MaxBigRadius = 6.0;
+        /// <summary>Half the length of the bikes that the setting is made for.</summary>
+        public const double BikeHalfLength = 1.35;
         /// <summary>The cut needs at least this much room between the eye and its end.</summary>
         public const double MinLength = 0.3;
         /// <summary>Ground kept around the bike: nothing lower than <see cref="GroundKeepHeight"/> above the
@@ -41,23 +44,37 @@ namespace DirtBike
         /// (wheels at 0, seat top 1.01, rider's head about 2.0).</summary>
         public const double SubjectHeight = 1.0;
 
-        /// <summary>The cut from eye (ex, ey, ez) towards the subject (sx, sy, sz) = the bike centre at
-        /// <see cref="SubjectHeight"/> above its wheel-bottom line; radius at the subject, strength 0..1.</summary>
-        public static CutawayShape Build(double ex, double ey, double ez, double sx, double sy, double sz, double radius, double strength)
+        /// <summary>How much bigger than a bike a vehicle is (0 = as big, 1 = half a length of one block more): from its half length and half
+        /// width; with a trailer behind it the view is from further back and past that as well.</summary>
+        public static double Oversize(double halfLength, double halfWidth, double trailerLength)
+        {
+            double o = Math.Max(0, Math.Max(halfLength, halfWidth) - BikeHalfLength) + 0.2 * Math.Max(0, trailerLength);
+            return double.IsNaN(o) ? 0 : Math.Min(4, o);
+        }
+
+        /// <summary>What the hole aims at: the middle of vehicle and driver.</summary>
+        public static double AimHeight(double height) => Math.Max(SubjectHeight, Math.Min(2.2, height / 2));
+
+        /// <summary>The cut from eye (ex, ey, ez) towards the subject (sx, sy, sz) = the vehicle's centre at
+        /// <paramref name="aim"/> above its wheel-bottom line; radius at a bike (the setting), strength 0..1. For a vehicle that is
+        /// <paramref name="oversize"/> bigger the hole is wider, and it reaches past the middle so that the front is free too.</summary>
+        public static CutawayShape Build(double ex, double ey, double ez, double sx, double sy, double sz, double radius, double strength, double oversize = 0, double aim = SubjectHeight)
         {
             var s = new CutawayShape();
             double vx = sx - ex, vy = sy - ey, vz = sz - ez;
             double len = Math.Sqrt(vx * vx + vy * vy + vz * vz);
-            double end = len - EndGap;
+            double end = len - EndGap + Math.Min(2, 0.8 * oversize);
             if (double.IsNaN(len) || end < MinLength || double.IsNaN(radius) || double.IsNaN(strength)) return s;
             double r = radius < MinRadius ? MinRadius : radius > MaxRadius ? MaxRadius : radius;
-            double r0 = Math.Min(NearRadius, r);
+            r = Math.Min(MaxBigRadius, r * (1 + 0.7 * oversize));
+            double r0 = Math.Min(NearRadius + 0.3 * oversize, r);
             double st = strength < 0 ? 0 : strength > 1 ? 1 : strength;
             s.Ax = (float)ex; s.Ay = (float)ey; s.Az = (float)ez; s.Aw = (float)st;
             s.Bx = (float)(vx / len); s.By = (float)(vy / len); s.Bz = (float)(vz / len); s.Bw = (float)end;
             s.Cx = (float)r0; s.Cy = (float)((r - r0) / len); s.Cz = (float)(1.0 / EndFade); s.Cw = (float)RimFeather;
-            s.Dx = (float)sx; s.Dy = (float)(sy - SubjectHeight + GroundKeepHeight); s.Dz = (float)sz;
-            s.Dw = (float)(GroundKeepRadius * GroundKeepRadius);
+            double keep = GroundKeepRadius + oversize;
+            s.Dx = (float)sx; s.Dy = (float)(sy - aim + GroundKeepHeight); s.Dz = (float)sz;
+            s.Dw = (float)(keep * keep);
             s.Valid = st > 0;
             return s;
         }

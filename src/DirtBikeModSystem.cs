@@ -92,7 +92,8 @@ namespace DirtBike
                 .RegisterMessageType<MountRefusedMsg>()
                 .RegisterMessageType<DozerWorkMsg>()
                 .RegisterMessageType<TreeFallMsg>()
-                .RegisterMessageType<ImplementMsg>();
+                .RegisterMessageType<ImplementMsg>()
+                .RegisterMessageType<AnimalHitMsg>();
         }
 
         /// <summary>Server: tells the rider's client about the blocks its bike just broke (it plays the sound / debris itself).</summary>
@@ -100,6 +101,13 @@ namespace DirtBike
         {
             if (rider == null || serverChannel == null || rider.ConnectionState != EnumClientState.Playing) return;
             serverChannel.SendPacket(msg, rider);
+        }
+
+        /// <summary>Server: tells the driver's client, which simulates the vehicle, what running into an animal costs it.</summary>
+        public void SendAnimalHit(IServerPlayer driver, long vehicleId, float loss)
+        {
+            if (driver == null || serverChannel == null || driver.ConnectionState != EnumClientState.Playing) return;
+            serverChannel.SendPacket(new AnimalHitMsg { VehicleId = vehicleId, Loss = loss }, driver);
         }
 
         /// <summary>Server: the driver's seat of a vehicle in a claim was refused (DirtBikeSeat): the client, which has mounted
@@ -276,6 +284,7 @@ namespace DirtBike
             api.Network.GetChannel(ChannelName).SetMessageHandler<DirtBikeConfig>(OnServerConfig);
             api.Network.GetChannel(ChannelName).SetMessageHandler<ObstacleBreakMsg>(OnObstacleBreaks);
             api.Network.GetChannel(ChannelName).SetMessageHandler<MountRefusedMsg>(OnMountRefused);
+            api.Network.GetChannel(ChannelName).SetMessageHandler<AnimalHitMsg>(msg => (capi.World.GetEntityById(msg.VehicleId) as EntityDirtBike)?.Physics?.OnAnimalHit(msg.Loss));
 
             api.Network.GetChannel(ChannelName).SetMessageHandler<DozerWorkMsg>(msg => (capi.World.GetEntityById(msg.VehicleId) as EntityDirtBike)?.DozerWork?.OnRemote(msg));
             Heaps = new DozerHeapRenderer(api);
@@ -295,6 +304,7 @@ namespace DirtBike
 
             // Riding camera: Before stage, order -1.0 (ahead of the vanilla camera at 0.0), see BikeChaseCamera
             CameraWallPatch.Apply(api);
+            VehiclePicking.Apply(api);
             chaseCamera = new BikeChaseCamera(api, this);
             api.Event.RegisterRenderer(chaseCamera, EnumRenderStage.Before, "dirtbike-chasecam");
             // See-through riding camera: chunk-shader cut-away (hooks the shader load; the world-join shader reload
@@ -439,6 +449,7 @@ namespace DirtBike
                     chaseCamera = null;
                 }
                 CameraWallPatch.Remove();
+                VehiclePicking.Remove();
                 if (cutaway != null)
                 {
                     capi.Event.UnregisterRenderer(cutaway, EnumRenderStage.Before);

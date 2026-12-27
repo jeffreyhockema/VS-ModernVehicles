@@ -100,6 +100,9 @@ public class ShotBotServerSystem : ModSystem
                 case "me": return Me(me, w);
                 case "fuel": return Fuel(me, w);
                 case "field": return Field(me, w);
+                case "items": return Items(me, w);
+                case "drop": return DropItem(me, w);
+                case "creatures": return Creatures(me, w);
                 case "flat": return Flat(me, w);
                 case "box": return Box(me, w);
                 case "set": return SetBlocks(me, w);
@@ -327,6 +330,43 @@ public class ShotBotServerSystem : ModSystem
         });
         foreach (Entity e in sapi.World.GetEntitiesAround(me.Pos.XYZ, r, 6, e => e is EntityItem)) { var s = ((EntityItem)e).Itemstack; Add("item:" + s?.Collectible?.Code?.Path, s?.StackSize ?? 0); }
         return TextCommandResult.Success(string.Format(CultureInfo.InvariantCulture, "farmland {0} wet {1:0.00} slow {2:0}/{3:0}/{4:0} | ", fields, wet / Math.Max(1, fields), sn, sp, sk) + string.Join(", ", n.Select(k => k.Key + " " + k.Value)));
+    }
+
+    /// <summary>items [r]: what lies around, seen from the nearest vehicle: blocks ahead and to the left of it, "in" = stuck in a solid block.</summary>
+    TextCommandResult Items(Entity me, string[] w)
+    {
+        Entity v = Around(me, w, 9, e => IsVehicle(e) && !IsTrailer(e)).FirstOrDefault() ?? me;
+        double hx = Math.Sin(v.Pos.Yaw), hz = Math.Cos(v.Pos.Yaw);
+        var lines = sapi.World.GetEntitiesAround(me.Pos.XYZ, (float)D(Arg(w, 1, "40")), 12, e => e is EntityItem).Select(e =>
+        {
+            double dx = e.Pos.X - v.Pos.X, dz = e.Pos.Z - v.Pos.Z; ItemStack s = ((EntityItem)e).Itemstack;
+            Block b = sapi.World.BlockAccessor.GetBlock(new BlockPos((int)Math.Floor(e.Pos.X), (int)Math.Floor(e.Pos.InternalY + 0.1), (int)Math.Floor(e.Pos.Z), 0));
+            float top = b.CollisionBoxes?.Length > 0 ? b.CollisionBoxes.Max(c => c.Y2) : 0;
+            bool stuck = e.Pos.Y + 0.05 < Math.Floor(e.Pos.Y + 0.1) + top;
+            return (u: dx * hx + dz * hz, text: string.Format(CultureInfo.InvariantCulture, "{0} {1} @{2:0.0},{3:0.0},{4:0.0}{5}", s?.StackSize, s?.Collectible?.Code?.Path, dx * hx + dz * hz, dx * hz - dz * hx, e.Pos.Y - v.Pos.Y, stuck ? " in " + b.Code.Path : ""));
+        }).OrderByDescending(q => q.u).Select(q => q.text).ToList();
+        return TextCommandResult.Success(lines.Count + " items: " + string.Join("; ", lines));
+    }
+
+    /// <summary>drop code n dx dz: a stack on the ground, blocks from the player.</summary>
+    TextCommandResult DropItem(Entity me, string[] w)
+    {
+        var loc = new AssetLocation(w[1]);
+        CollectibleObject c = (CollectibleObject)sapi.World.GetItem(loc) ?? sapi.World.GetBlock(loc);
+        if (c == null || c.Id == 0) return TextCommandResult.Error("unknown " + w[1]);
+        sapi.World.SpawnItemEntity(new ItemStack(c, (int)D(w[2])), new Vec3d(me.Pos.X + D(w[3]), me.Pos.InternalY + 0.5, me.Pos.Z + D(w[4])), new Vec3d());
+        return TextCommandResult.Success("dropped");
+    }
+
+    /// <summary>creatures [r]: health and distance of every animal around.</summary>
+    TextCommandResult Creatures(Entity me, string[] w)
+    {
+        var lines = sapi.World.GetEntitiesAround(me.Pos.XYZ, (float)D(Arg(w, 1, "40")), 12, e => e is EntityAgent && e is not EntityPlayer && !IsVehicle(e) && !IsTrailer(e)).Select(e =>
+        {
+            var h = e.WatchedAttributes.GetTreeAttribute("health");
+            return string.Format(CultureInfo.InvariantCulture, "{0} {1} {2:0.0}/{3:0.0} @{4:0.0},{5:0.0},{6:0.0}", e.Code.Path, e.Alive ? "alive" : "dead", h?.GetFloat("currenthealth") ?? -1, h?.GetFloat("maxhealth") ?? -1, e.Pos.X - me.Pos.X, e.Pos.Y - me.Pos.Y, e.Pos.Z - me.Pos.Z);
+        });
+        return TextCommandResult.Success(string.Join("; ", lines.DefaultIfEmpty("no creatures")));
     }
 
     /// <summary>fuel litres [r]: sets the tank level (or pack charge) of the vehicles around.</summary>

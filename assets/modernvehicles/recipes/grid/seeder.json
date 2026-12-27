@@ -26,5 +26,33 @@
 		width: 3,
 		height: 3,
 		output: { type: "item", code: "modernvehicles:seeder-red" }
+	},
+	{
+		// A rusty gear instead of the leather: the rusty one
+		ingredientPattern: "_L_,WHW,PNP",
+		ingredients: {
+			"L": { type: "item", code: "game:gear-rusty" },
+			"W": { type: "item", code: "game:plank-*", quantity: 2 },
+			"H": { type: "block", code: "game:chest-east" },
+			"P": { type: "item", code: "game:metalplate-iron" },
+			"N": { type: "item", code: "game:metalnailsandstrips-*", allowedVariants: ["copper", "tinbronze", "bismuthbronze", "blackbronze", "iron"] }
+		},
+		width: 3,
+		height: 3,
+		output: { type: "item", code: "modernvehicles:seeder-rusty" }
+	},
+	{
+		// A board instead of the leather: the one patched up from scrap
+		ingredientPattern: "_L_,WHW,PNP",
+		ingredients: {
+			"L": { type: "item", code: "game:plank-*" },
+			"W": { type: "item", code: "game:plank-*", quantity: 2 },
+			"H": { type: "block", code: "game:chest-east" },
+			"P": { type: "item", code: "game:metalplate-iron" },
+			"N": { type: "item", code: "game:metalnailsandstrips-*", allowedVariants: ["copper", "tinbronze", "bismuthbronze", "blackbronze", "iron"] }
+		},
+		width: 3,
+		height: 3,
+		output: { type: "item", code: "modernvehicles:seeder-patchwork" }
 	}
 ]

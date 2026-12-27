@@ -10,7 +10,7 @@ or closed (overrun), and the crank angle is known at every sample: every loop is
 starts at the same crank angle, which is what the game's phase alignment (EngineSound.AlignPhase) assumes.
 
     python tools/esim_engine.py --build atv               # writes assets/modernvehicles/sounds/engine/atv/ layers + start/stop
-                                                           # (build atv first: dirtbike and enduro reuse its tone match)
+                                                           # (build atv first: the dirt bike reuses its tone match)
     python tools/esim_engine.py --demo atv OUT.wav [IR..]  # a ride gesture per exhaust impulse response, to compare
     python tools/esim_engine.py --render atv SCHED OUT     # a raw render of a schedule (see tools/esim/esrender.cpp)
 
@@ -41,6 +41,13 @@ ENTITIES = os.environ.get("ESIM_ENTITIES") or os.path.join(HERE, "..", "assets",
 
 # Per vehicle: the engine script and how the layers are made. idle, redline, stroke and the on / off layer rpm come
 # from the entity json's engine block (vehicle(name)), so the loops always match what the game asks for.
+#
+# The tone: the ATV is matched to a recording of a real quad (eq) and the dirt bike, a single like it, reuses that curve.
+# Every other engine has its own `target`: the share (dB) of the sound in each octave from 20-40 Hz up to 10-20 kHz, over
+# its on-load loops. (They used to share the quad's curve as well; it lifts everything under 130 Hz by 12 dB and cuts
+# 250-320 Hz by 12, which made a hum at the firing note of every slow or even-firing engine.) The diesels' are set after
+# recordings of a tracked excavator, two tractors and a van's diesel, the V8's after a Cobra (see CREDITS.md).
+# loud_a: the A-weighted level (dBFS) of the top on-load loop; the whole vehicle's gain follows from it.
 VEHICLES = {
     "atv": dict(
         script="atv450.mr", node="atv450",
@@ -63,7 +70,7 @@ VEHICLES = {
         mech=dict(valve=(-23.0, -28.0), valve_band=(1000, 4000), rot=-30.0, rot_band=(250, 1500), decay=(0.004, 0.010),
                   gear_teeth=23),
         # tone match: the long-term spectrum of a real quad's on-load cycles (eq.rpm) on our on-load layers near
-        # eq.layers; the other vehicles reuse the curve this gives (same synthesizer, same exhaust response)
+        # eq.layers; the dirt bike reuses the curve this gives (another single)
         eq=dict(file="bsb_0712.wav", trim=(0.0, 32.3), max_rpm=5000, rpm=(2600, 4700), layers=(3500, 4700),
                 max_db=12.0),
     ),
@@ -96,10 +103,7 @@ VEHICLES = {
         intake=dict(db=-12.0, band=(180, 800), res=(1200, 2.0), top_db=3.0),   # two runners into one big airbox
         mech=dict(valve=(-22.0, -26.0), valve_band=(1000, 5000), rot=-27.0, rot_band=(200, 1800), decay=(0.004, 0.012),
                   gear_teeth=25),
-        eq="atv",
-        # a big twin: less boom, more mid growl
-        post_eq=((80, 160, -2), (160, 250, -3), (350, 600, 3), (800, 1500, 4), (1500, 3000, 3), (3000, 5000, 2),
-                 (6000, 10000, 0)),
+        target=(-26, -12, -6, -6, -6, -9, -12, -18, -25, -38), loud_a=-17.0,
     ),
     "utv": dict(
         script="turbo1000.mr", node="turbo1000", ir="minimal_muffling_02", idle_throttle=0.0,
@@ -110,12 +114,7 @@ VEHICLES = {
         # clatter kept low under the bodywork; the primary sheave and the belt give the rotation more of a whir
         mech=dict(valve=(-22.0, -30.0), valve_band=(900, 3500), rot=-25.0, rot_band=(180, 1500), decay=(0.004, 0.012),
                   gear_teeth=19),
-        eq="atv",
-        # the turbine and the big silencer swallow the rasp and leave the low throb
-        post_eq=((50, 120, 3), (120, 220, 0), (320, 600, 3), (800, 1500, -2), (1500, 3000, -4), (3000, 5000, -6),
-                 (6000, 10000, -8)),
-        # off the throttle and at idle the muffled exhaust is all boom: give the burble its middle back
-        off_eq=((300, 700, 5), (1000, 3500, 6)), idle_eq=((300, 700, 5), (1000, 3500, 6)),
+        target=(-24, -11, -6, -6, -5, -10, -14, -21, -28, -38), loud_a=-18.5,
         # whistle: the compressor's tone, locked to the crank (order: cycles per crank turn) so that the loops agree on
         # its pitch; its level and the rushing air's re the loop on full boost; blow-off peak level
         compression=0.25,                  # a better Vorbis quality: so little treble that the default left a step at the wrap
@@ -130,9 +129,7 @@ VEHICLES = {
         # no water jacket and solid lifters at a wide gap: tappets and fan are a good part of the sound
         mech=dict(valve=(-10.0, -19.0), valve_band=(900, 3800), rot=-21.0, rot_band=(250, 1600), decay=(0.004, 0.010),
                   gear_teeth=29, max_db=-8.0),
-        eq="atv",
-        post_eq=((50, 110, 0), (140, 230, -3), (300, 1000, 9), (1300, 3000, 4), (3000, 5000, 2), (6000, 10000, -1)),
-        idle_eq=((300, 800, 4), (1000, 3500, 0)),
+        target=(-22, -10, -6, -6, -7, -8, -11, -16, -24, -36), loud_a=-19.5,
         even_orders=dict(per_turn=2, n=4, strength=0.6, max_db=6.0),
         align_load=True,
     ),
@@ -145,11 +142,8 @@ VEHICLES = {
         # a small diesel's share of mechanical noise: injection knock on every firing, gears, tappets
         mech=dict(valve=(-15.0, -18.0), valve_band=(700, 2600), rot=-9.0, rot_band=(250, 1400), decay=(0.004, 0.010),
                   gear_teeth=31, max_db=-5.0, knock=1.8, knock_band=(900, 2800)),
-        eq="atv",
-        # heavily muffled: the exhaust itself is all low throb
-        post_eq=((50, 120, 2), (140, 260, -1), (320, 600, 5), (800, 1500, -2), (1500, 3000, -6), (3000, 5000, -9),
-                 (6000, 10000, -12)),
-        even_orders=dict(per_turn=1.5, n=4, strength=0.6, max_db=6.0),
+        target=(-24, -9, -6, -8, -8, -8, -10, -16, -23, -34), loud_a=-21.0,
+        even_orders=dict(per_turn=1.5, n=12, strength=0.6, max_db=9.0, cap=-7.5),
         align_load=True,
     ),
     "snowmobile": dict(
@@ -161,12 +155,10 @@ VEHICLES = {
         # no valves (None); piston rattle, the primary clutch and the chaincase
         mech=dict(valve=None, valve_band=(1500, 5000), rot=-22.0, rot_band=(400, 3000), decay=(0.002, 0.005),
                   gear_teeth=23),
-        eq="atv",
-        post_eq=((80, 160, -6), (160, 250, -2), (350, 600, 5), (800, 1400, 1), (1900, 3000, 8), (3000, 5000, 9),
-                 (6000, 10000, 5)),
+        target=(-30, -18, -9, -6, -6, -8, -9, -13, -20, -36), loud_a=-17.0,
         off_eq=((300, 600, 2), (900, 4000, -1)),
         pipe=dict(hz=240, g=0.55, fc=2500),
-        even_orders=dict(per_turn=2, n=6, strength=0.7, max_db=7.0),
+        even_orders=dict(per_turn=2, n=6, strength=0.7, max_db=7.0, cap=-6.5),
         align_bands=((40, 330), (330, 660), (660, 1100)),   # its firing note climbs to 277 Hz: kept in one band
         align_load=True,
     ),
@@ -180,9 +172,7 @@ VEHICLES = {
         # tappets far too loose, a slapping piston, and a loose mudguard and heat shield that buzz along
         mech=dict(valve=(-8.0, -17.0), valve_band=(1300, 4600), rot=-17.0, rot_band=(300, 1900), decay=(0.004, 0.010),
                   gear_teeth=21, max_db=-6.0, lash=0.32e-3, rattle=0.8, rattle_band=(1700, 5200)),
-        eq="atv",
-        post_eq=((80, 160, -4), (160, 250, -2), (330, 800, 11), (1000, 1600, 6), (1800, 3000, 3), (3000, 5000, 1),
-                 (6000, 10000, -2)),
+        target=(-22, -12, -6, -7, -6, -9, -11, -15, -24, -36), loud_a=-18.0,
         off_eq=((300, 600, -2), (1000, 5000, -2)),
         align_load=True, start_peak=0.5,
         # a kick starter: two or three swings that only make it cough, then it catches, nearly dies and picks itself up
@@ -205,13 +195,10 @@ VEHICLES = {
         # chain-driven overhead cams under a cover, all behind a firewall: only a fine tick is left
         mech=dict(valve=(-25.0, -31.0), valve_band=(1100, 4200), rot=-29.0, rot_band=(180, 1200), decay=(0.004, 0.010),
                   gear_teeth=36),
-        eq="atv",
-        # a sports exhaust: deep, a full growling middle, the finest rasp taken off
-        post_eq=((40, 90, 2), (120, 230, -2), (320, 800, 12), (900, 1600, 8), (1800, 3000, 8), (3000, 5000, 4),
-                 (6000, 10000, -3)),
+        target=(-20, -9, -5, -5, -7, -11, -15, -21, -29, -40), loud_a=-18.5,
         # every half crank order on its own: at 2700 rpm the firing note itself (order 4) all but vanished from the loop,
         # and the burble (orders 1.5, 2.5, 3.5 ...) came and went with it
-        even_orders=dict(per_turn=0.5, n=20, strength=0.75, max_db=12.0),
+        even_orders=dict(per_turn=0.5, n=20, strength=0.75, max_db=12.0, cap=-8.0),
         align_load=True,
         starter=dict(ratio=15.0, bars=12, teeth=10), start_peak=0.45,
     ),
@@ -221,12 +208,9 @@ VEHICLES = {
         levels=dict(on=(-5.0, 0.0), off_drop=(8.0, 6.0), idle=-11.0, limiter=-1.0, gain_db=0.5),
         intake=dict(db=-17.0, band=(90, 450), res=(380, 1.5), top_db=2.0),
         # a big diesel: injection knock on every firing, gear train, tappets, the hydraulic pump's whine
-        mech=dict(valve=(-15.0, -17.0), valve_band=(600, 2200), rot=-10.0, rot_band=(180, 1100), decay=(0.005, 0.014),
+        mech=dict(valve=(-15.0, -17.0), valve_band=(600, 2200), rot=-7.0, rot_band=(180, 1100), decay=(0.005, 0.014),
                   gear_teeth=37, max_db=-5.0, knock=1.9, knock_band=(700, 2300)),
-        eq="atv",
-        # (an even-firing six is almost one pure tone: its firing note is held down and what lies around it brought up)
-        post_eq=((25, 45, 6), (55, 115, -8), (150, 260, 6), (280, 600, 6), (800, 1500, -1), (1500, 3000, -4), (3000, 5000, -8),
-                 (6000, 10000, -13)),
+        target=(-26, -9, -6, -7, -6, -8, -11, -19, -27, -36), loud_a=-20.0,
         even_orders=dict(per_turn=3, n=4, strength=0.6, max_db=6.0),
         align_load=True,
         starter=dict(ratio=13.0, bars=14, teeth=11), start_peak=0.5,
@@ -239,9 +223,7 @@ VEHICLES = {
         # an old diesel in the open: every firing knocks, tappets, a straight-cut gear train
         mech=dict(valve=(-14.0, -16.0), valve_band=(700, 2600), rot=-13.0, rot_band=(200, 1200), decay=(0.004, 0.012),
                   gear_teeth=31, max_db=-4.0, knock=2.1, knock_band=(800, 2600)),
-        eq="atv",
-        post_eq=((25, 45, 6), (50, 95, -4), (120, 240, 4), (280, 600, 6), (800, 1500, 1), (1500, 3000, -3), (3000, 5000, -7),
-                 (6000, 10000, -12)),
+        target=(-24, -6, -6, -9, -9, -8, -10, -17, -25, -38), loud_a=-20.5,
         even_orders=dict(per_turn=2, n=5, strength=0.6, max_db=6.0),
         align_load=True,
         starter=dict(ratio=13.0, bars=14, teeth=10), start_peak=0.5,
@@ -259,7 +241,8 @@ def vehicle_block(name):
     num = lambda k: float(re.search(k + r"\s*:\s*([0-9.]+)", blk).group(1))
     arr = lambda k: [int(x) for x in re.search(k + r"\s*:\s*\[([^\]]*)\]", blk).group(1).split(",")]
     return dict(name=name, idle=int(num("idle")), redline=int(num("redline")),
-                stroke=int(num("stroke")), on=arr("on"), off=arr("off"))
+                stroke=int(num("stroke")), on=arr("on"), off=arr("off"),
+                pops=int(num("pops")), start_time=num("startTime"))
 
 
 def vehicle(name, **override):
@@ -654,7 +637,8 @@ def order_db(v, lp, kind):
     """Evens the lowest firing orders of an engine that fires evenly (`even_orders`: n, strength, max_db). Such an engine
     has only a few strong harmonics, far apart, so each loop catches the exhaust's resonances differently (the
     snowmobile's firing note carried 10 dB less of the 5500 rpm loop than of the 6700 rpm one). Each order's share of its
-    loop, in a band one order wide, is pulled towards its straight-line trend over log rpm. {key: [dB per order]}."""
+    loop, in a band one order wide, is pulled towards its straight-line trend over log rpm; none may hold more than `cap`
+    (dB) of its loop: one order far above the rest is a hum, not an engine. {key: [dB per order]}."""
     p = v["even_orders"]
     ks = [k for k in lp if k.startswith(kind + "-")]
     r = np.log([lp[k][2] for k in ks])
@@ -665,8 +649,9 @@ def order_db(v, lp, kind):
         pw, f = np.abs(np.fft.rfft(y)) ** 2, np.fft.rfftfreq(len(y), 1 / SR) / fire[k]
         h.append([10 * np.log10(pw[(f >= o - 0.5) & (f < o + 0.5)].sum() / pw.sum()) for o in range(1, p["n"] + 1)])
     h = np.array(h)
-    return {k: [float(np.clip(p["strength"] * (np.polyval(np.polyfit(r, h[:, o], 1), r[i]) - h[i, o]),
-                              -p["max_db"], p["max_db"])) for o in range(p["n"])] for i, k in enumerate(ks)}
+    want = p["strength"] * (np.stack([np.polyval(np.polyfit(r, h[:, o], 1), r) for o in range(p["n"])], axis=1) - h)
+    want = np.minimum(want, p.get("cap", 0.0) - h)
+    return {k: [float(x) for x in np.clip(want[i], -p["max_db"], p["max_db"])] for i, k in enumerate(ks)}
 
 
 def order_eq(y, fire, gains):
@@ -708,10 +693,49 @@ def _smooth_db(f, p, centres):
     return np.array(out)
 
 
+OCTAVES = 20.0 * 2.0 ** np.arange(11)      # edges of the `target` bands
+
+
+def octave_shares(y):
+    """dB share of each octave of a loop."""
+    f, p = np.fft.rfftfreq(len(y), 1 / SR), np.abs(np.fft.rfft(y)) ** 2
+    e = np.array([p[(f >= a) & (f < b)].sum() for a, b in zip(OCTAVES[:-1], OCTAVES[1:])])
+    return 10 * np.log10(e / e.sum() + 1e-9)
+
+
+def target_match(v, lp, max_db=26.0):
+    """Gain curve (dB per third octave) that gives the on-load loops, each counted alike, the vehicle's `target` octave
+    shares on average. One smooth curve for all of them, so what the revs do to the sound stays. A few rounds: where a
+    curve this smooth crosses a band it also moves its neighbours."""
+    c = _bands(None)
+    mid = np.log(np.sqrt(OCTAVES[:-1] * OCTAVES[1:]))
+    want = np.array(v["target"], float)
+    want -= 10 * np.log10(np.sum(10 ** (want / 10)))
+    ys = [lp[f"on-{r}"][0] / _rms(lp[f"on-{r}"][0]) for r in v["on"]]
+    g = np.zeros(len(mid))
+
+    def curve():
+        return np.interp(np.log(c), mid, g)
+    for _ in range(12):
+        now = np.mean([10 ** (octave_shares(eq_loop(y, c, curve())) / 10) for y in ys], axis=0)
+        g += 0.7 * (want - 10 * np.log10(now + 1e-12))
+        g = np.clip(g - g[2:7].mean(), -max_db, max_db)
+    return c, curve(), 0
+
+
+def a_level(y):
+    """A-weighted RMS, dB."""
+    f2 = np.fft.rfftfreq(len(y), 1 / SR) ** 2
+    a = 1.2589 * 12194 ** 2 * f2 ** 2 / ((f2 + 20.6 ** 2) * np.sqrt((f2 + 107.7 ** 2) * (f2 + 737.9 ** 2)) * (f2 + 12194 ** 2))
+    return 20 * np.log10(_rms(np.fft.irfft(np.fft.rfft(y) * a, len(y))) + 1e-12)
+
+
 def tone_match(v, lp):
     """Gain curve (dB per third octave) that gives the rendered on-load layers the long-term spectrum of a real
     recording of a quad at the same rpm (eq.file, its on-load cycles in eq.rpm). Clipped to +-max_db, flat outside
     30 Hz - 12 kHz, and level-neutral (the curve's power-weighted mean is 0 dB)."""
+    if v.get("target"):
+        return target_match(v, lp)
     e = v.get("eq")
     if not e:
         return None
@@ -1124,7 +1148,8 @@ def build(name, out_dir=None, parts="both", write_assets=True, **override):
     c = g = None
     if tm:
         c, g, ncyc = tm
-        print(f"  tone match ({v['eq'] if isinstance(v['eq'], str) else v['eq']['file']}, {ncyc} cycles):",
+        src = "own target" if v.get("target") else v["eq"] if isinstance(v["eq"], str) else v["eq"]["file"]
+        print(f"  tone match ({src}, {ncyc} cycles):",
               " ".join(f"{cc:.0f}:{gg:+.0f}" for cc, gg in zip(c[::3], g[::3])))
         g_tone = g.copy()
         if v.get("post_eq"):
@@ -1240,6 +1265,8 @@ def build(name, out_dir=None, parts="both", write_assets=True, **override):
              "mech": lambda k: mech[k]}[parts]
     pick = lambda k: rotate_low(pick0(k), theta[k], bands=ab)
     gain = 0.2 / top * 10 ** (lv.get("gain_db", 0.0) / 20)
+    if "loud_a" in v:
+        gain = 10 ** ((v["loud_a"] - a_level(full[topk][0] * scale[topk])) / 20)
     d = out_dir or os.path.join(OUT, name)
     os.makedirs(d, exist_ok=True)
     for f in os.listdir(d):
@@ -1276,6 +1303,8 @@ def build(name, out_dir=None, parts="both", write_assets=True, **override):
     puffs = afterfire(v, c, g if tm else None)[POP_VARIANTS:2 * POP_VARIANTS] if own and own.get("coughs") else []
     # own: its own starter and schedules (seconds in all: `length`, the json's startTime)
     start_s = own["length"] if own else START_S
+    if abs(v["start_time"] - start_s) > 0.01:      # later: silence between the start and the idle; earlier: both at once
+        raise RuntimeError(f"{name}.json: startTime is {v['start_time']}, the start sounds last {start_s:.1f} s")
     variants = ([(seed, [ln.format(idle=v["idle"]) for ln in sch]) for seed, sch in own["variants"]] if own
                 else [(seed, start_schedule(v, crack)) for seed, crack in START_VARIANTS])
     for si, (seed, sched) in enumerate(variants):
@@ -1315,9 +1344,9 @@ def build(name, out_dir=None, parts="both", write_assets=True, **override):
     gs.write(os.path.join(d, "stop.ogg"), gs.softlimit(sp * gain))
     print(f"  starts (catch at {', '.join(f'{x:.2f}' for x in catches)} s, starter {starter_db:+.0f} dB re idle) "
           f"/ stop rendered; gain {gain:.3g}")
-    for i, z in enumerate(afterfire(v, c, g if tm else None)):
+    for i, z in enumerate(afterfire(v, c, g if tm else None) if v["pops"] else []):
         gs.write(os.path.join(d, f"pop{i + 1}.ogg"), z * (0 if parts in ("intake", "mech") else 1))
-    print("  pops rendered through the exhaust response")
+    print("  pops rendered through the exhaust response" if v["pops"] else "  no pops")
     if v.get("turbo"):
         gs.write(os.path.join(d, "blowoff.ogg"), blow_off(v) * (0 if parts in ("intake", "exhaust") else 1))
     if parts == "both" and out_dir is None:
@@ -1329,7 +1358,7 @@ def build(name, out_dir=None, parts="both", write_assets=True, **override):
             json.dump(dict(engine=v["script"], ir=v["ir"], levels=lv, cycle_var=v.get("cycle_var"), idle_var=v.get("idle_var"),
                            cycle_corr=v.get("cycle_corr", CYCLE_CORR), low_var=v.get("low_var"),
                            **({"off_var": v["off_var"]} if v.get("off_var") else {}),
-                           turbo=v.get("turbo"), **{k: v[k] for k in ("start_peak", "pipe", "even_orders", "leak", "idle_hunt", "start") if v.get(k)},
+                           turbo=v.get("turbo"), **{k: v[k] for k in ("start_peak", "pipe", "even_orders", "target", "loud_a", "leak", "idle_hunt", "start") if v.get(k)},
                            post_eq=v.get("post_eq"), off_eq=v.get("off_eq"), intake=v["intake"], intake_re_exhaust_db=rel,
                            intake_top_lift_db=top_lift, mech=mv, mech_re_exhaust_db=mech_db, start_catch_s=catches,
                            crossfade=rho, align_bands=ab,

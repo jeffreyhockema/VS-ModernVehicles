@@ -2,11 +2,16 @@
 	code: "plough",
 	class: "ItemDirtBike",
 	variantgroups: [
-		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black"] }
+		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black", "rusty", "patchwork"] }
 	],
 	shape: { base: "modernvehicles:entity/plough", ignoreElements: ["LightsOn*", "BrakeOn*"] },
+	shapeByType: { "*-patchwork": {}, "*": { ignoreElements: ["Patchwork*"] } },
 	textures: {
 		"paint": { base: "modernvehicles:entity/vehicle/plough-paint-{color}" }
+	},
+	texturesByType: {
+		"*-rusty": { "base": { base: "modernvehicles:entity/vehicle/plough-base-rusty" } },
+		"*-patchwork": { "base": { base: "modernvehicles:entity/vehicle/plough-base-rusty" } }
 	},
 	attributes: {
 		rotateWhenFalling: false,

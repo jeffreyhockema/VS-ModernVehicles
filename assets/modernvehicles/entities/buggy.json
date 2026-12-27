@@ -3,7 +3,7 @@
 	class: "EntityDirtBike",
 	tags: ["inanimate", "vehicle"],
 	variantgroups: [
-		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black"] }
+		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black", "rusty", "patchwork"] }
 	],
 	weight: 380,
 	hitboxSize: { x: 1.5, y: 1.6 },
@@ -12,6 +12,7 @@
 		shouldSwivelFromMotion: false,
 		// Dune buggy: light, rear engine, loose tail. Quick and playful, happiest on sand, where the fat rear tyres float.
 		vehicle: {
+			mass: 750,   // kg with its driver
 			scale: {
 				MaxSpeed: 1.05, BoostMaxSpeed: 1.03,
 				Acceleration: 1.1, BoostAcceleration: 1.05,
@@ -54,10 +55,10 @@
 				stroke: 4, idle: 900, redline: 5800, crossfade: 0.3,
 				on: [1200, 1600, 2150, 2900, 3800, 4700, 5600],
 				off: [1200, 1800, 2700, 3900, 5200],
-				xfadeOn: [0.01, 0.01, -0.01, -0.00, 0.05, 0.00], xfadeOnRatio: [1.24, 1.23, 1.24, 1.22, 1.15, 1.13],
-				xfadeOff: [0.17, 0.02, 0.00, 0.04, 0.03], xfadeOffRatio: [0.63, 1.49, 1.44, 1.39, 1.28],
-				xfadeLoad: [-0.42, 0.38, 0.26, -0.15, 0.08, -0.10, -0.13], xfadeLoadRatio: [0.36, 0.44, 0.35, 0.41, 0.46, 0.52, 0.46],
-				gears: [0.28, 0.48, 0.74, 1.06],
+				xfadeOn: [0.00, 0.05, 0.04, -0.03, 0.03, -0.04], xfadeOnRatio: [1.24, 1.23, 1.25, 1.23, 1.14, 1.13],
+				xfadeOff: [0.04, -0.02, -0.07, 0.06, -0.04], xfadeOffRatio: [0.63, 1.49, 1.44, 1.38, 1.28],
+				xfadeLoad: [-0.22, -0.09, -0.15, -0.06, 0.12, -0.11, 0.01], xfadeLoadRatio: [0.36, 0.44, 0.35, 0.41, 0.46, 0.52, 0.46],
+				gears: [0.28, 0.48, 0.74, 1.06], shiftUp: 0.75,
 				shiftTime: 0.14, popRate: 0.8, pops: 16, starts: 3, startTime: 1.8
 			}
 		}
@@ -80,8 +81,13 @@
 		renderer: "DirtBikeRenderer",
 		size: 1,
 		shape: { base: "modernvehicles:entity/buggy" },
+		shapeByType: { "*-patchwork": {}, "*": { ignoreElements: ["Patchwork*"] } },
 		textures: {
 			"paint": { base: "modernvehicles:entity/vehicle/buggy-paint-{color}" }
+		},
+		texturesByType: {
+			"*-rusty": { "base": { base: "modernvehicles:entity/vehicle/buggy-base-rusty" } },
+			"*-patchwork": { "base": { base: "modernvehicles:entity/vehicle/buggy-base-rusty" } }
 		},
 		behaviors: [
 			{ code: "modernvehiclesphysics" },

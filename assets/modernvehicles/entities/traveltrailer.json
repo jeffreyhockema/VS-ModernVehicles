@@ -3,7 +3,7 @@
 	class: "EntityTrailer",
 	tags: ["inanimate", "vehicle"],
 	variantgroups: [
-		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black"] }
+		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black", "rusty", "patchwork"] }
 	],
 	weight: 2400,
 	hitboxSize: { x: 2.6, y: 3.6 },
@@ -13,6 +13,7 @@
 		// Travel trailer: a full-size caravan. Unhitched on level ground it becomes real blocks to walk into (src/TravelPark.cs;
 		// config/travelshell.json and travelinterior.json). Only the pickup pulls it. The model's x = 8 is the middle of its two axles.
 		vehicle: {
+			mass: 2500,   // kg
 			wheelRadius: 0.375,
 			suspension: { front: 0, rear: 2 },
 			// length: a whole number of blocks and an eighth from the middle cell to the coupler, so that it parks where it stands
@@ -23,8 +24,13 @@
 		renderer: "TrailerRenderer",
 		size: 1,
 		shape: { base: "modernvehicles:entity/traveltrailer" },
+		shapeByType: { "*-patchwork": {}, "*": { ignoreElements: ["Patchwork*"] } },
 		textures: {
 			"paint": { base: "modernvehicles:entity/vehicle/traveltrailer-paint-{color}" }
+		},
+		texturesByType: {
+			"*-rusty": { "base": { base: "modernvehicles:entity/vehicle/traveltrailer-base-rusty" } },
+			"*-patchwork": { "base": { base: "modernvehicles:entity/vehicle/traveltrailer-base-rusty" } }
 		},
 		behaviors: [
 			{ code: "interpolateposition" }

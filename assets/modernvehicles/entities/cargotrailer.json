@@ -3,7 +3,7 @@
 	class: "EntityTrailer",
 	tags: ["inanimate", "vehicle"],
 	variantgroups: [
-		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black"] }
+		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black", "rusty", "patchwork"] }
 	],
 	weight: 260,
 	hitboxSize: { x: 1.4, y: 1.75 },
@@ -12,6 +12,7 @@
 		shouldSwivelFromMotion: false,
 		// Cargo trailer: a long, high-sided box on two axles under a tarp. For the UTVs. The model's x = 8 is midway between the axles.
 		vehicle: {
+			mass: 600,   // kg
 			wheelRadius: 0.35,
 			suspension: { front: 0, rear: 2 },
 			storage: { slots: 40, title: "modernvehicles:storage-cargotrailer", box: { x1: -13, y1: 8, z1: -2, x2: 30, y2: 28, z2: 18 } },
@@ -22,8 +23,13 @@
 		renderer: "TrailerRenderer",
 		size: 1,
 		shape: { base: "modernvehicles:entity/cargotrailer" },
+		shapeByType: { "*-patchwork": {}, "*": { ignoreElements: ["Patchwork*"] } },
 		textures: {
 			"paint": { base: "modernvehicles:entity/vehicle/cargotrailer-paint-{color}" }
+		},
+		texturesByType: {
+			"*-rusty": { "base": { base: "modernvehicles:entity/vehicle/cargotrailer-base-rusty" } },
+			"*-patchwork": { "base": { base: "modernvehicles:entity/vehicle/cargotrailer-base-rusty" } }
 		},
 		behaviors: [
 			{ code: "interpolateposition" },

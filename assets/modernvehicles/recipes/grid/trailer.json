@@ -24,5 +24,31 @@
 		width: 3,
 		height: 3,
 		output: { type: "item", code: "modernvehicles:trailer-red" }
+	},
+	{
+		// A rusty gear instead of the leather: the rusty one
+		ingredientPattern: "_L_,WWW,NMN",
+		ingredients: {
+			"L": { type: "item", code: "game:gear-rusty" },
+			"W": { type: "item", code: "game:plank-*" },
+			"M": { type: "item", code: "game:metalplate-*", allowedVariants: ["copper", "tinbronze", "bismuthbronze", "blackbronze", "iron"] },
+			"N": { type: "item", code: "game:metalnailsandstrips-*", allowedVariants: ["copper", "tinbronze", "bismuthbronze", "blackbronze", "iron"] }
+		},
+		width: 3,
+		height: 3,
+		output: { type: "item", code: "modernvehicles:trailer-rusty" }
+	},
+	{
+		// A board instead of the leather: the one patched up from scrap
+		ingredientPattern: "_L_,WWW,NMN",
+		ingredients: {
+			"L": { type: "item", code: "game:plank-*" },
+			"W": { type: "item", code: "game:plank-*" },
+			"M": { type: "item", code: "game:metalplate-*", allowedVariants: ["copper", "tinbronze", "bismuthbronze", "blackbronze", "iron"] },
+			"N": { type: "item", code: "game:metalnailsandstrips-*", allowedVariants: ["copper", "tinbronze", "bismuthbronze", "blackbronze", "iron"] }
+		},
+		width: 3,
+		height: 3,
+		output: { type: "item", code: "modernvehicles:trailer-patchwork" }
 	}
 ]

@@ -3,7 +3,7 @@
 	class: "EntityTrailer",
 	tags: ["inanimate", "vehicle"],
 	variantgroups: [
-		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black"] }
+		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black", "rusty", "patchwork"] }
 	],
 	weight: 260,
 	hitboxSize: { x: 1.4, y: 1.75 },
@@ -12,6 +12,7 @@
 		shouldSwivelFromMotion: false,
 		// Sleeper trailer: a teardrop camper, small enough for any tow ball. The model's x = 8 is the axle.
 		vehicle: {
+			mass: 500,   // kg
 			wheelRadius: 0.35,
 			suspension: { front: 0, rear: 2 },
 			// twelve places behind the rear hatch and three more on the bed: with something on it nobody can sleep there
@@ -25,8 +26,13 @@
 		renderer: "TrailerRenderer",
 		size: 1,
 		shape: { base: "modernvehicles:entity/sleepertrailer" },
+		shapeByType: { "*-patchwork": {}, "*": { ignoreElements: ["Patchwork*"] } },
 		textures: {
 			"paint": { base: "modernvehicles:entity/vehicle/sleepertrailer-paint-{color}" }
+		},
+		texturesByType: {
+			"*-rusty": { "base": { base: "modernvehicles:entity/vehicle/sleepertrailer-base-rusty" } },
+			"*-patchwork": { "base": { base: "modernvehicles:entity/vehicle/sleepertrailer-base-rusty" } }
 		},
 		behaviors: [
 			{ code: "interpolateposition" },

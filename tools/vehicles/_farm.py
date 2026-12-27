@@ -7,7 +7,7 @@ import math
 import numpy as np
 
 from vkit import mats as M
-from vkit.shape import Part, arm_angle, rot  # noqa: F401
+from vkit.shape import Part, arm_angle, frame_along, rot  # noqa: F401
 
 from ._trailer import BLK, DARK, SUB, ZINC, LEVER, JOCKEY_UP, coupler, disc_cut, jockey  # noqa: F401
 
@@ -22,7 +22,7 @@ def bx(g, x0, x1, y0, y1, h0, h1, mat, **kw):
 
 def paint(name, slot="primary", **kw):
     """Matte paint of a machine that stands in the weather."""
-    return M.PAINT.but(**{**dict(name=name, paint=slot, graphics=None, reflect=None, grain=.03, mottle=.05, edge=.14, wear=.06, dirt=1.1), **kw})
+    return M.PAINT.but(**{**dict(name=name, paint=slot, graphics=None, reflect=None, grain=.03, mottle=.05, edge=.14, wear=.05, wear_color=(134, 126, 120), dirt=1.1), **kw})
 
 
 BODY = paint("body")
@@ -33,7 +33,7 @@ GUARD = M.Mat("ptoguard", (226, 170, 32), grain=.04, edge=.12, dirt=.9)
 SOILY = 1.8
 
 
-def farm_wheel(g, c, R, w, rim, n, lug=1.5, o=1, bar=.8, face=RIM):
+def farm_wheel(g, c, R, w, rim, n, lug=.9, o=1, bar=.95, face=RIM):
     """Drive tyre with chevron bars on a painted steel wheel; o = 1: the outside is towards +z. R over the bars."""
     cx, cy, cz = c
     body = R - lug
@@ -48,13 +48,19 @@ def farm_wheel(g, c, R, w, rim, n, lug=1.5, o=1, bar=.8, face=RIM):
     disc_cut(g, c, body - .56, rim - .05, -w * .49, w * .49, side, density=5)
 
     def lugs(q):
-        # a long slanted bar from the middle to the shoulder on each side, half a pitch apart, with a foot over the edge
+        # chevron: on each side one bar from just past the middle to the shoulder, half a pitch apart; its middle end leads and touches the ground
+        # first. The bar runs on over the edge as a foot on the sidewall.
+        a = min(w * .30, math.pi * R / n * .62)
         for s in (-1, 1):
             Rk = rot(0, 0, (s + 1) * 90 / n)
-            for lo, hi, r in (((-bar / 2, body - .3, .04), (bar / 2, R, w * .43), (0, 30)), ((bar * .15, body - 1.5, w * .36), (bar * 1.5, R - .3, w * .52), (8, 12))):
-                lo, hi = np.array(lo), np.array(hi)
-                q._add([Part(q._name("lug"), np.array(c) + Rk @ ((lo + hi) / 2 * [1, 1, s]), (hi - lo) / 2, Rk @ rot(r[0] * s, r[1] * s, 0), tread,
-                             skip=("down", "south" if s < 0 else "north"))], False)
+            y = (body - .35 + R) / 2
+            p1, p2 = np.array([-a, y, -s * w * .03]), np.array([a, y - .06, s * w * .49])
+            foot = [a + bar * .10, body - lug * .62, s * w * .475]
+            d = p2 - p1
+            for m in (Part(q._name("lug"), (p1 + p2) / 2, (np.linalg.norm(d) / 2, (R - body + .35) / 2, bar / 2), frame_along(d), tread, skip=("down",)),
+                      Part(q._name("foot"), foot, (bar * .62, lug * .92, w * .05), rot(0, 0, 14), tread, skip=("up", "south" if s < 0 else "north"))):
+                m.c, m.R = np.array(c) + Rk @ m.c, Rk @ m.R
+                q._add([m], False)
     g.radial(c, "z", n, lugs)
     rim_disc(g, c, w, rim, o, face)
 

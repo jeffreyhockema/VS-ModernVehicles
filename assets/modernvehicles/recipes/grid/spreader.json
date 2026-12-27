@@ -24,5 +24,31 @@
 		width: 3,
 		height: 3,
 		output: { type: "item", code: "modernvehicles:spreader-red" }
+	},
+	{
+		// A rusty gear instead of the leather: the rusty one
+		ingredientPattern: "_L_,PHP,N_N",
+		ingredients: {
+			"L": { type: "item", code: "game:gear-rusty" },
+			"P": { type: "item", code: "game:metalplate-iron" },
+			"H": { type: "block", code: "game:hopper" },
+			"N": { type: "item", code: "game:metalnailsandstrips-*", allowedVariants: ["copper", "tinbronze", "bismuthbronze", "blackbronze", "iron"] }
+		},
+		width: 3,
+		height: 3,
+		output: { type: "item", code: "modernvehicles:spreader-rusty" }
+	},
+	{
+		// A board instead of the leather: the one patched up from scrap
+		ingredientPattern: "_L_,PHP,N_N",
+		ingredients: {
+			"L": { type: "item", code: "game:plank-*" },
+			"P": { type: "item", code: "game:metalplate-iron" },
+			"H": { type: "block", code: "game:hopper" },
+			"N": { type: "item", code: "game:metalnailsandstrips-*", allowedVariants: ["copper", "tinbronze", "bismuthbronze", "blackbronze", "iron"] }
+		},
+		width: 3,
+		height: 3,
+		output: { type: "item", code: "modernvehicles:spreader-patchwork" }
 	}
 ]

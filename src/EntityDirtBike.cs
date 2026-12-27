@@ -48,7 +48,7 @@ namespace DirtBike
     /// server) have no sim on this client: their pose comes from entity.Pos (engine-interpolated) and the networked
     /// pitch/lean through <see cref="RemotePoseEstimator"/>, updated once per frame.
     /// </summary>
-    public class EntityDirtBike : Entity, ISeatInstSupplier, IMountableListener, IGroundVehicle
+    public class EntityDirtBike : Entity, ISeatInstSupplier, IMountableListener, IGroundVehicle, IPickable
     {
         EntityBehaviorSeatable seatable;
         EntityBehaviorDirtBikePhysics physics;
@@ -581,27 +581,48 @@ namespace DirtBike
         const int StorageBox = 1;
 
         /// <summary>
-        /// A vehicle with a cargo space is picked as it is drawn: an oriented body, and the storage box in it as selection
-        /// box 1 (right clicking that opens it, anything else mounts). The axis-aligned selection box would be a square
-        /// around a 3-block long vehicle and could not tell its ends apart. Vehicles without storage use the engine's test.
+        /// A vehicle is picked as it is drawn (<see cref="VehicleOutline"/>), with the cargo space as selection box 1 (right clicking that
+        /// opens it, anything else mounts). The game's own selection box would be an upright square around the whole length: standing
+        /// beside the cab one was inside it, and from inside nothing is hit. For who sits in it the plain box stays: it must not get in their way.
         /// </summary>
+        public bool Pick(Ray ray, out double near, out int box)
+        {
+            near = 0; box = 0;
+            VehicleOutline o = VehicleOutline.For(this);
+            if (o == null) return false;
+            var r = new BodyRay(Pose, Pos.InternalY - Pos.Y, ray);
+            r.Test(o.Body, 0, 0);
+            if (o.Blade.Length > 0) r.Test(o.Blade, DozerWork?.Arm ?? 0, 0);
+            StorageSpec s = storage?.Spec;
+            if (s != null)
+            {
+                var c = new BodyRay(Pose, Pos.InternalY - Pos.Y, ray);
+                c.Test(s.Fwd0, s.Fwd1, s.Up0, s.Up1, s.Left0, s.Left1, StorageBox);
+                // what is drawn just outside its walls belongs to it, but not what is in front of it, over it (a roof) or under it
+                if (c.Any && (r.Near <= 0 || r.Near >= c.Near || r.HitForward < s.Fwd1 + 0.05 && r.HitUp > s.Up0 - 0.05 && r.HitUp < s.Up1 + 0.05)) r.Take(c.Near, StorageBox);
+            }
+            near = r.Near; box = r.Index;
+            return r.Any;
+        }
+
         public override bool IntersectsRay(Ray ray, AABBIntersectionTest interesectionTester, out double intersectionDistance, ref int selectionBoxIndex)
         {
+            if (!LocalPlayerMounted && VehicleOutline.For(this) != null)
+            {
+                intersectionDistance = 0;
+                if (!Pick(ray, out double near, out int box)) return false;
+                var hit = new BodyRay(Pose, 0, ray);
+                hit.Take(near, box);
+                return hit.Finish(this, ray, interesectionTester, ref intersectionDistance, ref selectionBoxIndex);
+            }
+            // who sits in it rides it, wherever it is clicked
             StorageSpec s = storage?.Spec;
             if (s == null) return base.IntersectsRay(ray, interesectionTester, out intersectionDistance, ref selectionBoxIndex);
             intersectionDistance = 0;
             var r = new BodyRay(Pose, Pos.InternalY - Pos.Y, ray);
             SimTuning a = Arms;
-            double hw = a.FootprintHalfWidth + 0.05, top = SelectionBox.Y2, nose = a.NoseOffset, tail = Math.Min(a.TailOffset, s.Fwd0);
-            if (!LocalPlayerMounted) // who sits in it rides it: the cargo space is for people standing outside
-            {
-                r.Test(s.Fwd0, s.Fwd1, s.Up0, s.Up1, s.Left0, s.Left1, StorageBox);
-                // the body around it: in front, above and below (not behind, it would cover the box from there)
-                r.Test(s.Fwd1, nose, 0, top, -hw, hw, 0);
-                if (s.Up1 < top) r.Test(tail, s.Fwd1, s.Up1, top, -hw, hw, 0);
-                if (s.Up0 > 0.05) r.Test(tail, s.Fwd1, 0, s.Up0, -hw, hw, 0);
-            }
-            else r.Test(tail, nose, 0, top, -hw, hw, 0);
+            double hw = a.FootprintHalfWidth + 0.05;
+            r.Test(Math.Min(a.TailOffset, s.Fwd0), a.NoseOffset, 0, SelectionBox.Y2, -hw, hw, 0);
             return r.Finish(this, ray, interesectionTester, ref intersectionDistance, ref selectionBoxIndex);
         }
 
@@ -634,7 +655,11 @@ namespace DirtBike
                 return;
             }
             Physics?.Wake();
-            base.OnInteract(byEntity, itemslot, hitPosition, mode);
+            // the game's seats refuse somebody who holds Ctrl, which is also the key to run: arriving at a run is no reason to stay outside
+            bool ctrl = mode == EnumInteractMode.Interact && byEntity.MountedOn == null && byEntity.Controls.CtrlKey;
+            if (ctrl) byEntity.Controls.CtrlKey = false;
+            try { base.OnInteract(byEntity, itemslot, hitPosition, mode); }
+            finally { if (ctrl) byEntity.Controls.CtrlKey = true; }
         }
 
         void TryPickup(EntityAgent byEntity)

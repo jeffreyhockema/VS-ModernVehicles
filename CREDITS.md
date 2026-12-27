@@ -15,7 +15,9 @@ starter, the hiss of its leaking pipe and its rattles are synthesised by this mo
 without recordings or third-party material. The source patches in `tools/esim/patches/` are changes to that project
 and are under the same licence.
 
-The petrol engines' tone is matched to "Quad - Accelerations" by Joseph Sardin, [BigSoundBank.com](https://bigsoundbank.com) (CC0).
+The ATV's and the dirt bike's tone is matched to "Quad - Accelerations" by Joseph Sardin, [BigSoundBank.com](https://bigsoundbank.com) (CC0).
+The balance of the bulldozer, the tractor, the utility UTV and the pickup was set by measuring other recordings by the same
+author (CC0): the excavator series (2147-2149, 2151), "Roadworks 3-5", "Tractor 1" and "2", "Small tractor", "Truck engine" and "AC Cobra engine".
 Earlier versions of the ATV's sound (0.303.0-pre.4 to pre.7) were built from that recording and "Quad - stopped" by the
 same author (CC0). The recordings themselves are not included.
 

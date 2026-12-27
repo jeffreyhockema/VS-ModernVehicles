@@ -2,11 +2,16 @@
 	code: "buggy",
 	class: "ItemDirtBike",
 	variantgroups: [
-		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black"] }
+		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black", "rusty", "patchwork"] }
 	],
 	shape: { base: "modernvehicles:entity/buggy", ignoreElements: ["LightsOn*", "BrakeOn*"] },
+	shapeByType: { "*-patchwork": {}, "*": { ignoreElements: ["Patchwork*"] } },
 	textures: {
 		"paint": { base: "modernvehicles:entity/vehicle/buggy-paint-{color}" }
+	},
+	texturesByType: {
+		"*-rusty": { "base": { base: "modernvehicles:entity/vehicle/buggy-base-rusty" } },
+		"*-patchwork": { "base": { base: "modernvehicles:entity/vehicle/buggy-base-rusty" } }
 	},
 	attributes: {
 		rotateWhenFalling: false,

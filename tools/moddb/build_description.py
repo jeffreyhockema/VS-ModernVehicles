@@ -8,8 +8,8 @@ The layout follows the Modern Arsenal page (hero, tagline, stat tiles, pre-relea
 the vehicle table, getting started, servers, notes and credits). ModDB only shows images from public URLs, so the
 images point at the repository's raw files; the preview page uses the local copies.
 It also writes docs/moddb/index.html, a preview of the page with the summary, a copy button and the gallery list.
-The images are docs/moddb/img/*.jpg (1280x720, hero 1280x540), made from in-game shots (tools/shots); 10 to 20 are offline
-renders of the models (tools/moddb/portraits.py).
+The images are docs/moddb/img/*.jpg (1280x720, hero 1280x540), made from in-game shots (tools/shots); 10 to 20, 25 to 30, 41 and 42
+are offline renders of the models (tools/moddb/portraits.py).
 """
 import argparse
 import html
@@ -76,14 +76,14 @@ def build(img_base, links):
                f'overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.07);"><img style="{IMG}" src="{img("hero.jpg")}" alt="Modern Vehicles" width="1280" />')
     out.append('<div style="padding: 28px 32px 8px;">')
     out.append('<p style="margin: 0 0 8px; font-size: 1.65em; font-weight: bold; line-height: 1.2; letter-spacing: -0.01em;">Blocky hills ride like dirt.</p>')
-    out.append('<p style="margin: 0 0 18px; font-size: 1.1em; color: #4b4e44;">Ten vehicles for covering big distances: a smoking wreck of a starter bike, a motocross dirt bike, a big enduro, a sport ATV, '
-               'a dune buggy, a turbocharged side-by-side, a utility UTV, a snowmobile, an electric golf cart and a crew cab pickup, plus five trailers, one of them a home you can walk into. They ride Vintage Story\'s blocky landscape on long-travel suspension: steps become '
+    out.append('<p style="margin: 0 0 18px; font-size: 1.1em; color: #4b4e44;">Twelve vehicles. Ten of them cover big distances: a smoking wreck of a starter bike, a motocross dirt bike, a big enduro, a sport ATV, '
+               'a dune buggy, a turbocharged side-by-side, a utility UTV, a snowmobile, an electric golf cart and a crew cab pickup. Two do the heavy work: a bulldozer that really moves the ground, and a farm tractor that ploughs, sows and harvests. Behind them hitch five trailers, one of them a home you can walk into. They all ride Vintage Story\'s blocky landscape on long-travel suspension: steps become '
                'mounds, crests launch you, sand, snow, ice and mud each feel different, and the handling is forgiving enough that a '
                'mistake never costs you the ride.</p>')
     out.append('<div style="display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 16px;">')
-    out.append(tile("10", "vehicles"))
+    out.append(tile("12", "vehicles"))
     out.append(tile("5", "trailers, one to live in"))
-    out.append(tile("53", "blocks/s, the enduro on boost"))
+    out.append(tile("6", "farm implements for the tractor"))
     out.append("</div>")
     if links:
         out.append('<div style="display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 8px;">'
@@ -111,8 +111,20 @@ def build(img_base, links):
                f'<div style="padding: 12px 20px; background: #e7a537; color: {DARK}; font-weight: 800; font-size: 1.05em; letter-spacing: 0.02em;">'
                f'Pre-release {e(ver)}, for testers</div>\n<div style="padding: 14px 20px 6px;">\n'
                '<p style="margin: 0 0 10px;"><strong>Back up your world</strong> and expect the handling and the engine sounds to keep '
-               'changing until 1.0. Most wanted feedback: the travel trailer, fuel, how the vehicles feel on your terrain, the engine sounds, and '
-               'multiplayer. Tell us in the comments.</p>\n</div>\n</div>')
+               'changing until 1.0. Most wanted feedback: the bulldozer and the tractor, also with several players, how the vehicles feel on your terrain, and the engine '
+               'sounds. Tell us in the comments.</p>\n</div>\n</div>')
+
+    out.append(section("New in 0.710", '<div style="padding: 16px 20px 10px;">\n' + ul([
+        "<strong>Bulldozer:</strong> cuts, carries and fills with a live mound of dirt in front of its four-block blade, and leaves real ground behind. "
+        "Grade hold for level ground and even ramps, a ripper for soft rock.",
+        "<strong>Tractor</strong> with six implements, each three blocks wide: plough, seed drill, harvester, fertiliser spreader, water sprayer and mower. "
+        "Row hold keeps it straight and puts the next strip right beside the last.",
+        "<strong>Half blocks of ground:</strong> slabs of soil, sand, gravel, clay and peat, made only by the bulldozer.",
+        "<strong>Two worn finishes</strong> for every vehicle, trailer and implement: Rusty, and Patchwork, cobbled together from whatever was lying around.",
+        "<strong>Animals:</strong> hitting one hurts it, by the weight and speed of both. A pickup kills a wolf; a golf cart only annoys a bear, and the bump slows you down.",
+        "<strong>Easier to get in:</strong> aim at any part of the vehicle you can see, also through tall grass.",
+        "<strong>A clearer view:</strong> the gap that opens in the leaves between you and your vehicle now fits its size.",
+    ]) + "\n</div>"))
 
     out.append(section("New in 0.700", '<div style="padding: 16px 20px 10px;">\n' + ul([
         "<strong>Clunker:</strong> a rusty, smoking bike that every new player finds parked next to them. Still fast (25 / 38 blocks/s).",
@@ -151,7 +163,7 @@ def build(img_base, links):
         "and a rider gets off safely if their vehicle is removed.",
     ]) + "\n</div>"))
 
-    out.append(section("Ten ways to ride", f'<div style="{GRID}">\n' + "\n".join([
+    out.append(section("Twelve ways to ride", f'<div style="{GRID}">\n' + "\n".join([
         card("10-lineup.jpg", "All the vehicles and trailers", "The whole garage",
              "Every vehicle is modelled from over a thousand parts, with working suspension, steering, chains and lights.", cols=1),
         card("26-clunker.jpg", "Clunker", "Clunker",
@@ -173,20 +185,56 @@ def build(img_base, links):
         card("15-golfcart.jpg", "Golf cart", "Golf cart",
              "Two seats, a roof and a cargo basket. Electric, quiet and unhurried at 11 blocks/s."),
         card("27-pickup.jpg", "Pickup", "Pickup",
-             "A modern crew cab with a five-litre V8, four doors, five seats and a 32-slot bed. It tows everything, and it is the only one that pulls the travel trailer: 27 blocks/s, 40 on boost.", cols=1),
+             "A modern crew cab with a five-litre V8, four doors, five seats and a 32-slot bed. It tows every trailer, also the travel trailer: 27 blocks/s, 40 on boost.", cols=1),
+        card("41-bulldozer.jpg", "Bulldozer", "Bulldozer",
+             "A 5.9-litre diesel six on tracks, with a blade in front and a ripper behind. 8 blocks/s on the road, about 5 with the blade working.", cols=2),
+        card("42-tractor.jpg", "Tractor", "Tractor",
+             "A classic open farm tractor with a 3.9-litre diesel four. Slow and strong, and it turns round within six blocks: 9 blocks/s, 4 to 5 with an implement at work.", cols=2),
         card("33-clunker.jpg", "The clunker on the move, trailing dark smoke", "Clunker on the move",
              "It leaves a trail of oily smoke wherever it goes.", cols=2),
         card("34-pickup.jpg", "The pickup on the move", "Pickup on the move",
              "Big tyres, a light bar and a winch.", cols=2),
     ]) + "\n</div>"))
 
-    out.append(section("Bring your home", '<div style="padding: 16px 20px 0;">\n<p style="margin: 0;">Behind the pickup, the travel trailer is a trailer. '
+    out.append(section("Move the ground", '<div style="padding: 16px 20px 0;">\n<p style="margin: 0 0 8px;">The bulldozer works like a real one. The blade shaves the ground, '
+                       'the dirt mounds up in front of it, rolls forward and spills off the ends, and fills whatever hole you push it into. What you leave behind is real ground again, in half-block steps. '
+                       'A full blade is heavy: the engine lugs and the tracks slip, but lifting the blade a little always gets you going again.</p>\n'
+                       '<p style="margin: 0;">Press R to hold the grade: the blade stays level however the machine rocks, or keeps an even slope for a ramp or a road. '
+                       'Buildings, roads and solid rock stop the blade, and it leaves claimed land and reinforced blocks alone.</p>\n</div>\n'
+                       f'<div style="{GRID}">\n' + "\n".join([
+        card("43-bulldozer-mound.jpg", "The bulldozer pushing a mound of soil", "Cut, carry and fill",
+             "Soil, sand, gravel, clay, peat and snow. The mound is live: it grows, slumps and spills as you drive.", cols=1),
+        card("44-bulldozer-bank.jpg", "The bulldozer cutting into a high bank", "High banks",
+             "A bank higher than the blade caves in and slides down in front of it, up to about six blocks."),
+        card("45-bulldozer-trees.jpg", "A birch falling in front of the blade", "Trees and stones",
+             "Small trees tip over the way you drive. Bushes, saplings and fences are cleared. Logs, stones and everything else it finds end up beside its track. Big trees and buildings stop it."),
+        card("46-bulldozer-ripper.jpg", "The ripper breaking rock into gravel", "Ripper",
+             "Drive slowly over soft rock such as limestone or sandstone with the ripper down, and it breaks into gravel you can push."),
+    ]) + "\n</div>"))
+
+    out.append(section("Work the fields", '<div style="padding: 16px 20px 0;">\n<p style="margin: 0 0 8px;">The tractor pulls six implements, each three blocks wide. They work on the game\'s own farmland: '
+                       'nutrients, seeds and yields are the same as by hand, only much faster.</p>\n'
+                       '<p style="margin: 0;">Hitch one up, press R to hold the row and Ctrl to lower it, and drive. At the end of the row press Space, turn round and press R again: '
+                       'the tractor takes the strip right beside the last one.</p>\n</div>\n'
+                       f'<div style="{GRID}">\n' + "\n".join([
+        card("47-plough.jpg", "The tractor with the plough", "Plough",
+             "Turns soil into farmland. Grass, flowers and loose stones go under; crops, bushes and saplings are left alone."),
+        card("48-seed-drill.jpg", "The tractor with the seed drill", "Seed drill", "Sows three rows at a time from a box with 8 slots."),
+        card("49-harvester.jpg", "The tractor with the harvester in a rye field", "Harvester",
+             "Runs beside the tractor, so the wheels stay off the crop. Keeps grain, vegetables and seeds in 24 slots; unripe crops and pumpkins stay standing."),
+        card("50-spreader.jpg", "The tractor with the fertiliser spreader", "Fertiliser spreader",
+             "Spreads compost, bone meal, potash and the like. Ground that has enough gets none."),
+        card("51-sprayer.jpg", "The tractor with the water sprayer", "Water sprayer", "Moistens dry farmland. Its 200 litres refill while you stand beside fresh water."),
+        card("52-mower.jpg", "The tractor with the mower", "Mower", "Cuts tall grass and keeps the dry grass. The grass grows back."),
+    ]) + "\n</div>"))
+
+    out.append(section("Bring your home", '<div style="padding: 16px 20px 0;">\n<p style="margin: 0;">Behind the pickup or the tractor, the travel trailer is a trailer. '
                        'Unhitch it on level ground and it becomes real blocks: a room with a door that closes, a stove, an icebox, cupboards, a dinette and two beds. '
                        'Move the furniture around, add your own blocks and fill the cupboards; when you hitch up again, everything comes along.</p>\n</div>\n'
                        f'<div style="{GRID}">\n' + "\n".join([
         card("31-camp.jpg", "The pickup and the travel trailer on the road", "On the road",
              "Polished aluminium with a stripe in your colour. It needs mostly level ground, 5 blocks wide and 11 long, to be set up.", cols=1),
-        card("39-traveltrailer-camp.jpg", "The travel trailer set up next to the pickup", "Travel trailer", "The only trailer that needs the pickup.", cols=2),
+        card("39-traveltrailer-camp.jpg", "The travel trailer set up next to the pickup", "Travel trailer", "The heaviest of the five: only the pickup and the tractor pull it.", cols=2),
         card("40-traveltrailer-inside.jpg", "The kitchen and dinette inside the travel trailer", "Inside", "Warm wood and lamps. The stove cooks like a firepit and the beds sleep like wooden beds.", cols=2),
         card("32-night-camp.jpg", "The travel trailer set up at night, its windows lit", "Home for the night", "Set up, it stands on its own feet with the step out and a lamp by the door. It counts as a closed room, dry and warm.", cols=1),
     ]) + "\n</div>"))
@@ -200,9 +248,9 @@ def build(img_base, links):
         card("21-towing.jpg", "A utility UTV with the cargo trailer", "On the road",
              "Every trailer works like a chest wherever you park it.", cols=1),
         card("19-trailer.jpg", "Utility trailer", "Utility trailer",
-             "16 slots. Fits the sport ATV, golf cart, dune buggy, snowmobile, both UTVs and the pickup.", cols=2),
+             "16 slots. Fits everything but the bikes.", cols=2),
         card("20-cargotrailer.jpg", "Cargo trailer", "Cargo trailer",
-             "40 slots under a canvas cover, for the two UTVs and the pickup.", cols=2),
+             "40 slots under a canvas cover, for the two UTVs, the pickup, the tractor and the bulldozer.", cols=2),
         card("30-tooltrailer.jpg", "Tool trailer with power tools on its rack", "Tool trailer",
              "18 brackets and cradles for the tools, cans and battery packs of Modern Power Tools, and for ordinary axes, saws, shovels and hammers. 12 slots of drawers.", cols=2),
         card("25-sleepertrailer.jpg", "Sleeper trailer", "Sleeper trailer",
@@ -215,8 +263,8 @@ def build(img_base, links):
     ]) + "\n</div>"))
 
     out.append(section("Ride together", f'<div style="{GRID}">\n' + card(
-        "37-garage.jpg", "All ten vehicles parked in two rows", "The whole garage, in game",
-        "Ten vehicles in six colours each.", cols=1) + "\n" + card(
+        "37-garage.jpg", "All twelve vehicles parked in three rows", "The whole garage, in game",
+        "Twelve vehicles in six colours and two worn finishes each.", cols=1) + "\n" + card(
         "04-ride-together.jpg", "A dune buggy, a sport UTV, a dirt bike, an ATV and a snowmobile with their riders", "Bring your friends",
         "Works in multiplayer: you hear other players' engines, with Doppler as they pass. "
         "The dirt bike, the enduro and the snowmobile carry a passenger on the back; the buggy, the UTVs and the golf cart seat two side by side, and the pickup takes five.", cols=1) + "\n</div>"))
@@ -242,7 +290,7 @@ def build(img_base, links):
         "<strong>Water.</strong> Ford water up to about a block deep with a big spray; the river bed under it rides like sand, gravel or stone. At boost speed you can skim a short stretch of deep "
         "water. Ride into a lake and you get dumped: the bike sinks and you swim.",
         "<strong>Forests.</strong> Push through grass, leaves and branches. At speed some grown leaves break and branchy leaves drop sticks; "
-        "crops, saplings and player-placed leaves are never harmed. Breaking is decided by the server and respects land claims.",
+        "crops, saplings and player-placed leaves are never harmed (only the bulldozer clears saplings). Breaking is decided by the server and respects land claims.",
         "<strong>Suspension you can see.</strong> Forks, swingarms, A-arms and shocks move with every wheel, and the tyres leave tracks on soft ground.",
         "<strong>Working lights.</strong> Headlights come on by themselves in the dark and light the way ahead, and brake lights glow when you slow down. L switches between auto, on and off.",
         "<strong>Engine sound.</strong> Each petrol vehicle has its own engine, rendered with Engine Simulator: idle, on- and off-throttle sound "
@@ -259,6 +307,8 @@ def build(img_base, links):
                        f'<div style="{GRID}">\n' + "\n".join([
                            card("08-six-colours.jpg", "Six dune buggies in a row", "Six colours",
                                 "Red, orange, yellow, green, blue and black, for every vehicle. In survival the leather picks the paint.", cols=2),
+                           card("53-finishes.jpg", "Rusty and Patchwork vehicles side by side", "Rusty and Patchwork",
+                                "Two worn finishes for everything on wheels, skis or tracks. Craft them with a rusty gear or any plank in place of the leather.", cols=1),
                            card("09-chase-camera.jpg", "Chase camera", "Motocross camera",
                                 "Getting on as the driver switches to a chase camera that swings through turns, widens with speed, dips on "
                                 "landings and cuts away the leaves between you and the bike.", cols=2),
@@ -274,14 +324,16 @@ def build(img_base, links):
         ("Utility UTV", "20 / 29", "900 cc three-cylinder diesel", "2", "24 slots", "Light, cargo", "Strong and sure-footed, low jumps"),
         ("Snowmobile", "34 / 53 on snow", "850 cc two-stroke twin", "2", "&ndash;", "Light trailers", "Fastest on snow, bites on ice, about 21 at most on soil"),
         ("Golf cart", "11 / 15", "Electric", "2", "6 slots", "Light trailers", "Soft and quiet, small hops, climbs 1-block steps"),
-        ("Pickup", "27 / 40", "5-litre V8", "5", "32 slots", "Everything", "Long and heavy, hills hardly slow it, hardly jumps"),
+        ("Pickup", "27 / 40", "5-litre V8", "5", "32 slots", "Every trailer", "Long and heavy, hills hardly slow it, hardly jumps"),
+        ("Bulldozer", "8, about 5 at work", "5.9-litre diesel six", "1", "&ndash;", "Light, cargo", "On tracks, turns on the spot; cuts, pushes and fills. Does not jump"),
+        ("Tractor", "9, 4 to 5 at work", "3.9-litre diesel four", "1", "&ndash;", "Every trailer, all implements", "Slow and strong, turns within six blocks. Does not jump"),
     ]
     th = f"padding: 7px 10px; text-align: left; color: {DARK};"
     table = ('<table style="width: 100%; border-collapse: collapse; font-size: 0.95em;">\n<tbody>\n'
              '<tr>' + "".join(f'<th style="{th}">{n}</th>' for n in ("", "Blocks/s, boost", "Engine", "Seats", "Storage", "Tows", "Character")) + "</tr>\n"
              + "\n".join(f'<tr><td style="{TD_HEAD}">{r[0]}</td>' + "".join(f'<td style="{TD}">{c}</td>' for c in r[1:]) + "</tr>" for r in rows)
              + "\n</tbody>\n</table>\n"
-             '<p style="margin: 10px 0 0; font-size: 0.9em; color: #6b6e62;">Light trailers are the utility, tool and sleeper trailer. Everything but the bikes needs more than a 1-block gap; the buggy, the UTVs and the golf cart need 2 blocks of width and height, the pickup 3.</p>')
+             '<p style="margin: 10px 0 0; font-size: 0.9em; color: #6b6e62;">Light trailers are the utility, tool and sleeper trailer. Everything but the bikes needs more than a 1-block gap; the buggy, the UTVs and the golf cart need 2 blocks of width and height, the pickup, the tractor and its implements 3, the bulldozer\'s blade 4.</p>')
     out.append(section("The vehicles", '<div style="padding: 16px 20px 10px; overflow-x: auto;">\n' + table + "\n</div>"))
 
     pre = "margin: 0; padding: 10px 12px; background: #f4f2e9; border: 1px solid #e3dfcf; border-radius: 8px; font-family: Consolas, monospace; font-size: 0.95em; line-height: 1.35;"
@@ -290,6 +342,9 @@ def build(img_base, links):
                          for n, g in [("Clunker", ". L I\nO R O\n4Y O 4Y"), ("Dirt bike", ". L .\nP G P\nP . P"), ("Enduro", ". L .\nS G S\nC G C"), ("Sport ATV", ". L .\nS G S\nS G S"),
                                       ("Dune buggy", "P L P\nS G S\nC G C"), ("Sport UTV", "2S L 2S\n G 2S G\n C  G C"), ("Utility UTV", "2S L 2S\n W G W\n C G C"),
                                       ("Snowmobile", ". L .\nS G S\nC C C"), ("Golf cart", "W L W\nM G M\nW . W"), ("Pickup", "3S L 3S\n3S 2G 3S\n C 2G C"),
+                                      ("Bulldozer", "4S L 4S\n4S 2G 4S\n2C 2G 2C"), ("Tractor", " S L S\n2P G 2P\n C . C"), ("Plough", ". L .\nN P N\nP P P"),
+                                      ("Seed drill", ". L .\n2W H 2W\nP N P"), ("Harvester", "2P L 2P\nCi H Ci\n2P N 2P"), ("Spreader", ". L .\nP Ho P\nN . N"),
+                                      ("Sprayer", ". L .\nP Ba P\nN P N"), ("Mower", "2W L 2W\n P Ci P\n N 2W N"),
                                       ("Utility trailer", ". L .\nW W W\nN M N"), ("Cargo trailer", " P L P\n2W 2W 2W\n N P N"), ("Tool trailer", "P L P\nW W W\nN P N"), ("Sleeper trailer", " P L P\n2W B 2W\n N 2W N"), ("Travel trailer", "4P L 4P\n B H B\n N 8W N")])
                + "</div>")
     controls = [
@@ -298,7 +353,7 @@ def build(img_base, links):
         ("Storage", "Right-click the bed, locker, basket or trailer box, standing next to it"),
         ("Fill up", "Right-click with a can of petrol; the golf cart with a battery pack"),
         ("Hitch / unhitch", "Back up to a trailer: it couples by itself. U, or a right-click on the drawbar, hitches and unhitches"),
-        ("Travel trailer", "Unhitch it on level ground to set it up; back the pickup up and press U to pack up"),
+        ("Travel trailer", "Unhitch it on level ground to set it up; back up to it and press U to pack up"),
         ("Tool trailer", "Right-click it anywhere with a tool to put it away; right-click a tool with an empty hand to take it"),
         ("Sleep", "Right-click the sleeper trailer's cabin; the three bed slots have to be empty"),
         ("Throttle / brake, reverse", "W / S"),
@@ -307,6 +362,8 @@ def build(img_base, links):
         ("Jump", "Tap Space, or hold and release"),
         ("In the air", "W tilts the nose down, S tilts it up"),
         ("Lights", "L: auto, on, off"),
+        ("Bulldozer", "Space / Ctrl: blade up / down. R: hold the grade, then Space / Ctrl pick a slope. N: ripper"),
+        ("Tractor", "Ctrl / Space: lower / raise the implement. R: hold the row; tap A or D to move one block over"),
         ("Get off / pick up", "Sneak / Shift + right-click an empty vehicle or trailer (empty its storage first)"),
     ]
     ctable = ('<table style="width: 100%; border-collapse: collapse; font-size: 0.95em;">\n<tbody>\n'
@@ -316,9 +373,9 @@ def build(img_base, links):
                        '<div style="flex: 1 1 calc(50% - 18px); min-width: 280px;">\n'
                        '<p style="margin: 0 0 6px;"><strong>From the start:</strong> a Clunker is parked next to every new player. The world creation screen has a tab to change that.</p>\n'
                        '<p style="margin: 0 0 6px;"><strong>Creative:</strong> open the "Modern Vehicles" tab.</p>\n'
-                       '<p style="margin: 0 0 6px;"><strong>Survival:</strong> craft one in a 3&times;3 grid. The leather\'s colour picks the paint; plain leather gives red.</p>\n'
+                       '<p style="margin: 0 0 6px;"><strong>Survival:</strong> craft one in a 3&times;3 grid. The leather\'s colour picks the paint; plain leather gives red. Put a rusty gear there for the Rusty finish, or any plank for Patchwork.</p>\n'
                        + recipes +
-                       '\n<p style="margin: 0; font-size: 0.9em; color: #6b6e62;">L leather, G temporal gear, P iron plate, S steel plate (2S: two in one slot), C steel chain, W planks (2W: two in one slot), M copper, bronze or iron plate, N copper, bronze or iron nails and strips, B wooden bed, H chest, O copper plate, Y rusty gear, R rope, I stick; a number means that many in the slot</p>\n</div>\n'
+                       '\n<p style="margin: 0; font-size: 0.9em; color: #6b6e62;">L leather, G temporal gear, P iron plate, S steel plate (2S: two in one slot), C steel chain, W planks (2W: two in one slot), M copper, bronze or iron plate, N copper, bronze or iron nails and strips, B wooden bed, H chest, O copper plate, Y rusty gear, R rope, I stick, Ci iron chain, Ho hopper, Ba barrel; a number means that many in the slot</p>\n</div>\n'
                        '<div style="flex: 1 1 calc(50% - 18px); min-width: 280px;">\n' + ctable + "\n</div>\n</div>\n</div>"))
 
     out.append(section("Servers and other mods", '<div style="padding: 16px 20px 10px;">\n'
@@ -327,16 +384,16 @@ def build(img_base, links):
                        'Camera, sound and effects settings are in each player\'s own <code>ModConfig/modernvehicles-client.json</code>. If you just '
                        'want a fast way to travel, set <code>TerrainEffect</code> to 0 and every block rides like stone.</p>\n'
                        '<p style="margin: 0 0 6px;">No other mods needed. With <strong>Modern Power Tools</strong> the vehicles need its petrol and battery packs '
-                       'and the tool trailer holds its tools; <code>FuelUse</code> and the world options set how much they burn, down to nothing. Slab blocks, including those from terrain slab mods, ride as gentle slopes.</p>\n'
+                       'and the tool trailer holds its tools; <code>FuelUse</code> and the world options set how much they burn, down to nothing. Slab blocks, including those from terrain slab mods, ride as gentle slopes. In a Real World map the bulldozer uses that mod\'s own slabs.</p>\n'
                        '<p style="margin: 0 0 6px;"><strong>Known limitations:</strong> at speed the wheels can sit up to about half a block inside '
-                       'a block edge; faces taller than 3 blocks are walls; skimming deep water needs boost speed; other players\' vehicles can look '
+                       'a block edge; faces taller than 3 blocks are walls; skimming deep water needs boost speed; plants and small things on the bulldozer\'s half blocks float a little; other players\' vehicles can look '
                        'slightly different from what their driver sees.</p>\n</div>'))
 
     notes = [
         f"Built for Vintage Story 1.22. Version {e(ver)} is a pre-release for testers.",
         "The petrol engines' sounds are rendered with Engine Simulator by AngeTheGreat (MIT licence), including its exhaust impulse responses, and "
         "tone-matched to \"Quad - Accelerations\" by Joseph Sardin, BigSoundBank.com (CC0). ChatGPT helped review them.",
-        "The garage and the vehicle and trailer portraits are renders of the game models. The riding pictures are in-game screenshots with stand-in riders.",
+        "The garage and the vehicle and trailer portraits are renders of the game models. The other pictures are in-game screenshots with stand-in riders.",
     ] + ([f'Open source (<a style="color: #9a6f14; font-weight: 600;" href="{links}" target="_blank" rel="noopener">GitHub</a>): the code is GPL-3.0, and the models, textures, sounds and text are CC BY-SA 4.0. Third-party credits are in <code>CREDITS.md</code> inside the download.'] if links else [])
     # The strip of my other mods, the same on every page: written by more_mods.py in the Modern Power Tools repository
     #   python "../VS OPE/tools/moddb/more_mods.py" --page vehicles > docs/moddb/more-mods.html
@@ -352,17 +409,28 @@ def build(img_base, links):
 
 GITHUB = "https://github.com/jeffreyhockema/VS-ModernVehicles"
 GITHUB_RAW = "https://raw.githubusercontent.com/jeffreyhockema/VS-ModernVehicles/main/"
-SUMMARY = "Ten vehicles that ride blocky hills like dirt, and five trailers, one a camper you can live in."
+SUMMARY = "Twelve vehicles for blocky hills, a bulldozer and a farm tractor among them, and a camper you can live in."
 GALLERY = [  # the images for ModDB's own image gallery, in upload order, with their captions
     ("hero.jpg", "Across the fields"),
     ("04-ride-together.jpg", "Riding together"),
+    ("43-bulldozer-mound.jpg", "The bulldozer pushing a mound"),
+    ("44-bulldozer-bank.jpg", "Cutting into a high bank"),
+    ("45-bulldozer-trees.jpg", "Small trees tip over"),
+    ("46-bulldozer-ripper.jpg", "The ripper breaks soft rock"),
+    ("47-plough.jpg", "Ploughing"),
+    ("48-seed-drill.jpg", "Sowing"),
+    ("49-harvester.jpg", "Harvesting rye"),
+    ("50-spreader.jpg", "Spreading fertiliser"),
+    ("51-sprayer.jpg", "Watering"),
+    ("52-mower.jpg", "Mowing"),
     ("21-towing.jpg", "The utility UTV with the cargo trailer"),
     ("31-camp.jpg", "The pickup with the travel trailer"),
     ("32-night-camp.jpg", "Home for the night"),
     ("22-snow.jpg", "The snowmobile in its element"),
     ("23-sand.jpg", "The dune buggy on sand"),
     ("24-night.jpg", "Headlights at night"),
-    ("37-garage.jpg", "All ten vehicles"),
+    ("37-garage.jpg", "All twelve vehicles"),
+    ("53-finishes.jpg", "The Rusty and Patchwork finishes"),
     ("38-convoy.jpg", "On the road with two trailers"),
     ("33-clunker.jpg", "The clunker on the move"),
     ("34-pickup.jpg", "The pickup on the move"),
@@ -371,6 +439,8 @@ GALLERY = [  # the images for ModDB's own image gallery, in upload order, with t
     ("10-lineup.jpg", "The whole garage (render)"),
     ("26-clunker.jpg", "The clunker (render)"),
     ("27-pickup.jpg", "The pickup (render)"),
+    ("41-bulldozer.jpg", "The bulldozer (render)"),
+    ("42-tractor.jpg", "The tractor (render)"),
     ("39-traveltrailer-camp.jpg", "The travel trailer, set up for the night"),
     ("40-traveltrailer-inside.jpg", "Inside the travel trailer"),
     ("30-tooltrailer.jpg", "The tool trailer (render)"),

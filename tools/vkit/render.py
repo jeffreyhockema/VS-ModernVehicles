@@ -70,8 +70,9 @@ def anim_pose(shape, frames):
     return pose
 
 
-def flatten(shape, texmap, frames, M0=None):
-    """-> list of (corners TL, TR, BL in px, uv of the same in texels, texture index, normal, glow)."""
+def flatten(shape, texmap, frames, M0=None, patchwork=False):
+    """-> list of (corners TL, TR, BL in px, uv of the same in texels, texture index, normal, glow). patchwork: with the extra parts of that
+    finish, which the game hides for the others."""
     pose = anim_pose(shape, frames)
     out = []
     dw, dh = shape.get("textureWidth") or 16, shape.get("textureHeight") or 16
@@ -79,6 +80,8 @@ def flatten(shape, texmap, frames, M0=None):
 
     def rec(els, Mx):
         for e in els:
+            if not patchwork and e["name"].startswith("Patchwork"):
+                continue
             o = np.array(e.get("rotationOrigin") or [0, 0, 0], float)
             fr, to = np.array(e["from"], float), np.array(e["to"], float)
             r = np.array([e.get("rotation" + a) or 0 for a in "XYZ"], float)
@@ -360,11 +363,13 @@ def render(name, views=("hero",), color="red", pose=None, riders=None, size=(960
     texs, tm = [], {}
     for code, ref in s["textures"].items():
         ref = re.sub(r"((?:-paint|plastic)-)[a-z]+$", r"\g<1>" + color, ref.split(":")[-1])
+        if code == "base" and color in ("rusty", "patchwork"):
+            ref += "-rusty"
         texs.append(load_tex(os.path.join(base, "textures", ref + ".png")))
         tm[code] = (len(texs) - 1, texs[-1])
     fr = dict(steer=10, suspfront=10, susprear=10, suspfl=10, suspfr=10, susprl=10, susprr=10, lights=0, brake=0, track=0, parked=1, loaded=0, bedloaded=0, hatch=0)
     fr.update(pose or {})
-    quads = flatten(s, tm, fr)
+    quads = flatten(s, tm, fr, patchwork=color == "patchwork")
     for r in riders or []:
         quads += rider_quads(texs, *r)
     texs.append(np.full((1, 1, 4), 255, np.uint8))     # ground

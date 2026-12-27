@@ -79,11 +79,12 @@ def palette(img, n=256, rare=48, rounds=24):
     return cols[order], back[np.asarray(inv).ravel()].reshape(img.shape[:2]).astype(np.uint8)
 
 
-def save(img, path):
+def save(img, path, n=256):
+    """n: colours of the palette; the weathered sheets need fewer."""
     img = np.ascontiguousarray(img)
-    pal, ix = palette(img)
+    pal, ix = palette(img, n)
     off = np.abs(pal[ix].astype(int) - img)[img[..., 3] > 0]
-    if off.size and off.max() > WORST:              # too colourful for one palette: full colour, without the noise in the last two bits
+    if off.size and off.max() > WORST and n == 256:              # too colourful for one palette: full colour, without the noise in the last two bits
         rgb = np.minimum((img[..., :3].astype(int) + 2) // 4 * 4, 255).astype(np.uint8)
         Image.fromarray(np.dstack([rgb, img[..., 3]]), "RGBA").save(path, "PNG", optimize=True)
         return

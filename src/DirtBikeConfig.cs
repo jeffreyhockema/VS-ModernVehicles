@@ -100,6 +100,11 @@ namespace DirtBike
         public bool ObstacleBreaking = true;
         /// <summary>Wild berry bushes may also break under a fast bike (off: bushes only slow you down).</summary>
         public bool BreakBushes = false;
+        /// <summary>Server: vehicles hurt animals and monsters they run into, by the masses and the speed of both (see VehicleImpact).
+        /// Players, traders and villagers are never hurt. Off: vehicles pass through them, as before 0.710.</summary>
+        public bool HitAnimals = true;
+        /// <summary>Scale of that damage (0 = they are only pushed aside).</summary>
+        public double HitAnimalsDamage = 1.0;
 
         // ---- feel / presentation (client side)
         // These keys are the defaults the server syncs; every client may override them in its own

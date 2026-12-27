@@ -22,5 +22,29 @@
 		width: 3,
 		height: 3,
 		output: { type: "item", code: "modernvehicles:dirtbike-red" }
+	},
+	{
+		// A rusty gear instead of the leather: the rusty one
+		ingredientPattern: "_L_,PGP,P_P",
+		ingredients: {
+			"L": { type: "item", code: "game:gear-rusty" },
+			"P": { type: "item", code: "game:metalplate-iron" },
+			"G": { type: "item", code: "game:gear-temporal" }
+		},
+		width: 3,
+		height: 3,
+		output: { type: "item", code: "modernvehicles:dirtbike-rusty" }
+	},
+	{
+		// A board instead of the leather: the one patched up from scrap
+		ingredientPattern: "_L_,PGP,P_P",
+		ingredients: {
+			"L": { type: "item", code: "game:plank-*" },
+			"P": { type: "item", code: "game:metalplate-iron" },
+			"G": { type: "item", code: "game:gear-temporal" }
+		},
+		width: 3,
+		height: 3,
+		output: { type: "item", code: "modernvehicles:dirtbike-patchwork" }
 	}
 ]

@@ -3,7 +3,7 @@
 	class: "EntityDirtBike",
 	tags: ["inanimate", "vehicle"],
 	variantgroups: [
-		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black"] }
+		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black", "rusty", "patchwork"] }
 	],
 	weight: 720,
 	hitboxSize: { x: 1.6, y: 1.95 },
@@ -12,6 +12,7 @@
 		shouldSwivelFromMotion: false,
 		// Utility side-by-side: the workhorse. Slow, strong, sure-footed, a big dump bed, and the best at towing.
 		vehicle: {
+			mass: 900,   // kg with its driver
 			scale: {
 				MaxSpeed: 0.72, BoostMaxSpeed: 0.66,
 				Acceleration: 0.85, BoostAcceleration: 0.8,
@@ -54,9 +55,9 @@
 				stroke: 4, idle: 1000, redline: 3800, crossfade: 0.3,
 				on: [1300, 1700, 2200, 2850, 3600],
 				off: [1250, 1800, 2600, 3500],
-				xfadeOn: [0.01, -0.02, -0.09, -0.02], xfadeOnRatio: [1.29, 1.20, 1.31, 1.22],
-				xfadeOff: [0.09, 0.10, -0.02, 0.07], xfadeOffRatio: [0.84, 1.47, 1.48, 1.45],
-				xfadeLoad: [-0.03, -0.05, 0.12, -0.02, 0.05], xfadeLoadRatio: [0.38, 0.43, 0.53, 0.40, 0.48],
+				xfadeOn: [-0.00, -0.03, 0.03, -0.01], xfadeOnRatio: [1.29, 1.19, 1.35, 1.20],
+				xfadeOff: [0.08, 0.05, 0.05, 0.15], xfadeOffRatio: [0.85, 1.47, 1.47, 1.47],
+				xfadeLoad: [-0.16, -0.10, -0.02, 0.08, 0.01], xfadeLoadRatio: [0.38, 0.43, 0.53, 0.40, 0.48],
 				gears: [0.32, 1.7], cvt: true,
 				shiftTime: 0.10, popRate: 0.05, pops: 16, starts: 3, startTime: 1.8
 			}
@@ -80,8 +81,13 @@
 		renderer: "DirtBikeRenderer",
 		size: 1,
 		shape: { base: "modernvehicles:entity/farmutv" },
+		shapeByType: { "*-patchwork": {}, "*": { ignoreElements: ["Patchwork*"] } },
 		textures: {
 			"paint": { base: "modernvehicles:entity/vehicle/farmutv-paint-{color}" }
+		},
+		texturesByType: {
+			"*-rusty": { "base": { base: "modernvehicles:entity/vehicle/farmutv-base-rusty" } },
+			"*-patchwork": { "base": { base: "modernvehicles:entity/vehicle/farmutv-base-rusty" } }
 		},
 		behaviors: [
 			{ code: "modernvehiclesphysics" },

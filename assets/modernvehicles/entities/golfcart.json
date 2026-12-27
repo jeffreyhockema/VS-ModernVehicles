@@ -3,7 +3,7 @@
 	class: "EntityDirtBike",
 	tags: ["inanimate", "vehicle"],
 	variantgroups: [
-		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black"] }
+		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black", "rusty", "patchwork"] }
 	],
 	weight: 420,
 	hitboxSize: { x: 1.2, y: 1.9 },
@@ -12,6 +12,7 @@
 		shouldSwivelFromMotion: false,
 		// Electric golf cart: slow, quiet, gentle, carries two and their luggage.
 		vehicle: {
+			mass: 480,   // kg with its driver
 			scale: {
 				MaxSpeed: 0.415, BoostMaxSpeed: 0.357,
 				// a soft pull; slopes weigh half (motor torque), so it still crawls up a 1:1 block staircase
@@ -84,8 +85,13 @@
 		renderer: "DirtBikeRenderer",
 		size: 1,
 		shape: { base: "modernvehicles:entity/golfcart" },
+		shapeByType: { "*-patchwork": {}, "*": { ignoreElements: ["Patchwork*"] } },
 		textures: {
 			"paint": { base: "modernvehicles:entity/vehicle/golfcart-paint-{color}" }
+		},
+		texturesByType: {
+			"*-rusty": { "base": { base: "modernvehicles:entity/vehicle/golfcart-base-rusty" } },
+			"*-patchwork": { "base": { base: "modernvehicles:entity/vehicle/golfcart-base-rusty" } }
 		},
 		behaviors: [
 			{ code: "modernvehiclesphysics" },

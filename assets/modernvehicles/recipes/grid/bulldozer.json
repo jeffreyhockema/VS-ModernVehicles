@@ -24,5 +24,31 @@
 		width: 3,
 		height: 3,
 		output: { type: "item", code: "modernvehicles:bulldozer-red" }
+	},
+	{
+		// A rusty gear instead of the leather: the rusty one
+		ingredientPattern: "SLS,SGS,CGC",
+		ingredients: {
+			"L": { type: "item", code: "game:gear-rusty" },
+			"S": { type: "item", code: "game:metalplate-steel", quantity: 4 },
+			"C": { type: "item", code: "game:metalchain-steel", quantity: 2 },
+			"G": { type: "item", code: "game:gear-temporal", quantity: 2 }
+		},
+		width: 3,
+		height: 3,
+		output: { type: "item", code: "modernvehicles:bulldozer-rusty" }
+	},
+	{
+		// A board instead of the leather: the one patched up from scrap
+		ingredientPattern: "SLS,SGS,CGC",
+		ingredients: {
+			"L": { type: "item", code: "game:plank-*" },
+			"S": { type: "item", code: "game:metalplate-steel", quantity: 4 },
+			"C": { type: "item", code: "game:metalchain-steel", quantity: 2 },
+			"G": { type: "item", code: "game:gear-temporal", quantity: 2 }
+		},
+		width: 3,
+		height: 3,
+		output: { type: "item", code: "modernvehicles:bulldozer-patchwork" }
 	}
 ]

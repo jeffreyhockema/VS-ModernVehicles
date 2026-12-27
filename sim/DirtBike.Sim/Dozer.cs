@@ -14,8 +14,9 @@ namespace DirtBike.Sim
     {
         public readonly BikeSim Sim;
         public readonly DirtPile Pile;
-        /// <summary>Middle of the blade ahead of the machine's centre; how low and high it goes against the tracks.</summary>
-        public double BladeAhead = 3.0, Lowest = -1.0, Highest = 1.6, HeapFull = 14;
+        /// <summary>Middle of the blade ahead of the machine's centre; how low and high it goes against the tracks (a real one of this size lifts
+        /// its blade about a metre, less than the blade is high).</summary>
+        public double BladeAhead = 3.0, Lowest = -1.0, Highest = 0.85, HeapFull = 14;
         /// <summary>Slopes the grade can be held at, blocks per block.</summary>
         public static readonly double[] Slopes = { -0.5, -0.25, -0.125, 0, 0.125, 0.25, 0.5 };
 
@@ -109,10 +110,10 @@ namespace DirtBike.Sim
 
             Drag = push ? 0.5 * Pile.Heap / HeapFull + 0.35 * Pile.CutDepth : 0;
             Sim.BladeDrag = (float)Drag;
-            Sim.RoadGear = Pile.Heap < 0.3 && Arm > 0.7;
+            Sim.RoadGear = Pile.Heap < 0.3 && Arm > 0.6;
         }
 
         /// <summary>Somebody takes the controls (again), or the machine was moved: the blade starts at this height, no grade is held.</summary>
-        public void Resume(double lift) { placed = Holding = stepped = false; liftRate = relief = 0; Lift = lift; }
+        public void Resume(double lift) { placed = Holding = stepped = false; liftRate = relief = 0; Lift = Math.Max(Lowest, Math.Min(Highest, lift)); }
     }
 }

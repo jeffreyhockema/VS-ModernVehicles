@@ -3,7 +3,7 @@
 	class: "EntityTrailer",
 	tags: ["inanimate", "vehicle"],
 	variantgroups: [
-		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black"] }
+		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black", "rusty", "patchwork"] }
 	],
 	weight: 420,
 	hitboxSize: { x: 1.4, y: 1.2 },
@@ -13,6 +13,7 @@
 		// Plough: six shares in a slanted row on a wheeled frame. Grass and soil become farmland.
 		// Only the tractor pulls it (class 4) and lifts and drives it; what it does to the field: src/Implements.cs.
 		vehicle: {
+			mass: 450,   // kg
 			wheelRadius: 0.4,
 			track: { rear: 19.0 },
 			tread: { rear: 2.0 },
@@ -24,8 +25,13 @@
 		renderer: "TrailerRenderer",
 		size: 1,
 		shape: { base: "modernvehicles:entity/plough" },
+		shapeByType: { "*-patchwork": {}, "*": { ignoreElements: ["Patchwork*"] } },
 		textures: {
 			"paint": { base: "modernvehicles:entity/vehicle/plough-paint-{color}" }
+		},
+		texturesByType: {
+			"*-rusty": { "base": { base: "modernvehicles:entity/vehicle/plough-base-rusty" } },
+			"*-patchwork": { "base": { base: "modernvehicles:entity/vehicle/plough-base-rusty" } }
 		},
 		behaviors: [
 			{ code: "interpolateposition" }

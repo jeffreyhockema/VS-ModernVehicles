@@ -2,11 +2,16 @@
 	code: "tooltrailer",
 	class: "ItemDirtBike",
 	variantgroups: [
-		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black"] }
+		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black", "rusty", "patchwork"] }
 	],
 	shape: { base: "modernvehicles:entity/tooltrailer", ignoreElements: ["LightsOn*", "BrakeOn*"] },
+	shapeByType: { "*-patchwork": {}, "*": { ignoreElements: ["Patchwork*"] } },
 	textures: {
 		"paint": { base: "modernvehicles:entity/vehicle/tooltrailer-paint-{color}" }
+	},
+	texturesByType: {
+		"*-rusty": { "base": { base: "modernvehicles:entity/vehicle/tooltrailer-base-rusty" } },
+		"*-patchwork": { "base": { base: "modernvehicles:entity/vehicle/tooltrailer-base-rusty" } }
 	},
 	attributes: {
 		rotateWhenFalling: false,

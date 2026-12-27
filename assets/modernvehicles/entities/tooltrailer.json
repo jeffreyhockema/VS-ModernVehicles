@@ -3,7 +3,7 @@
 	class: "EntityTrailer",
 	tags: ["inanimate", "vehicle"],
 	variantgroups: [
-		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black"] }
+		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black", "rusty", "patchwork"] }
 	],
 	weight: 170,
 	hitboxSize: { x: 1.4, y: 1.75 },
@@ -12,6 +12,7 @@
 		shouldSwivelFromMotion: false,
 		// Tool trailer: a rolling rack for the tools of the Power Tools mod (and the game's own). The model's x = 8 is the axle.
 		vehicle: {
+			mass: 300,   // kg
 			wheelRadius: 0.325,
 			suspension: { front: 0, rear: 2 },
 			storage: { slots: 12, lid: true, title: "modernvehicles:storage-tooltrailer", box: { x1: -20.2, y1: 7.9, z1: -0.7, x2: -12.6, y2: 15.8, z2: 16.7 } },
@@ -99,8 +100,13 @@
 		renderer: "TrailerRenderer",
 		size: 1,
 		shape: { base: "modernvehicles:entity/tooltrailer" },
+		shapeByType: { "*-patchwork": {}, "*": { ignoreElements: ["Patchwork*"] } },
 		textures: {
 			"paint": { base: "modernvehicles:entity/vehicle/tooltrailer-paint-{color}" }
+		},
+		texturesByType: {
+			"*-rusty": { "base": { base: "modernvehicles:entity/vehicle/tooltrailer-base-rusty" } },
+			"*-patchwork": { "base": { base: "modernvehicles:entity/vehicle/tooltrailer-base-rusty" } }
 		},
 		behaviors: [
 			{ code: "interpolateposition" },

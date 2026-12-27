@@ -77,6 +77,7 @@ namespace SimHarness
             s.Electric = Regex.IsMatch(b, @"\belectric\s*:\s*true\b");
             s.BlowOff = Num("blowOff", s.BlowOff);
             s.Lug = Num("lug", s.Lug);
+            s.ShiftUp = Num("shiftUp", s.ShiftUp);
             s.Validate();
             return s;
         }
@@ -86,6 +87,29 @@ namespace SimHarness
         {
             string p = s.Sounds.Substring(s.Sounds.IndexOf(':') + 1);
             return Path.Combine(AssetsDir, p.Replace('/', Path.DirectorySeparatorChar), name + ".ogg");
+        }
+
+        /// <summary>Seconds in an ogg: the last page's sample count over the rate in its header.</summary>
+        static double OggSeconds(string path)
+        {
+            byte[] b = File.ReadAllBytes(path);
+            int id = 28;   // the identification header follows the first page's header
+            uint rate = BitConverter.ToUInt32(b, id + 12);
+            for (int i = b.Length - 27; i >= 0; i--)
+                if (b[i] == 'O' && b[i + 1] == 'g' && b[i + 2] == 'g' && b[i + 3] == 'S') return BitConverter.ToInt64(b, i + 6) / (double)rate;
+            return 0;
+        }
+
+        /// <summary>The start sounds must last as long as startTime says: a shorter one leaves the engine silent before the idle comes in. "" if they do.</summary>
+        public static string StartGap(EngineSpec s)
+        {
+            string bad = "";
+            for (int i = 1; i <= s.Starts; i++)
+            {
+                string f = FilePath(s, i == 1 ? "start" : "start" + i);
+                if (File.Exists(f) && Math.Abs(OggSeconds(f) - s.StartTime) > 0.02) bad += $" start{i} lasts {OggSeconds(f):F2} s, startTime {s.StartTime:F2}";
+            }
+            return bad;
         }
 
         /// <summary>Flat soil with a 6-block kicker at x = 330..336 (dropping back to flat).</summary>
@@ -338,6 +362,7 @@ namespace SimHarness
                                   .Concat(Enumerable.Range(1, spec.Pops).Select(i => "pop" + i));
             foreach (string nm in names)
                 if (!File.Exists(FilePath(spec, nm))) bad.Add("missing " + nm + ".ogg");
+            if (StartGap(spec) is string gap && gap != "") bad.Add(gap.Trim());
 
             var (frames, events, _) = RunScenario(vehicle, "lap");
             // every scenario finishes and keeps the mix at constant power, within the 3 dB correlation corrections (as below)

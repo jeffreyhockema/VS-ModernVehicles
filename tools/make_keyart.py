@@ -673,8 +673,10 @@ def shot_lineup():
     sc.vehicle("golfcart", "red", 9.7, 2.2, 122)
     sc.vehicle("sleepertrailer", "yellow", 11.0, -1.8, 28, pose=dict(bedloaded=0, loaded=0))
     sc.vehicle("cargotrailer", "green", 9.2, -6.6, 24)
+    sc.vehicle("bulldozer", "yellow", -13.4, -3.0, 128)
+    sc.vehicle("tractor", "red", 12.9, -2.2, 112, pose=dict(steer=10))
     landscape(sc, flat=16)
-    return sc, dict(size=(1600, 600), eye=(0.0, 4.4, 20.5), at=(0.0, 1.45, 0), fov=25.6, shift=(0, 0.05), final=(1600, 600)), dict(LOOK, sun=(0.0, 0.10, -0.95)), None
+    return sc, dict(size=(1600, 600), eye=(0.0, 4.4, 20.5), at=(0.0, 1.45, 0), fov=29.8, shift=(0, 0.05), final=(1600, 600)), dict(LOOK, sun=(0.0, 0.10, -0.95)), None
 
 
 SHOTS = {"icon": shot_icon, "wide": shot_wide, "square": shot_square, "lineup": shot_lineup}

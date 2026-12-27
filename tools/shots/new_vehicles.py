@@ -88,20 +88,35 @@ def sleepertrailer():
              + ["wait 1200", "cmd /shot drive 40 2500 f", f"wait {ms}", f"mega 36-sleepertrailer-{'abc'[k]}"] + CLEAR)
 
 
-GARAGE = [  # (code, f, r, face): the four-wheelers in a back row, the bikes, the ATV and the snowmobile in front
+GARAGE = [  # (code, f, r, face): the machines at the back, the four-wheelers, then the bikes, the ATV and the snowmobile in front
+    ("bulldozer-yellow", 25, -5.5, 150), ("tractor-red", 24, 6.5, 150),
     ("farmutv-green", 15, -9, 150), ("utv-blue", 15.5, -4.5, 150), ("pickup-red", 16, 0.5, 150), ("buggy-orange", 16, 5.5, 150),
     ("golfcart-yellow", 16, 10, 150), ("atv-yellow", 10, -6.5, 155), ("enduro-blue", 10, -3, 155), ("clunker-orange", 10, 0, 155),
-    ("dirtbike-red", 10, 3, 155), ("snowmobile-black", 10, 6.5, 155)]
+    ("dirtbike-red", 10, 3, 155), ("snowmobile-black", 10.3, 5.8, 155)]
 # the bush in front of the mesa (f 16, r 2 from site A), relative to the player at site A: taken out for the group shots
 BUSH = "cmd /shot set game:air -19 0 2 -11 5 11"
 
 
 def garage():
-    """All ten, in two rows."""
+    """All twelve, in three rows."""
     lines = home(A) + [BUSH, "wait 300"]
     for code, f, r, face in GARAGE:
         lines += [A.place(code, f, r, face), "wait 400"]
-    send(lines + Cam(A.x, A.y + 1.5, A.z, A.h, -6).go() + ["wait 1500", "mega 37-garage"] + CLEAR)
+    send(lines + ["fly"] + Cam(A.x, A.y + 4, A.z, A.h, -10).go() + ["wait 1500", "mega 37-garage", "wait 500", "fly off"] + CLEAR)
+
+
+FINISHES = [  # Rusty on the left, Patchwork on the right
+    ("bulldozer-rusty", 21, -8, 150), ("bulldozer-patchwork", 21, 5.5, 150), ("pickup-rusty", 14.5, -4.5, 150), ("pickup-patchwork", 14.5, 2.5, 150),
+    ("tractor-rusty", 14, -9, 150), ("tractor-patchwork", 14, 8, 150), ("golfcart-rusty", 9.5, -5.5, 155), ("dirtbike-rusty", 9, -2, 155),
+    ("enduro-patchwork", 9, 1.5, 155), ("buggy-patchwork", 9.5, 5, 155)]
+
+
+def finishes():
+    """The two worn finishes, half and half."""
+    lines = home(A) + [BUSH, "wait 300"]
+    for code, f, r, face in FINISHES:
+        lines += [A.place(code, f, r, face), "wait 400"]
+    send(lines + ["fly"] + Cam(A.x, A.y + 3, A.z, A.h, -9).go() + ["wait 1500", "mega 53-finishes", "wait 500", "fly off"] + CLEAR)
 
 
 def lane(p, face, back, side):
@@ -161,7 +176,7 @@ def rv():
     send(lines + A.go() + ["wait 500"] + CLEAR)
 
 
-SHOTS = dict(portraits=portraits, rv=rv, clunker=clunker, pickup=pickup, tooltrailer=tooltrailer, sleepertrailer=sleepertrailer, garage=garage, convoy=convoy)
+SHOTS = dict(finishes=finishes, portraits=portraits, rv=rv, clunker=clunker, pickup=pickup, tooltrailer=tooltrailer, sleepertrailer=sleepertrailer, garage=garage, convoy=convoy)
 
 if __name__ == "__main__":
     send(SETUP)

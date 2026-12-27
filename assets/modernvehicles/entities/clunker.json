@@ -3,7 +3,7 @@
 	class: "EntityDirtBike",
 	tags: ["inanimate", "vehicle"],
 	variantgroups: [
-		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black"] }
+		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black", "rusty", "patchwork"] }
 	],
 	weight: 110,
 	// Square collision box (Vintage Story boxes don't rotate). Tall enough to cover the rider's head,
@@ -14,6 +14,7 @@
 		shouldSwivelFromMotion: false,
 		// The starter bike: worn out, but still quick. A little slower than the dirt bike, tired springs, a smoking engine.
 		vehicle: {
+			mass: 170,   // kg with its driver
 			scale: {
 				MaxSpeed: 0.88, BoostMaxSpeed: 0.86,
 				Acceleration: 0.85, BoostAcceleration: 0.8,
@@ -33,9 +34,9 @@
 				stroke: 4, idle: 1200, redline: 8000, crossfade: 0.3,
 				on: [1650, 2200, 2950, 3950, 5150, 6500, 7800],
 				off: [1650, 2500, 3700, 5200, 7000],
-				xfadeOn: [-0.02, -0.01, -0.02, 0.01, -0.04, 0.02], xfadeOnRatio: [1.21, 1.22, 1.22, 1.20, 1.18, 1.11],
-				xfadeOff: [0.00, 0.04, 0.02, -0.00, -0.08], xfadeOffRatio: [0.69, 1.44, 1.42, 1.32, 1.25],
-				xfadeLoad: [0.01, -0.17, -0.12, 0.03, 0.15, -0.08, 0.04], xfadeLoadRatio: [0.37, 0.45, 0.37, 0.43, 0.47, 0.50, 0.45],
+				xfadeOn: [-0.02, 0.01, -0.01, -0.03, -0.03, -0.01], xfadeOnRatio: [1.21, 1.22, 1.22, 1.19, 1.19, 1.11],
+				xfadeOff: [0.00, -0.03, 0.02, 0.02, -0.15], xfadeOffRatio: [0.69, 1.44, 1.42, 1.32, 1.26],
+				xfadeLoad: [0.09, 0.11, -0.05, 0.06, 0.16, 0.12, -0.12], xfadeLoadRatio: [0.37, 0.45, 0.37, 0.43, 0.47, 0.50, 0.45],
 				gears: [0.24, 0.40, 0.58, 0.80, 1.06],
 				shiftTime: 0.11, popRate: 2.0, pops: 16, starts: 3, startTime: 2.8
 			}
@@ -60,8 +61,13 @@
 		renderer: "DirtBikeRenderer",
 		size: 1,
 		shape: { base: "modernvehicles:entity/clunker" },
+		shapeByType: { "*-patchwork": {}, "*": { ignoreElements: ["Patchwork*"] } },
 		textures: {
 			"paint": { base: "modernvehicles:entity/vehicle/clunker-paint-{color}" }
+		},
+		texturesByType: {
+			"*-rusty": { "base": { base: "modernvehicles:entity/vehicle/clunker-base-rusty" } },
+			"*-patchwork": { "base": { base: "modernvehicles:entity/vehicle/clunker-base-rusty" } }
 		},
 		behaviors: [
 			{ code: "modernvehiclesphysics" },

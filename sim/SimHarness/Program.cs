@@ -32,6 +32,7 @@ namespace SimHarness
                 return EngineTrace.Run(vehicleName, args[1], si >= 0 && si + 1 < args.Length ? args[si + 1] : "lap");
             }
             if (args.Length >= 1 && args[0] == "--dozer") { foreach (string w in args.Skip(1)) { Console.WriteLine("== " + w); Tests.DozerShow(w); } return 0; }
+            if (args.Length >= 1 && args[0] == "--impact") { Tests.ImpactTable(); return 0; }
             if (args.Length >= 1 && args[0] == "--camera") return CameraCheck.Run(args);
             if (args.Length >= 2 && args[0] == "--trace")
             {

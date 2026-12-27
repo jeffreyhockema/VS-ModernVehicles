@@ -460,7 +460,8 @@ namespace DirtBike
             readonly string color;
             readonly ICoreClientAPI capi;
             public Paint(ICoreClientAPI capi, ITexPositionSource block, string color) { this.capi = capi; this.block = block; this.color = color; }
-            public TextureAtlasPosition this[string code] => (code == "paint" ? block["paint-" + color] : block[code]) ?? capi.BlockTextureAtlas.UnknownTexturePosition;
+            string Sheet(string code) => code == "paint" ? "paint-" + color : code == "base" && (color == "rusty" || color == "patchwork") ? "base-worn" : code;
+            public TextureAtlasPosition this[string code] => block[Sheet(code)] ?? capi.BlockTextureAtlas.UnknownTexturePosition;
             public Size2i AtlasSize => capi.BlockTextureAtlas.Size;
         }
     }

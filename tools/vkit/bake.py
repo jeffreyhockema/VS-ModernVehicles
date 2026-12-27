@@ -4,16 +4,19 @@ Every visible face gets its own rectangle in one of two sheets, drawn texel by t
 highlights on exposed box edges, chipped wear, dirt towards the ground and ray-traced ambient occlusion.
   <name>-base.png            everything that does not change with the colour
   <name>-paint-<color>.png   the painted panels, one per colour variant
+  <name>-base-rusty.png, <name>-paint-rusty.png, <name>-paint-patchwork.png, <name>-patch.png   the weathered finishes, see finish.py
 Faces hidden inside other boxes of the same joint are dropped; mirrored and instanced parts share their rectangle.
 """
 import json
 import math
 import os
+import re
 import time
 
 import numpy as np
 from numba import njit, prange
 
+from . import finish as F
 from . import mats as M
 from . import png
 from .shape import CORNERS, FACES, NORMAL, euler
@@ -139,6 +142,17 @@ class _Pack:
         return max(16, int(math.ceil(y / 16) * 16))
 
 
+def rad_y(H, R):
+    return (np.abs(R[:, 1, :]) * H).sum(1)
+
+
+def _seats(name):
+    """Where people sit, from the entity json: [(x, y, z)] in blocks from the middle."""
+    p = os.path.join(ASSETS, "entities", name + ".json")
+    t = open(p, encoding="utf-8").read() if os.path.exists(p) else ""
+    return [tuple(float(v) for v in m) for m in re.findall(r"riderPos:\s*\{\s*x:\s*(-?[\d.]+),\s*y:\s*(-?[\d.]+),\s*z:\s*(-?[\d.]+)", t)]
+
+
 def _r(v):
     return [round(float(x), 4) for x in v]
 
@@ -185,7 +199,7 @@ def _surface(r, p, a, hid, expo, dirt, dirt_height, ao_strength, rng):
     dm = dirt * m.dirt * np.clip(hgt * 1.15 * (0.35 + dn) + 0.25 * (1 - a) * dn - 0.12 - 0.12 * max(0.0, r["n"][1]), 0, 0.85)
     shade = 1 - ao_strength * m.ao * (1 - np.clip(a * 1.12, 0, 1)) ** 1.15
     shade = shade * (0.94 + 0.06 * M.smooth(c.P[:, 1], 0, 16))
-    r.update(mult=mult, over=over, wear=wear, dm=np.clip(dm, 0, 0.9), shade=shade, slot=None)
+    r.update(mult=mult, over=over, wear=wear, dm=np.clip(dm, 0, 0.9), shade=shade, slot=None, a=a, open=~hid, rnd=c.rnd, expo=expo)
     if m.paint:
         own = {"primary": 1, "secondary": 2, "accent": 3, "dark": 4}[m.paint]
         g = np.zeros(n_, int) if m.graphics is None else np.asarray(m.graphics(c)).astype(int)
@@ -215,7 +229,7 @@ def _compose(r, pal):
 
 
 def bake(veh, density=4.0, dirt=0.5, dirt_height=14.0, ao_strength=0.85, rays=48, maxd=9.0, colors=None, width=512, out=None,
-         isolate=(), quiet=False):
+         isolate=(), quiet=False, finishes=True):
     """Writes shapes/entity/<name>.json and textures/entity/vehicle/<name>-*.png under `out` (default: the mod's assets).
     density: texels per px of model. isolate: names of groups (with their children) that neither shade nor are shaded by the
     rest of the vehicle: spinning wheels, whose baked shadows would turn with them."""
@@ -259,15 +273,14 @@ def bake(veh, density=4.0, dirt=0.5, dirt_height=14.0, ao_strength=0.85, rays=48
     G = np.array(G)
     occ = [(p.c + p.R @ np.array(c, float), np.array(h, float), p.R, g) for p, g in zip(parts, G) for c, h in (p.occ or [((0, 0, 0), p.h)])]
     C, H, R, OG = (np.array([o[k] for o in occ]) for k in range(4))
+    owner = np.array([i for i, p in enumerate(parts) for _ in (p.occ or [0])])
 
     # ---- one bake rectangle per face of every part that does not borrow another part's texture
     here = {id(p) for p in parts}
     rects, recs = {}, []
-    for pi, p in enumerate(parts):
-        if p.src is not None:
-            if id(p.src) not in here:
-                raise SystemExit(f"{p.name} shares the texture of {p.src.name}, which is not in the vehicle")
-            continue
+
+    def faces_of(pi, p):
+        out = []
         for f in FACES:
             m = p.mat_of(f)
             if m is None or f in p.skip:
@@ -285,7 +298,15 @@ def bake(veh, density=4.0, dirt=0.5, dirt_height=14.0, ao_strength=0.85, rays=48
             r = dict(pi=pi, f=f, m=m, w=w, h=h, tw=tw, th=th, P=p.c + loc @ p.R.T, n=p.R @ np.array(NORMAL[f], float), s=uu * w, t=vv * h,
                      o=p.c + p.R @ (tl * p.h), sd=p.R @ sa, td=p.R @ ta)
             rects[(id(p), f)] = r
-            recs.append(r)
+            out.append(r)
+        return out
+
+    for pi, p in enumerate(parts):
+        if p.src is not None:
+            if id(p.src) not in here:
+                raise SystemExit(f"{p.name} shares the texture of {p.src.name}, which is not in the vehicle")
+            continue
+        recs += faces_of(pi, p)
     if not recs:
         raise SystemExit("no faces")
 
@@ -337,6 +358,50 @@ def bake(veh, density=4.0, dirt=0.5, dirt_height=14.0, ao_strength=0.85, rays=48
                 img[y - 1:y + h + 1, x - 1:x + w + 1] = np.pad(px, ((1, 1), (1, 1), (0, 0)), "edge").round().astype(np.uint8)
             png.save(img, os.path.join(tdir, f"{veh.name}-{sheet}" + (f"-{cn}" if cn else "") + ".png"))
 
+    # ---- the weathered finishes, and the extra parts of the patchwork one
+    extra = {}
+    if finishes:
+        def sheet_of(sheet, fn, tag):
+            pk = packs[sheet]
+            img = np.zeros((sizes[sheet][1], sizes[sheet][0], 4), np.uint8)
+            for r in recs if sheet != "patch" else precs:
+                if r["drop"] or r["sheet"] != sheet:
+                    continue
+                w, h, x, y = pk.items[r["id"]]
+                col = fn(r)
+                px = np.concatenate([_compose(r, M.PALETTES["red"]) if col is None else col, (r["alpha"] * 255)[:, None]], 1).reshape(h, w, 4)
+                img[y - 1:y + h + 1, x - 1:x + w + 1] = np.pad(px, ((1, 1), (1, 1), (0, 0)), "edge").round().astype(np.uint8)
+            png.save(img, os.path.join(tdir, f"{veh.name}-{sheet}{tag}.png"), 160)
+        fin = F.Finish(veh.name, recs, parts, float((C[:, 1] + rad_y(H, R)).max()), F.rub_spots(_seats(veh.name)))
+        sheet_of("base", fin.base, "-rusty")
+        precs = []
+        if "paint" in sizes:
+            sheet_of("paint", lambda r: fin.paint(r, parts[r["pi"]], "rusty"), "-rusty")
+            sheet_of("paint", lambda r: fin.paint(r, parts[r["pi"]], "patchwork"), "-patchwork")
+        extra = F.extras(fin, veh, parts, owner, recs, C, H, R)
+        xp = [p for g in extra.values() for p in g.parts]
+        if xp:
+            for p in xp:
+                precs += faces_of(-1, p)
+            C2, H2, R2 = np.concatenate([C, [p.c for p in xp]]), np.concatenate([H, [p.h for p in xp]]), np.concatenate([R, [p.R for p in xp]])
+            one = np.ones(len(C2), int)
+            P = np.concatenate([r["P"] + r["n"] * EPS for r in precs])
+            N = np.concatenate([np.repeat(r["n"][None], len(r["P"]), 0) for r in precs])
+            ao, ins = _occlusion(P, N, np.ones(len(P), int), C2, H2, R2, one, _dirs(rays), maxd, True)
+            packs["patch"], k0 = _Pack(256), 0
+            for r in precs:
+                k1 = k0 + len(r["P"])
+                a, hid = ao[k0:k1], ins[k0:k1]
+                k0 = k1
+                r["drop"] = bool(hid.all())
+                if r["drop"]:
+                    continue
+                _surface(r, next(p for p in xp if (id(p), r["f"]) in rects and rects[(id(p), r["f"])] is r), a, hid, np.ones((4, 5)), dirt, dirt_height, ao_strength, rng)
+                r["sheet"] = "patch"
+                r["id"] = packs["patch"].add(r["tw"], r["th"])
+            sizes["patch"] = (256, packs["patch"].run())
+            sheet_of("patch", fin.patch, "")
+
     # ---- shape JSON
     quads = 0
 
@@ -375,6 +440,8 @@ def bake(veh, density=4.0, dirt=0.5, dirt_height=14.0, ao_strength=0.85, rays=48
                 j["rotation" + ax] = round(a, 4)
         j["faces"] = {}
         kids = [jpart(p, g.pivot, g.R) for p in g.parts] + [jgroup(c, g.pivot, g.R) for c in g.groups]
+        if g.name in extra:
+            kids.append(jgroup(extra[g.name], g.pivot, g.R))
         j["children"] = [k for k in kids if k]
         return j
 
@@ -382,6 +449,8 @@ def bake(veh, density=4.0, dirt=0.5, dirt_height=14.0, ao_strength=0.85, rays=48
     tex = {"base": f"modernvehicles:entity/vehicle/{veh.name}-base"}
     if "paint" in sizes:
         tex["paint"] = f"modernvehicles:entity/vehicle/{veh.name}-paint-{next(iter(colors))}"
+    if "patch" in sizes:
+        tex["patch"] = f"modernvehicles:entity/vehicle/{veh.name}-patch"
     for a in veh.anims:
         for kf in a["keyframes"]:
             bad = set(kf["elements"]) - {g.name for g in veh.groups()}

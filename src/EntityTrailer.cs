@@ -21,7 +21,7 @@ namespace DirtBike
     ///
     /// Not hitched, the server lets it stand on the ground and clients see it like any other entity.
     /// </summary>
-    public class EntityTrailer : Entity, IGroundVehicle
+    public class EntityTrailer : Entity, IGroundVehicle, IPickable
     {
         const string TowKey = "dirtbikeTow";
         const string SleeperKey = "morvehiclesSleeper";
@@ -386,6 +386,18 @@ namespace DirtBike
         public override bool IntersectsRay(Ray ray, AABBIntersectionTest interesectionTester, out double intersectionDistance, ref int selectionBoxIndex)
         {
             intersectionDistance = 0;
+            return Hit(ray).Finish(this, ray, interesectionTester, ref intersectionDistance, ref selectionBoxIndex);
+        }
+
+        public bool Pick(Ray ray, out double near, out int box)
+        {
+            BodyRay r = Hit(ray);
+            near = r.Near; box = r.Index;
+            return r.Any;
+        }
+
+        BodyRay Hit(Ray ray)
+        {
             var r = new BodyRay(Pose, Pos.InternalY - Pos.Y, ray);
             double front = 0.5 * Spec.Length, floor = 0.4;
             StorageSpec s = storage?.Spec;
@@ -422,7 +434,14 @@ namespace DirtBike
             // with one of its tools in the hand all of it is a rack, the air between the brackets too
             if (Rack != null && !r.Any && Rack.Takes(capi?.World.Player?.InventoryManager?.ActiveHotbarSlot?.Itemstack))
                 r.Test(-Spec.Tail, front, 0.1, Spec.Height, -Spec.HalfWidth, Spec.HalfWidth, 0);
-            return r.Finish(this, ray, interesectionTester, ref intersectionDistance, ref selectionBoxIndex);
+            // everything else that is drawn of it: wheels, frames, roofs. Not on a rack: a click beside a tool must not unhitch the trailer
+            if (Rack == null && VehicleOutline.For(this) is VehicleOutline o)
+            {
+                var d = new BodyRay(Pose, Pos.InternalY - Pos.Y, ray);
+                d.Test(o.Body, 0, 0);
+                if (d.Any && !(Spec.Parks && d.Near <= 0)) r.Take(d.Near, r.Any ? r.Index : Spec.Parks && d.HitForward < front ? BodyBox : 0);
+            }
+            return r;
         }
 
         public override void OnInteract(EntityAgent byEntity, ItemSlot itemslot, Vec3d hitPosition, EnumInteractMode mode)

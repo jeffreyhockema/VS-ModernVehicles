@@ -215,15 +215,24 @@ namespace DirtBike
             if (sapi == null) return;
             Entity ctl = Controller;
             ObstacleBreaker br = Breaker;
-            if (ctl != breakerController) { breakerController = ctl; br.Reset(); }
+            if (ctl != breakerController) { breakerController = ctl; br.Reset(); impact.Reset(); }
             IServerPlayer rider = (ctl as EntityPlayer)?.Player as IServerPlayer;
             if (rider == null) return;
             breakRider = rider;
             br.Update(sapi, entity, rider, Config, dt, onBreaks ??= SendBreaks);
+            float lost = entity is EntityDirtBike v ? impact.Update(sapi, v, rider, Config, Tuning, dt) : 0;
+            if (lost > 0.2f) modSys?.SendAnimalHit(rider, entity.EntityId, lost);
         }
 
+        readonly VehicleImpact impact = new VehicleImpact();
         IServerPlayer breakRider;
         Action<ObstacleBreakMsg> onBreaks; // one delegate for the bike's lifetime (no closure per tick)
+
+        /// <summary>Driver's client: the vehicle ran into an animal (a crawler is far too heavy to notice).</summary>
+        public void OnAnimalHit(float loss)
+        {
+            if (LocallySimulated && HasLiveSim && loss > 0 && Tuning.Tracked <= 0) sim.ObstacleHit(Math.Min(loss, 60));
+        }
 
         void SendBreaks(ObstacleBreakMsg msg)
         {

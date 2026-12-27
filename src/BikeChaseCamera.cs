@@ -406,8 +406,10 @@ namespace DirtBike
             seat.LoadSeatPosition(pose, anchor);
             double dimY = bike.Pos.InternalY - bike.Pos.Y;
             double ax = anchor.X, ay = anchor.Y, az = anchor.Z;
-            // see-through: the cut-away aims at the bike centre (world coordinates, dimension-adjusted Y)
-            OcclusionCutaway.Request(pose.X, pose.BaseY + CutawayMath.SubjectHeight + dimY, pose.Z);
+            // see-through: the cut-away aims at the vehicle's centre (world coordinates, dimension-adjusted Y) and is as big as the vehicle needs
+            VehicleRig size = bike.Rig;
+            double aimUp = CutawayMath.AimHeight(size?.Height ?? 0);
+            OcclusionCutaway.Request(pose.X, pose.BaseY + aimUp + dimY, pose.Z, CutawayMath.Oversize(size?.HalfLength ?? 0, size?.HalfWidth ?? 0, towDistance / 0.55), aimUp);
 
             double fx = core.FX, fy = core.FY, fz = core.FZ;
             double tx = core.TargetX, ty = core.TargetY, tz = core.TargetZ;

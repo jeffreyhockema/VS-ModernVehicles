@@ -34,6 +34,8 @@ namespace SimHarness
             }
         }
 
+        public static string PathOf(string name) => Path.Combine(EntitiesDir, name + ".json");
+
         public static SimTuning Make(string name)
         {
             var t = new SimTuning();

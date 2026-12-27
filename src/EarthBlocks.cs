@@ -24,7 +24,8 @@ namespace DirtBike
     /// </summary>
     public sealed class EarthBlocks
     {
-        public enum Kind : byte { Unknown, Air, Dirt, Soft, Sweep, Hard }
+        /// <summary>Break: stands in the way and is solid to everybody else, but the blade flattens it: fences, gates, signs, cactuses.</summary>
+        public enum Kind : byte { Unknown, Air, Dirt, Soft, Sweep, Break, Hard }
         const string RealWorldKey = "realworldActive";
 
         static readonly object gate = new object();
@@ -154,16 +155,36 @@ namespace DirtBike
             Kind k = kind[id];
             if (k != Kind.Unknown) return k;
             if (b.ForFluidsLayer || b.IsLiquid()) k = Kind.Air;
+            else if (IsLight(b)) k = Kind.Break;
             else if (ObstacleClassifier.PassThrough(b, ba, pos)) k = Kind.Soft;
             else
             {
                 Cuboidf[] boxes = null;
                 try { boxes = b.GetCollisionBoxes(ba, pos); } catch { }
-                // crops, saplings, water plants: driven over, never dug or buried
-                k = boxes == null || boxes.Length == 0 ? (ObstacleClassifier.Class(b, ba, pos) == ObstacleClass.Protected || b.Replaceable < 3000 ? Kind.Air : Kind.Soft) : Kind.Hard;
+                // crops, fruit trees, water plants: driven over, never dug or buried. Saplings and planted bushes go like wild ones
+                bool keep = ObstacleClassifier.Class(b, ba, pos) == ObstacleClass.Protected ? !IsShrub(b) : b.Replaceable < 3000;
+                k = boxes == null || boxes.Length == 0 ? (keep ? Kind.Air : Kind.Soft) : Kind.Hard;
             }
             kind[id] = k;
             return k;
+        }
+
+        static readonly string[] shrubs = { "sapling-", "fruitingbush-", "fruitingbushcutting-", "bigberrybush-", "smallberrybush-", "deadcrop" };
+        static bool IsShrub(Block b) { foreach (string s in shrubs) if (b.Code.Path.StartsWith(s, StringComparison.Ordinal)) return true; return false; }
+
+        static readonly string[] light = { "palisade", "ladder", "hay-", "saguarocactus", "barrelcactus", "silvertorchcactus", "rottenlog", "pumpkin-fruit", "table-", "chair-" };
+        /// <summary>
+        /// What a bulldozer flattens without noticing. Nothing that holds items or belongs to a house (chests, doors, walls), and no crops.
+        /// </summary>
+        static bool IsLight(Block b)
+        {
+            string p = b.Code?.Path;
+            if (p == null) return false;
+            if (b is BlockSign || b is BlockSignPost) return true;      // these have a block entity, but only for the text
+            if (!string.IsNullOrEmpty(b.EntityClass) || b.BlockMaterial == EnumBlockMaterial.Air) return false;
+            if (b is BlockFence || b is BlockFenceGate || b is BlockFenceGateRoughHewn || p.Contains("fence")) return true;
+            foreach (string s in light) if (p.StartsWith(s, StringComparison.Ordinal)) return true;
+            return p == "hay";
         }
     }
 
@@ -202,6 +223,8 @@ namespace DirtBike
             b = At(x, y, z);
             k = Blocks.KindOf(b, ba, pos);
             if (k == EarthBlocks.Kind.Dirt) return Blocks.HeightOf(b);
+            // a fence goes down before the blade; one that belongs to somebody else is as hard as a wall
+            if (k == EarthBlocks.Kind.Break && Allowed != null && !Allowed(pos)) k = EarthBlocks.Kind.Hard;
             if (k != EarthBlocks.Kind.Hard) return 0;
             Cuboidf[] boxes = null;
             try { boxes = b.GetCollisionBoxes(ba, pos); } catch { }
@@ -268,10 +291,16 @@ namespace DirtBike
             if (b.Id == 0) return true;
             var k = Blocks.KindOf(b, ba, pos);
             if (k == EarthBlocks.Kind.Air && (b.ForFluidsLayer || b.IsLiquid())) return true;
-            if (k != EarthBlocks.Kind.Soft && k != EarthBlocks.Kind.Sweep) return false;
+            if (k != EarthBlocks.Kind.Soft && k != EarthBlocks.Kind.Sweep && k != EarthBlocks.Kind.Break) return false;
             if (Allowed != null && !Allowed(pos)) return false;
             Swept?.Invoke(pos, b);
             ba.SetBlock(0, pos);
+            if (k == EarthBlocks.Kind.Break)
+            {
+                ba.TriggerNeighbourBlockUpdate(pos);        // the rest of the fence lets go of it
+                // what stands on top of it comes down too
+                if (Blocks.KindOf(At(x, y + 1, z), ba, pos) == EarthBlocks.Kind.Break) Clear(x, y + 1, z);
+            }
             return true;
         }
 

@@ -66,6 +66,9 @@ namespace DirtBike.Sim
         public bool Cvt;
         /// <summary>Above 0: a governed engine behind a torque converter (the bulldozer). The throttle alone sets the revs, whatever the speed; full load pulls them down by this share.</summary>
         public float Lug;
+        /// <summary>Share of the redline at which a gearbox shifts up when the rider is not boosting (0: near the redline, as a
+        /// race bike). A keyboard's throttle is always wide open, so without it a truck screams through every gear.</summary>
+        public float ShiftUp;
         /// <summary>
         /// An electric motor geared straight to the wheels (the golf cart): no clutch revs at launch, no free-revving
         /// off the throttle in the air, no limiter (the limiter layer is never heard and needs no file). Idle is then
@@ -114,6 +117,7 @@ namespace DirtBike.Sim
         public void Validate()
         {
             if (!(IdleRpm > 0) || !(RedlineRpm > IdleRpm)) throw new ArgumentException("engine: idle must be > 0 and below redline");
+            if (ShiftUp < 0 || ShiftUp > 1) throw new ArgumentException("engine: shiftUp must be in 0..1");
             if (Stroke != 2 && Stroke != 4) throw new ArgumentException("engine: stroke must be 2 or 4");
             if (SoundRedline != 0 && !(SoundRedline > IdleRpm)) throw new ArgumentException("engine: soundRedline must be above idle");
             if (!(Crossfade > 0) || Crossfade > 1) throw new ArgumentException("engine: crossfade must be in (0, 1]");
@@ -236,8 +240,15 @@ namespace DirtBike.Sim
                 {
                     float r = WheelRpm(Gear, v, top);
                     float up = red * (0.6f + 0.37f * thr);   // flat out it revs to 97 % of the redline before the shift
+                    float down = red * 0.38f;
+                    if (Spec.ShiftUp > 0 && !inp.Boosting && red * Spec.ShiftUp < up)
+                    {
+                        up = red * Spec.ShiftUp;
+                        // well below where the last upshift left the revs, or it would hunt between two gears
+                        if (Gear > 0) down = Math.Min(down, 0.8f * up * Spec.Gears[Gear - 1] / Spec.Gears[Gear]);
+                    }
                     if (thr > 0.6f && Gear < last && r > up) { Gear++; shiftTimer = Spec.ShiftTime; sinceShift = 0; ShiftedBy = 1; }
-                    else if (Gear > 0 && r < red * 0.38f) { Gear--; sinceShift = 0; ShiftedBy = -1; }
+                    else if (Gear > 0 && r < down) { Gear--; sinceShift = 0; ShiftedBy = -1; }
                 }
                 float wheel = WheelRpm(Gear, v, top);
                 // slipping clutch: the engine holds launch revs until the wheel catches up
@@ -260,6 +271,8 @@ namespace DirtBike.Sim
 
             // load: throttle, plus a working engine on climbs; it dips (not to nothing) while the gear changes
             float loadTarget = Clamp(thr + 0.25f * inp.EngineLoad * thr, 0, 1);
+            // a governor holds the revs with little fuel until there is work: an empty blade is heard, a full one felt
+            if (Spec.Lug > 0) loadTarget = thr * (0.55f + 0.45f * Clamp(inp.EngineLoad, 0, 1));
             if (shifting) loadTarget *= 0.45f;
             if (free) loadTarget *= 0.65f;   // free-revving: wide open but nothing to push against
             // the exhaust answers the throttle opening in ~80 ms but dies away over ~200 ms when it shuts (the pipe

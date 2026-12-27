@@ -4,6 +4,7 @@ using DirtBike.Sim;
 using ProtoBuf;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
+using Vintagestory.API.Common.Entities;
 using Vintagestory.API.Config;
 using Vintagestory.API.Datastructures;
 using Vintagestory.API.MathTools;
@@ -18,7 +19,7 @@ namespace DirtBike
         /// <summary>Middle of the blade ahead of the vehicle's middle, the ripper's teeth behind it, lug distance of the tracks.</summary>
         public float BladeAhead = 2.6f, RipperBehind = 2.4f, TrackPitch = 0.25f;
         /// <summary>Height of the blade against the tracks in the first and the last frame of the animation "blade".</summary>
-        public float BladeLow = -1.4f, BladeHigh = 1.8f;
+        public float BladeLow = -1.4f, BladeHigh = 1.2f;
 
         public static DozerSpec Read(JsonObject c)
         {
@@ -238,6 +239,7 @@ namespace DirtBike
             IBlockAccessor ba = capi.World.BlockAccessor;
             tmp.SetDimension(vehicle.Pos.Dimension);
             int y0 = (int)Math.Floor(b.Edge - 0.1), y1 = (int)Math.Floor(b.Edge + 1.5), lx = int.MinValue, lz = 0;
+            int foot = Math.Min(y0, (int)Math.Floor(of.Cur.Y + 0.05));      // a fence goes down under a raised blade too: the tracks would meet it next
             bool searched = false;
             for (double u = -0.2; u <= 1; u += 0.4)
                 for (double w = -hw; w <= hw + 0.01; w += hw / 5)
@@ -245,12 +247,24 @@ namespace DirtBike
                     int x = (int)Math.Floor(b.X + hx * u + hz * w), z = (int)Math.Floor(b.Z + hz * u - hx * w);
                     if (x == lx && z == lz) continue;
                     lx = x; lz = z;
-                    for (int y = y0; y <= y1; y++)
+                    bool down = false;
+                    for (int y = foot; y <= y1 || down && y <= y1 + 4; y++)
                     {
                         tmp.Set(x, y, z);
                         Block k = ba.GetBlock(tmp, BlockLayersAccess.Solid);
-                        if (k.Id == 0) continue;
+                        if (k.Id == 0) { down = false; continue; }
                         var kind = ground.Blocks.KindOf(k, ba, tmp);
+                        if (kind == EarthBlocks.Kind.Break)
+                        {
+                            if (!(down = Allowed(tmp))) continue;
+                            Report(DozerWorkMsg.Clear, tmp, 0);
+                            Crush(tmp, k);
+                            ba.SetBlock(0, tmp);
+                            ba.TriggerNeighbourBlockUpdate(tmp);
+                            continue;
+                        }
+                        down = false;
+                        if (y < y0 || y > y1) continue;
                         if (kind == EarthBlocks.Kind.Soft || kind == EarthBlocks.Kind.Sweep)
                         {
                             if (!Allowed(tmp)) continue;
@@ -295,14 +309,18 @@ namespace DirtBike
             return whole;
         }
 
+        internal static AssetLocation CrackSound(IWorldAccessor world) => new AssetLocation("modernvehicles:sounds/dozer/crack" + (1 + world.Rand.Next(3)));
         internal static AssetLocation RipSound(IWorldAccessor world) => new AssetLocation("modernvehicles:sounds/dozer/rip" + (1 + world.Rand.Next(3)));
 
         void Crush(BlockPos pos, Block b)
         {
             long now = capi.ElapsedMilliseconds;
-            capi.World.SpawnCubeParticles(pos, new Vec3d(pos.X + 0.5, pos.InternalY + 0.4, pos.Z + 0.5), 0.5f, 6, 0.7f);
+            bool splinters = ground.Blocks.KindOf(b, capi.World.BlockAccessor, pos) == EarthBlocks.Kind.Break;
+            capi.World.SpawnCubeParticles(pos, new Vec3d(pos.X + 0.5, pos.InternalY + 0.4, pos.Z + 0.5), 0.5f, splinters ? 16 : 6, splinters ? 1.1f : 0.7f);
             if (now < crushSound) return;
             crushSound = now + 90;
+            if (splinters && b.BlockMaterial == EnumBlockMaterial.Wood)
+                capi.World.PlaySoundAt(CrackSound(capi.World), pos.X + 0.5, pos.InternalY + 0.5, pos.Z + 0.5, null, true, 32, 0.5f);
             AssetLocation s = b.Sounds?.Break.Location;
             if (s != null) capi.World.PlaySoundAt(s, pos.X + 0.5, pos.InternalY + 0.5, pos.Z + 0.5, null, true, 24, 0.6f);
         }
@@ -434,7 +452,7 @@ namespace DirtBike
 
     /// <summary>
     /// The bulldozer on the server: does what the driver's client reports, after checking it (who drives, how far away, land claims,
-    /// real dirt, never more put down than dug), hands the heap on to the players around, keeps what was swept up, and
+    /// real dirt, never more put down than dug), hands the heap on to the players around, lays what was swept up beside its track, and
     /// puts the heap down by itself when the driver is gone without a word.
     /// </summary>
     public sealed class DozerServer
@@ -451,7 +469,11 @@ namespace DirtBike
         /// <summary>0..1: how hard the blade works, as the driver's client says (0 = nobody drives).</summary>
         public float Load => last?.Load ?? 0;
         IServerPlayer driver; string driverUid;
-        float tokens = EditBurst, fellRest, quiet, sweptAge, auditTimer;
+        float tokens = EditBurst, fellRest, quiet, spillTimer, itemTimer, auditTimer;
+        int spillSide = 1;
+        double beforeX = double.NaN, beforeZ;
+        /// <summary>Items that lie around the machine, looked up a few times a second while somebody drives.</summary>
+        readonly List<EntityItem> lying = new List<EntityItem>();
         int audited;
 
         public DozerServer(ICoreServerAPI sapi, EntityDirtBike vehicle)
@@ -483,8 +505,10 @@ namespace DirtBike
         void Keep(ItemStack s)
         {
             if (s == null || s.StackSize <= 0) return;
-            foreach (ItemStack h in swept)
-                if (h.StackSize + s.StackSize <= h.Collectible.MaxStackSize && h.Equals(sapi.World, s, GlobalConstants.IgnoredStackAttributes)) { h.StackSize += s.StackSize; return; }
+            if (swept.Count == 0) spillTimer = Math.Max(spillTimer, 0.5f);      // like with like first: fewer, bigger stacks
+            bool ages = s.Attributes?.HasAttribute("transitionstate") == true;  // food keeps its own freshness
+            if (!ages) foreach (ItemStack h in swept)
+                if (h.Attributes?.HasAttribute("transitionstate") != true && h.StackSize + s.StackSize <= h.Collectible.MaxStackSize && h.Equals(sapi.World, s, GlobalConstants.IgnoredStackAttributes)) { h.StackSize += s.StackSize; return; }
             swept.Add(s.Clone());
         }
 
@@ -506,7 +530,7 @@ namespace DirtBike
             msg.Load = float.IsFinite(msg.Load) ? GameMath.Clamp(msg.Load, 0f, 1f) : 0;
             msg.Ripper = float.IsFinite(msg.Ripper) ? GameMath.Clamp(msg.Ripper, 0f, 1f) : 0;
             last = msg;
-            if (msg.Done) { vehicle.WatchedAttributes.SetFloat("dozerArm", msg.Arm); DropSwept(true); last = null; }
+            if (msg.Done) { vehicle.WatchedAttributes.SetFloat("dozerArm", msg.Arm); SpillAll(); last = null; }
             foreach (IPlayer p in sapi.World.AllOnlinePlayers)
                 if (p != from && p.Entity != null && p.Entity.Pos.Dimension == vehicle.Pos.Dimension && p.Entity.Pos.SquareDistanceTo(vehicle.Pos) < 128 * 128)
                     vehicle.ModSys.SendDozerView(p as IServerPlayer, msg);
@@ -539,8 +563,8 @@ namespace DirtBike
                         {
                             Add(material, -0.5);
                             if (replaced != 0) { Add(replaced, 0.5); Add(material, -0.5); }   // half of something else became part of this block
-                            audited++; sweptAge = 0;
-                            if (swept.Count > 0 && sapi.World.Rand.NextDouble() < 0.5) SpawnOne(x + 0.5, y + 1.1, z + 0.5);
+                            audited++;
+                            KeepOnTop(x, y, z);
                         }
                         break;
                     case DozerWorkMsg.Rip:
@@ -560,8 +584,16 @@ namespace DirtBike
                         Block b = sapi.World.BlockAccessor.GetBlock(pos, BlockLayersAccess.Solid);
                         if (b.Id == 0) return;
                         var k = ground.Blocks.KindOf(b, sapi.World.BlockAccessor, pos);
-                        ok = (k == EarthBlocks.Kind.Soft || k == EarthBlocks.Kind.Sweep) && MayChange(pos);
-                        if (ok) { Collect(pos, b); sapi.World.BlockAccessor.SetBlock(0, pos); }
+                        ok = (k == EarthBlocks.Kind.Soft || k == EarthBlocks.Kind.Sweep || k == EarthBlocks.Kind.Break) && MayChange(pos);
+                        if (!ok) break;
+                        Collect(pos, b);
+                        sapi.World.BlockAccessor.SetBlock(0, pos);
+                        if (k == EarthBlocks.Kind.Break)
+                        {
+                            audited++;
+                            sapi.World.BlockAccessor.TriggerNeighbourBlockUpdate(pos.Copy());
+                            if (b.Sounds?.Break.Location is AssetLocation s) sapi.World.PlaySoundAt(s, pos.X + 0.5, pos.InternalY + 0.5, pos.Z + 0.5, driver, true, 32, 0.7f);
+                        }
                         break;
                     }
                     case DozerWorkMsg.Fell: Fell(); return;
@@ -587,7 +619,7 @@ namespace DirtBike
                 foreach (IPlayer p in sapi.World.AllOnlinePlayers)
                     if (p.Entity != null && p.Entity.Pos.Dimension == vehicle.Pos.Dimension && p.Entity.Pos.SquareDistanceTo(vehicle.Pos) < 128 * 128) vehicle.ModSys.SendTreeFall(p as IServerPlayer, fall);
             sapi.World.PlaySoundAt(new AssetLocation("game:sounds/effect/treefell"), pos.X + 0.5, pos.InternalY + 0.5, pos.Z + 0.5, null, true, 32, log ? 0.8f : 0.45f);
-            if (log) sapi.World.PlaySoundAt(new AssetLocation("modernvehicles:sounds/dozer/crack" + (1 + sapi.World.Rand.Next(3))), pos.X + 0.5, pos.InternalY + 0.5, pos.Z + 0.5, null, true, 40, 0.9f);
+            if (log) sapi.World.PlaySoundAt(DozerClient.CrackSound(sapi.World), pos.X + 0.5, pos.InternalY + 0.5, pos.Z + 0.5, null, true, 40, 0.9f);
             foreach (BlockPos p in tree)
             {
                 Block t = sapi.World.BlockAccessor.GetBlock(p);
@@ -595,34 +627,77 @@ namespace DirtBike
                 if (t.BlockMaterial == EnumBlockMaterial.Wood || sapi.World.Rand.NextDouble() < 0.4) Collect(p, t);
                 sapi.World.BlockAccessor.SetBlock(0, p);
             }
+            spillTimer = Math.Max(spillTimer, 1.5f);        // the logs lie there when it has come down
             sapi.World.Logger.Audit("{0} pushed over a tree with a bulldozer at {1}.", driver?.PlayerName, pos);
         }
 
-        void SpawnOne(double x, double y, double z)
+        /// <summary>
+        /// Lays one stack of what was swept up beside the track, left and right in turn: past the end of the blade and a little behind it, where the
+        /// dirt that runs off the blade has come to rest.
+        /// </summary>
+        void Spill()
         {
-            ItemStack s = swept[swept.Count - 1];
-            swept.RemoveAt(swept.Count - 1);
-            sapi.World.SpawnItemEntity(s, new Vec3d(x, y + (vehicle.Pos.InternalY - vehicle.Pos.Y), z), new Vec3d(0, 0.05, 0));
+            ItemStack s = swept[0];
+            if (s.StackSize > MostPerSpill) { ItemStack rest = s; s = rest.Clone(); s.StackSize = MostPerSpill; rest.StackSize -= MostPerSpill; }
+            else swept.RemoveAt(0);
+            double hx = Math.Sin(vehicle.Pos.Yaw), hz = Math.Cos(vehicle.Pos.Yaw), x = vehicle.Pos.X, y = vehicle.Pos.Y + 1.5, z = vehicle.Pos.Z;
+            int side = spillSide; bool found = false;
+            ground.Dimension = vehicle.Pos.Dimension;
+            for (int k = 0; k < 8 && !found; k++)
+            {
+                // this side, the other one, then further back along the machine
+                side = k % 2 == 0 ? spillSide : -spillSide;
+                double f = 0.8 - 1.1 * (k / 2), w = SpillOut * side, px = vehicle.Pos.X + hx * f + hz * w, pz = vehicle.Pos.Z + hz * f - hx * w;
+                EarthColumn c = ground.Column((int)Math.Floor(px), (int)Math.Floor(pz), vehicle.Pos.Y + 0.5);
+                if (!c.Loaded || c.Wall || Math.Abs(c.Top - vehicle.Pos.Y) > 3) continue;
+                found = true; x = px; z = pz; y = c.Top + 0.35;
+            }
+            spillSide = -side;
+            sapi.World.SpawnItemEntity(s, new Vec3d(x, y + (vehicle.Pos.InternalY - vehicle.Pos.Y), z), new Vec3d(hz * side * 0.03, 0.06, -hx * side * 0.03));
+        }
+        const int MostPerSpill = 16;
+        const double BladeHalf = 2.2, SpillOut = BladeHalf + 0.8;     // DirtPile.HalfWidth
+
+        void SpillAll() { while (swept.Count > 0) Spill(); spillTimer = 0; }
+
+        /// <summary>Items that lie before the blade go the same way as what it breaks off: they would end up under the tracks or in the dirt.</summary>
+        void SweepItems(float dt)
+        {
+            double hx = Math.Sin(vehicle.Pos.Yaw), hz = Math.Cos(vehicle.Pos.Yaw), y = vehicle.Pos.Y;
+            double ahead = double.IsNaN(beforeX) ? 0 : (vehicle.Pos.X - beforeX) * hx + (vehicle.Pos.Z - beforeZ) * hz;
+            beforeX = vehicle.Pos.X; beforeZ = vehicle.Pos.Z;
+            lying.Clear();
+            foreach (Entity e in sapi.World.GetEntitiesAround(vehicle.Pos.XYZ, 8, 6, e => e is EntityItem && e.Alive)) lying.Add((EntityItem)e);
+            if (lying.Count == 0 || ahead < 0.15 * dt || last == null || last.Arm > 0.7f) return;
+            float reach = vehicle.Profile.Dozer.BladeAhead;
+            foreach (EntityItem e in lying)
+            {
+                double dx = e.Pos.X - vehicle.Pos.X, dz = e.Pos.Z - vehicle.Pos.Z, u = dx * hx + dz * hz - reach, w = dx * hz - dz * hx, up = e.Pos.Y - y;
+                if (u < -0.5 || u > 1.4 || Math.Abs(w) > BladeHalf + 0.2 || up < last.Arm - 1.2 || up > last.Arm + 2) continue;
+                if (e.Itemstack == null) continue;
+                Keep(e.Itemstack);
+                e.Die(EnumDespawnReason.Removed);
+            }
         }
 
-        /// <summary>What was swept up lands beside the blade.</summary>
-        void DropSwept(bool all)
+        /// <summary>Dirt has come down here: what lay on the ground lies on the dirt now, not in it.</summary>
+        void KeepOnTop(int x, int y, int z)
         {
-            double hx = Math.Sin(vehicle.Pos.Yaw), hz = Math.Cos(vehicle.Pos.Yaw); int side = 1;
-            while (swept.Count > 0)
+            foreach (EntityItem e in lying)
             {
-                double w = 3 * side; side = -side;
-                SpawnOne(vehicle.Pos.X + hx * 2.6 + hz * w, vehicle.Pos.Y + 1.2, vehicle.Pos.Z + hz * 2.6 - hx * w);
-                if (!all) break;
+                if (!e.Alive || (int)Math.Floor(e.Pos.X) != x || (int)Math.Floor(e.Pos.Z) != z || e.Pos.Y < y - 0.6 || e.Pos.Y > y + 0.99) continue;
+                e.Pos.Y = y + 1.02; e.Pos.Motion.Y = 0.02;
             }
-            sweptAge = 0;
         }
 
         public void Tick(float dt)
         {
             tokens = Math.Min(EditBurst, tokens + EditsPerSecond * dt);
             fellRest -= dt;
-            if (swept.Count > 0) { sweptAge += dt; if (sweptAge > 5) { DropSwept(false); sweptAge = 4.5f; } }
+            itemTimer -= dt;
+            if (itemTimer <= 0 && last != null) { SweepItems(0.15f - itemTimer); itemTimer = 0.15f; }
+            spillTimer -= dt;
+            if (swept.Count > 0 && spillTimer <= 0) { Spill(); spillTimer = swept.Count > 8 ? 0.1f : 0.3f; }
             auditTimer += dt;
             if (auditTimer > 20)
             {
@@ -669,7 +744,7 @@ namespace DirtBike
                 sapi.World.Logger.Audit("The bulldozer of {0} put down {1} half blocks of ground that lay before its blade around {2}.", driver.PlayerName, (int)Math.Round(pile.Placed * 2), vehicle.Pos.AsBlockPos);
             }
             vehicle.WatchedAttributes.SetFloat("dozerArm", msg.Arm);
-            DropSwept(true);
+            SpillAll();
             var clear = new DozerWorkMsg { VehicleId = vehicle.EntityId, Arm = msg.Arm, Done = true };
             foreach (IPlayer p in sapi.World.AllOnlinePlayers) if (p is IServerPlayer sp && sp != leaving && sp.ConnectionState == EnumClientState.Playing) vehicle.ModSys.SendDozerView(sp, clear);
         }

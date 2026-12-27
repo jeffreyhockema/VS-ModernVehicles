@@ -3,7 +3,7 @@
 	class: "EntityTrailer",
 	tags: ["inanimate", "vehicle"],
 	variantgroups: [
-		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black"] }
+		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black", "rusty", "patchwork"] }
 	],
 	weight: 120,
 	hitboxSize: { x: 1.1, y: 1.1 },
@@ -12,6 +12,7 @@
 		shouldSwivelFromMotion: false,
 		// Utility trailer: a light open box on one axle. Anything with a tow ball pulls it. The model's x = 8 is the axle.
 		vehicle: {
+			mass: 250,   // kg
 			wheelRadius: 0.325,
 			suspension: { front: 0, rear: 2 },
 			storage: { slots: 16, title: "modernvehicles:storage-trailer", box: { x1: -5.5, y1: 7.5, z1: -1, x2: 20.5, y2: 17.5, z2: 17 } },
@@ -23,8 +24,13 @@
 		renderer: "TrailerRenderer",
 		size: 1,
 		shape: { base: "modernvehicles:entity/trailer" },
+		shapeByType: { "*-patchwork": {}, "*": { ignoreElements: ["Patchwork*"] } },
 		textures: {
 			"paint": { base: "modernvehicles:entity/vehicle/trailer-paint-{color}" }
+		},
+		texturesByType: {
+			"*-rusty": { "base": { base: "modernvehicles:entity/vehicle/trailer-base-rusty" } },
+			"*-patchwork": { "base": { base: "modernvehicles:entity/vehicle/trailer-base-rusty" } }
 		},
 		behaviors: [
 			{ code: "interpolateposition" },

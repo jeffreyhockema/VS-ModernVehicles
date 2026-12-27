@@ -38,6 +38,8 @@ namespace DirtBike
         public readonly Contact[] Contacts;
         /// <summary>Centre of the headlamps and of the brake lamps.</summary>
         public readonly Vec3f HeadLamp, BrakeLamp;
+        /// <summary>Half of the model's length and width, and its height, as it stands there.</summary>
+        public readonly float HalfLength, HalfWidth, Height;
 
         public VehicleRig(Shape shape, VehicleProfile profile, float wheelFront, float wheelRear)
         {
@@ -54,6 +56,7 @@ namespace DirtBike
             HashSet<string> spinF = Moved(shape, "wheelspinfront"), spinR = Moved(shape, "wheelspinrear");
             var tyreF = new Tyres(); var tyreR = new Tyres();
             var head = new Box(); var brake = new Box();
+            float x0 = 0, x1 = 0, y1 = 0, z0 = 0, z1 = 0;
             void Walk(ShapeElement[] els, float[] parent, Tyres wheel, float px, float py, bool lights, bool brakes)
             {
                 if (els == null) return;
@@ -72,6 +75,9 @@ namespace DirtBike
                     bool l = lights || e.Name.StartsWith("LightsOn", StringComparison.Ordinal), b = brakes || e.Name.StartsWith("BrakeOn", StringComparison.Ordinal);
                     if (cx != 0 || cy != 0 || cz != 0)
                     {
+                        // how far the turned box reaches from its centre
+                        float rx = Math.Abs(m[0] * cx) + Math.Abs(m[4] * cy) + Math.Abs(m[8] * cz), ry = Math.Abs(m[1] * cx) + Math.Abs(m[5] * cy) + Math.Abs(m[9] * cz), rz = Math.Abs(m[2] * cx) + Math.Abs(m[6] * cy) + Math.Abs(m[10] * cz);
+                        x0 = Math.Min(x0, x - rx); x1 = Math.Max(x1, x + rx); y1 = Math.Max(y1, y + ry); z0 = Math.Min(z0, z - rz); z1 = Math.Max(z1, z + rz);
                         w?.Boxes.Add((MathF.Sqrt((x - ax) * (x - ax) + (y - ay) * (y - ay)), Math.Abs(z)));
                         if (l && x < 0) head.Add(x, y, z); // LightsOn also holds the running tail light
                         if (b) brake.Add(x, y, z);
@@ -80,6 +86,7 @@ namespace DirtBike
                 }
             }
             Walk(shape.Elements, Mat4f.Create(), null, 0, 0, false, false);
+            HalfLength = (x1 - x0) / 2; HalfWidth = (z1 - z0) / 2; Height = y1;
             float halfF = tyreF.Half(), halfR = tyreR.Half();
 
             // the knobs of a bike's tyre are a little off the centre line too

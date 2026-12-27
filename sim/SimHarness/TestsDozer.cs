@@ -42,16 +42,16 @@ namespace SimHarness
 
     sealed class DozerRide
     {
-        public readonly Ride R; public readonly Dozer D; public readonly EarthTerrain E; public double T;
+        public readonly Ride R; public readonly Dozer D; public readonly EarthTerrain E; public double T, Dt = 1 / 60.0;
         public Func<double, (BikeInput, BladeInput)> Driver = t => default;
         public readonly List<(double t, double x, double y, double pitch, double v, double edge, double heap, double drag)> Log = new();
         public DozerRide(EarthTerrain e, double x = 0.5, double z = 0.5, float yaw = 1.5707964f) { E = e; R = new Ride(e, Vehicles.Make("bulldozer"), x, z, yaw); D = new Dozer(R.Sim, e); D.BladeAhead = 2.6; }
         public DozerRide Run(double s)
         {
-            for (double end = T + s; T < end - 1e-9; T += 1 / 60.0)
+            for (double end = T + s; T < end - 1e-9; T += Dt)
             {
                 var (b, l) = Driver(T);
-                R.Sim.Tick(1f / 60, b); D.Tick(1 / 60.0, b, l, true);
+                R.Sim.Tick((float)Dt, b); D.Tick(Dt, b, l, true);
                 var c = R.Sim.Cur; Log.Add((T, c.X, c.Y, c.Pitch, c.Speed, D.Blade.Edge, D.Pile.Heap, D.Drag));
             }
             return this;
@@ -81,6 +81,45 @@ namespace SimHarness
                     q.Run(1 / 30.0);
                     var s = q.D.Pile.Tiles.Where(t => t.X == 16 && t.Z >= 1 && t.Z <= 3).OrderBy(t => t.Z).Select(t => $"z{t.Z} top {t.Ground.Top} vol {t.Volume:F2} [{string.Join(' ', t.H.Select(h => (h * 10).ToString("F0")))}]");
                     Console.WriteLine($"blade {q.D.Blade.X:F2} floor {q.E.Floor(16, 1)} {q.E.Floor(16, 2)} {q.E.Floor(16, 3)} | " + string.Join("  ", s));
+                }
+                return;
+            }
+            if (what == "crest")
+            {
+                // teeth on the crest while the blade digs in, for different step lengths and places on the block grid
+                foreach (double dt in new[] { 1 / 144.0, 1 / 60.0, 1 / 30.0, 1 / 15.0 })
+                    foreach (double x0 in new[] { 0.0, 0.25, 0.5, 0.8 })
+                        foreach (float yaw in new[] { 3.1415927f, 2.8f })
+                        {
+                            var c = new DozerRide(new EarthTerrain((x, z) => 0), x0, 0.5, yaw) { Dt = dt }; c.D.Lift = 0.3;
+                            c.Driver = t => (t < 1.7 ? default : Go, new BladeInput { Lower = t < 1 });
+                            c.Run(1.7);
+                            var (worst, mean, at, when) = Teeth(c, 3.5);
+                            Console.WriteLine($"dt 1/{1 / dt:F0} x {x0:F2} yaw {yaw * 57.3:F0}: worst {worst:F2} at w {at:F2}, t {when:F1}   mean {mean:F2}   edge {c.D.Blade.Edge:F2}");
+                        }
+                return;
+            }
+            if (what == "crestmap")
+            {
+                // heights above the undug ground in tenths: rows across the machine (left end first), columns ahead of the blade
+                var c = new DozerRide(new EarthTerrain((x, z) => 0), 0.8, 0.5, 3.1415927f) { Dt = 1 / 144.0 }; c.D.Lift = 0.3;
+                c.Driver = t => (t < 1.7 ? default : Go, new BladeInput { Lower = t < 1 });
+                c.Run(1.7 + 2.3);
+                for (int f = 0; f < 4; f++)
+                {
+                    c.Run(0.07); BladePose b = c.D.Blade; Console.WriteLine($"blade x {b.X:F2} z {b.Z:F2} edge {b.Edge:F2} top {b.Edge + 1.45:F2} v {c.R.Sim.Cur.Speed:F1}");
+                    for (double wx = Math.Floor((b.X - 3.5) * 4) / 4 + 0.125; wx < b.X + 3.5; wx += 0.25)
+                    {
+                        if (Math.Abs(Math.Abs(wx - b.X) - 2.2) > 1.2) continue;
+                        var sb = new StringBuilder($"w {-(wx - b.X),5:F2} |");
+                        for (double wz = Math.Floor(b.Z * 4) / 4 + 1.125; wz > b.Z - 2.6; wz -= 0.25)
+                        {
+                            int X = (int)Math.Floor(wx), Z = (int)Math.Floor(wz); double h = c.E.Floor(X, Z);
+                            var t = c.D.Pile.Tiles.FirstOrDefault(q => q.X == X && q.Z == Z); if (t != null) h = t.Ground.Top + t.H[(int)((wz - Z) * 4) * 4 + (int)((wx - X) * 4)];
+                            sb.Append($"{h * 10,4:F0}{(wz - 0.125 <= b.Z && wz + 0.125 > b.Z ? "<" : " ")}");
+                        }
+                        Console.WriteLine(sb);
+                    }
                 }
                 return;
             }
@@ -149,6 +188,49 @@ namespace SimHarness
                 $"{off} of {n} blocks off level (drift {F(d.R.Sim.Cur.Z - 0.5, 3)}), ridges {F(ridge, 1)}, heap {F(d.D.Pile.Heap, 1)} up to {F(high, 2)}, held {F(d.D.Pile.Held, 2)}, lost {d.Lost():E0}", "0 off, ridges > 5, heap > 6, nothing lost");
             Add("D1b", "bulldozer: slows under the load, never stops", d.Log.Skip(90).Min(l => l.v) > 0.3 && d.Log.Skip(90).Max(l => l.v) > 2.2 && d.Log[^1].v < 2.5,
                 $"{F(d.Log.Skip(90).Max(l => l.v), 1)} -> {F(d.Log[^1].v, 1)} b/s, least {F(d.Log.Skip(90).Min(l => l.v), 2)}", "slower, > 0.3");
+        }
+
+        /// <summary>How far a tooth of up to half a block stands out of the crest of the heap: the worst, and the mean of the worst per tick.</summary>
+        static (double worst, double mean, double at, double when) Teeth(DozerRide d, double secs)
+        {
+            double worst = 0, sum = 0, at = 0, when = 0; int n = 0;
+            for (double t = 0; t < secs; t += d.Dt)
+            {
+                d.Run(d.Dt);
+                BladePose b = d.D.Blade; double hx = Math.Sin(b.Yaw), hz = Math.Cos(b.Yaw);
+                var crest = Enumerable.Repeat(double.NaN, 25).ToArray();       // from -3 to 3, every quarter
+                foreach (var q in d.D.Pile.Tiles)
+                    for (int i = 0; i < 16; i++)
+                    {
+                        double dx = q.X + ((i & 3) + 0.5) / 4 - b.X, dz = q.Z + ((i >> 2) + 0.5) / 4 - b.Z, u = dx * hx + dz * hz, w = dx * hz - dz * hx;
+                        int k = (int)Math.Round((w + 3) * 4);
+                        if (k >= 0 && k < 25 && u > -0.4 && u < 2.5) crest[k] = double.IsNaN(crest[k]) ? q.Ground.Top + q.H[i] : Math.Max(crest[k], q.Ground.Top + q.H[i]);
+                    }
+                double now = 0;
+                for (int k = 3; k < 22; k++) { double v = crest[k] - Math.Max(crest[k - 3], crest[k + 3]); if (v > now) { now = v; if (v > worst) { worst = v; at = k / 4.0 - 3; when = t; } } }
+                sum += now; n++;
+            }
+            return (worst, sum / n, at, when);
+        }
+
+        static void D15_SmoothHeap()
+        {
+            // digs in deep and drives on, off the block grid and at an angle too: at the ends of the blade the dirt used to stand up in towers
+            string all = ""; double high = 0, mean = 0;
+            foreach (double dt in new[] { 1 / 144.0, 1 / 60.0, 1 / 30.0 })
+            {
+                double w = 0, m = 0;
+                foreach (double x0 in new[] { 0.0, 0.5, 0.8 })
+                    foreach (float yaw in new[] { 3.1415927f, 2.8f })
+                    {
+                        var d = new DozerRide(new EarthTerrain((x, z) => 0), x0, 0.5, yaw) { Dt = dt }; d.D.Lift = 0.3;
+                        d.Driver = t => (t < 1.7 ? default : Go, new BladeInput { Lower = t < 1 });
+                        d.Run(1.7);
+                        var (worst, avg, _, _) = Teeth(d, 3.5); w = Math.Max(w, worst); m = Math.Max(m, avg);
+                    }
+                high = Math.Max(high, w); mean = Math.Max(mean, m); all += $"1/{1 / dt:F0} s: {F(w, 2)} (mean {F(m, 2)})  ";
+            }
+            Add("D15", "bulldozer: no teeth on the crest of the heap", high < 0.6 && mean < 0.16, all.TrimEnd(), "< 0.6, mean < 0.16");
         }
 
         static void D2_Spread()
@@ -313,7 +395,7 @@ namespace SimHarness
         {
             EngineSpec spec = EngineTrace.Spec("bulldozer");
             var names = Enumerable.Range(0, spec.LayerCount).Select(spec.LayerName).Concat(new[] { "start", "stop", "start2", "start3" });
-            string missing = string.Join(" ", names.Where(n => !System.IO.File.Exists(EngineTrace.FilePath(spec, n))));
+            string missing = string.Join(" ", names.Where(n => !System.IO.File.Exists(EngineTrace.FilePath(spec, n)))) + EngineTrace.StartGap(spec);
             var e = new EngineAudio(spec);
             double lo = 9, hi = 0, far = 0;
             float After(float seconds, float throttle, float load, float speed)
@@ -327,9 +409,9 @@ namespace SimHarness
                 return e.Rpm;
             }
             float idle = After(3, 0, 0, 0), free = After(4, 1, 0.2f, 3), full = After(4, 1, 1, 1.5f), back = After(4, 1, 0.2f, 3), off = After(5, 0, 0, 0);
-            Add("D8", "bulldozer: engine", missing == "" && idle < 800 && free > 1900 && full < 0.8 * free && full > 1000 && back > 1900 && off < 820 && lo > 0.49 && hi < 2.01 && far < Math.Log(1.4),
+            Add("D8", "bulldozer: engine", missing == "" && idle < 800 && free > 1900 && full < 0.93 * free && full > 0.8 * free && back > 1900 && off < 820 && lo > 0.49 && hi < 2.01 && far < Math.Log(1.4),
                 $"idle {F(idle, 0)}, light load {F(free, 0)}, full blade {F(full, 0)}, raised again {F(back, 0)}, let go {F(off, 0)} rpm, mix power {F(lo, 2)}..{F(hi, 2)}, pitch <= x{F(Math.Exp(far), 2)}" + (missing == "" ? "" : ", missing " + missing),
-                "governed revs that a full blade pulls down, all files");
+                "governed revs that a full blade pulls down by 7 to 20 %, all files, starts as long as startTime");
         }
     }
 }
