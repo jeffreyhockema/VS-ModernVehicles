@@ -878,6 +878,25 @@ public class ShotBotSystem : ModSystem, IRenderer
                 }, 250);
                 break;
             }
+            case "pose":
+            {
+                // pose <file> <seconds>: every game tick where the vehicle under the player is, its speed and how it is drawn (degrees, nose up +) -> <file>.csv
+                var lines = new System.Collections.Generic.List<string> { "x,y,z,speed,pitch,wheelfront,wheelrear" };
+                string file = Path.Combine(dir, p[1] + ".csv");
+                DateTime end = DateTime.UtcNow.AddSeconds(D(p[2]));
+                long id = 0;
+                id = capi.Event.RegisterGameTickListener(_ =>
+                {
+                    object pose = capi.World.Player.Entity.MountedOn?.Entity?.GetType().GetProperty("Pose")?.GetValue(capi.World.Player.Entity.MountedOn.Entity);
+                    double F(string f) => pose == null ? double.NaN : Convert.ToDouble(pose.GetType().GetField(f).GetValue(pose));
+                    lines.Add(FormattableString.Invariant($"{F("X"):0.000},{F("BaseY"):0.000},{F("Z"):0.000},{F("Speed"):0.00},{F("BodyPitch") * 180 / Math.PI:0.00},{F("WheelFrontY"):0.000},{F("WheelRearY"):0.000}"));
+                    if (DateTime.UtcNow < end) return;
+                    capi.Event.UnregisterGameTickListener(id);
+                    File.WriteAllLines(file, lines);
+                    Log("pose " + p[1] + " " + (lines.Count - 1));
+                }, 0);
+                break;
+            }
             case "flyline":
                 // flyline <heading> <speed> <seconds>: carries the player along in a straight line (ChunkProbe measures the world ahead)
                 ChunkProbe.Client.Fly(D(p[1]), D(p[2]), D(p[3]), p.Length > 4 && p[4] == "on");

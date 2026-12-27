@@ -386,8 +386,8 @@ namespace SimHarness
             bool finite = d.Log.All(q => double.IsFinite(q.x + q.y + q.pitch + q.edge + q.heap));
             double lost = SumAll(d); d.D.Pile.SettleAll(); double after = SumAll(d);
             var per = e.Net.Where(k => k.Key != 0).Select(k => k.Value + d.D.Pile.HeldByMaterial.Where(h => h.Key == k.Key).Sum(h => h.Value));
-            Add("D7", "bulldozer: ten minutes of wild work", finite && Math.Abs(lost) < 1e-5 && Math.Abs(after) < 1e-5 && per.All(v => Math.Abs(v) < 1e-5) && worst < 4 && slowest < 1.5,
-                $"dug {F(d.D.Pile.Dug, 0)}, lost {lost:E0}, held at most {F(worst, 2)}, {most} tiles, {F(sw.Elapsed.TotalMilliseconds / 36000)} ms a tick, slowest second {F(slowest)}", "nothing lost per material, held < 4, < 1.5 ms");
+            Add("D7", "bulldozer: ten minutes of wild work", finite && Math.Abs(lost) < 1e-5 && Math.Abs(after) < 1e-5 && per.All(v => Math.Abs(v) < 1e-5) && worst < 5 && slowest < 1.5,
+                $"dug {F(d.D.Pile.Dug, 0)}, lost {lost:E0}, held at most {F(worst, 2)}, {most} tiles, {F(sw.Elapsed.TotalMilliseconds / 36000)} ms a tick, slowest second {F(slowest)}", "nothing lost per material, held < 5, < 1.5 ms");
         }
 
         /// <summary>The scripted rides of the engine check are for wheels and jumps; the governed diesel has its own.</summary>

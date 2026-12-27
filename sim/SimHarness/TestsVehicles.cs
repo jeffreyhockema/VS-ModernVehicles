@@ -144,6 +144,41 @@ namespace SimHarness
             Add("V6", "golf cart / UTV footprint: trunks stop it, a 2 x 2 gate lets it through", pass, info.TrimEnd(' ', ';'), "no trunk centre inside the body, 2x2 open, 1 wide shut");
         }
 
+        /// <summary>
+        /// Up a hill of half slabs the nose comes up while the front wheels climb onto the next slab and goes down while the rear
+        /// ones do. (The wheels used to follow a third of a block late: the tail still rose with the nose already at the next slab.)
+        /// </summary>
+        static void V17_SlabHill()
+        {
+            string info = ""; bool pass = true;
+            foreach (string v in new[] { "tractor", "pickup", "utv", "farmutv", "buggy", "atv", "golfcart", "clunker", "dirtbike", "enduro" })
+            {
+                var t = Vehicles.Make(v);
+                int run = (int)Math.Ceiling(t.WheelFront - t.WheelRear + 0.6);
+                double worstUp = 99, worstDown = -99;
+                foreach (double speed in new[] { 3.0, 4.5, 6 })
+                {
+                    var hill = new FnTerrain("slabhill", (x, z) => x < 0 ? 0 : 0.5 * (x / run + 1));
+                    var r = new Ride(hill, Vehicles.Make(v), -12, 0.5, Scenarios.East) { Rider = Ride.Cruise(speed) };
+                    r.Run(12 + 14 * run / speed);
+                    double PitchAt(double x) => r.S.First(s => s.X >= x).Pitch * 180 / Math.PI;
+                    // a tyre touches the edge about 0.6 blocks before its axle is over it
+                    double Mean(double arm) => Enumerable.Range(5, 6).Average(k => PitchAt(k * run - arm - 0.1) - PitchAt(k * run - arm - 0.6));
+                    worstUp = Math.Min(worstUp, Mean(t.WheelFront)); worstDown = Math.Max(worstDown, Mean(t.WheelRear));
+                }
+                info += $"{v} {F(worstUp, 1)} / {F(worstDown, 1)}; ";
+                pass &= worstUp > 0.3 && worstDown < -0.3;
+            }
+            // the bulldozer: nose up at the edge, over onto the slab once its middle is past it
+            var d = new Ride(new FnTerrain("slab", (x, z) => x >= 20 ? 0.5 : 0), Vehicles.Make("bulldozer"), 8, 0.5, Scenarios.East) { Rider = Throttle };
+            d.Run(8);
+            double Dozer(double past) => d.S.First(s => s.X >= 20 + past).Pitch * 180 / Math.PI;
+            double front = d.Tuning.WheelFront, on = Dozer(0.5 - front), top = d.S.Max(s => s.Pitch) * 180 / Math.PI, over = Dozer(1.2);
+            info += $"bulldozer {F(on, 1)} at the edge, {F(top, 1)} at most, {F(over, 1)} on top";
+            pass &= on > 3 && over < 0.4 * top;
+            Add("V17", "half slabs uphill: nose up at the front wheels, down at the rear", pass, info, "degrees while the front / rear tyres climb: > 0.3 / < -0.3");
+        }
+
         /// <summary>Another terrain with ceilings.</summary>
         sealed class RoofedTerrain : TestTerrain
         {

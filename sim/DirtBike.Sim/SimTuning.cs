@@ -168,6 +168,12 @@ namespace DirtBike.Sim
         public bool DriftCorrection = true;
         /// <summary>Below this speed the smooth "dirt" surface blends to the exact block tops (fully exact at 0).</summary>
         public float ExactBlendSpeed = 4;
+        /// <summary>A tyre meets an edge with its front and leaves it with its back: the smooth ground reaches this far ahead of
+        /// a rise and behind a drop (blocks, 0 = off). Without it the wheels climb a third of a block late, and on a hill of
+        /// half slabs the tail still rises while the nose is already at the next one. Fades out over TyreReachFade (b/s),
+        /// where the big wheel smooths such steps away.</summary>
+        public float TyreReach = 0.35f;
+        public float TyreReachFadeStart = 12, TyreReachFadeEnd = 20;
         /// <summary>Time constant of the speed that shapes the surface (big-wheel radius, exact blend).</summary>
         public float SurfaceSpeedTime = 0.25f;
         /// <summary>The smooth surface never lies further than this below the true block top under a wheel.</summary>
@@ -238,6 +244,8 @@ namespace DirtBike.Sim
         public float WorkSpeed = 4;
         /// <summary>How quickly the body follows the ground it stands on (rad/s).</summary>
         public float TrackSettle = 6;
+        /// <summary>... and how much quicker per b/s of speed, so that it tips within the same distance at any pace.</summary>
+        public float TrackSettlePerSpeed = 2.5f;
 
         /// <summary>Lean follower natural frequency (rad/s).</summary>
         public float LeanResponse = 8;

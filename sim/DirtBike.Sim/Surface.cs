@@ -640,9 +640,17 @@ namespace DirtBike.Sim
             {
                 double s = (k0 + k) * step - phi;
                 double qx = px + hx * s, qz = pz + hz * s;
-                prof[k] = Smooth(qx, qz, hx, hz, wExact);
+                prof[k] = H(qx, qz);
                 if (!(onLine && Math.Abs(s) < ChainHalfLength - 1.5)) guardArr[k] = Guard(qx, qz, hx, hz);
             }
+            // the tyre reaches ahead of a rise and behind a drop (the exact tops below already are what a tyre feels)
+            TyreReach(count, step, speed, wExact);
+            if (wExact > 0)
+                for (int k = 0; k < count; k++)
+                {
+                    double s = (k0 + k) * step - phi;
+                    prof[k] += (Ed(px + hx * s, pz + hz * s, hx, hz) - prof[k]) * wExact;
+                }
             // 0. detrend: closing and opening with a parabola commute exactly with adding a linear function, so the
             //    morphology runs on the residual about the least-squares line of the profile. On a planar slope the
             //    residual is zero and G is exact; otherwise the finite profile (a few spans long, while a large radius
@@ -719,6 +727,39 @@ namespace DirtBike.Sim
             Parabolic(dil, gfin, count, af, -1); // grid values of G (the closing's erosion), for RequiredUpAccel
         }
 
+
+        /// <summary>
+        /// Lifts the profile to what a tyre of finite size touches: the highest of its neighbours within TyreReach, less the
+        /// round of the tyre. A lone step comes up TyreReach / 2 or more before its edge and goes down as far behind it; an even slope
+        /// only rises by a few cm, about where the tyres stand on the edges of its steps.
+        /// </summary>
+        void TyreReach(int count, double step, double speed, double wExact)
+        {
+            double fade = 1 - Math.Max(0, Math.Min(1, (speed - t.TyreReachFadeStart) / Math.Max(0.1, t.TyreReachFadeEnd - t.TyreReachFadeStart)));
+            double reach = t.TyreReach * fade * fade * (3 - 2 * fade) * (1 - wExact);
+            if (reach < 0.01) return;
+            // the last neighbour is read between two samples, so the reach fades without jumps
+            int n = (int)(reach / step);
+            double part = reach / step - n, inv = 1 / (2 * TyreRound);
+            Array.Copy(prof, pcopy, count);
+            for (int k = 0; k < count; k++)
+            {
+                double best = pcopy[k];
+                for (int j = 1; j <= n; j++)
+                {
+                    double d = j * step, c = d * d * inv;
+                    if (k + j < count) best = Math.Max(best, pcopy[k + j] - c);
+                    if (k - j >= 0) best = Math.Max(best, pcopy[k - j] - c);
+                }
+                double ce = reach * reach * inv;
+                if (k + n + 1 < count) best = Math.Max(best, pcopy[k + n] + (pcopy[k + n + 1] - pcopy[k + n]) * part - ce);
+                if (k - n - 1 >= 0) best = Math.Max(best, pcopy[k - n] + (pcopy[k - n - 1] - pcopy[k - n]) * part - ce);
+                prof[k] = best;
+            }
+        }
+
+        /// <summary>Radius (blocks) of the round the reach falls off with; larger than a tyre because the profile is smoothed already.</summary>
+        const double TyreRound = 1.2;
 
         int lastK0, lastCount; double lastStep, trendA, trendB;
 

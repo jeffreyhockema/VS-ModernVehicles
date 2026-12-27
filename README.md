@@ -119,7 +119,7 @@ In a world that already exists: `/worldconfig morvFuel false` (also `morvFuelUse
 | Pick up | Shift + right-click a vehicle nobody sits in, or a trailer. Anything with storage has to be emptied first |
 
 **How it rides**
-- The terrain is treated as smooth dirt. Block stairs ride like a slope, a single block is a mound, slabs are gentle slopes. The suspension soaks up what is left and bottoms out with a thump on hard landings.
+- The terrain is treated as smooth dirt. Block stairs ride like a slope, a single block is a mound, slabs are gentle slopes. The tyres touch an edge before the axle is over it, so the nose comes up as the front wheels reach a step and goes down as the rear ones follow. The suspension soaks up what is left and bottoms out with a thump on hard landings.
 - Momentum climbing. At a crawl anything taller than `StepHeight` (1.25 blocks) is a wall. With speed the vehicle rolls up taller steps: about 2 blocks at 15 blocks/s and up to `MomentumStepHeight` (3 blocks) from `MomentumStepFullSpeed` (24 blocks/s). Each step costs speed, and anything taller stays a wall.
 - Hills cost speed, and going downhill gains it. The engine is power-limited, so a climb at speed bleeds speed off and the engine bogs. Good ground climbs a block staircase at about two thirds of top speed. Steep or slippery slopes (snow, ice) need a run-up, and ice cannot be climbed from a standstill.
 - The shocks load up at the base of a ramp or dip, more the faster you are (they bottom out at boost speed), and release at a crest or lip. At a sharp lip the rider soaks up part of the lift, unless Jump is held: holding Jump into the lip and releasing it there pops you higher.
@@ -519,6 +519,7 @@ Current status (0.710.0-pre.1, `--quick`): all checks pass but two. The two fail
   - **Easier to get in.** You can now point at any part of a vehicle or trailer you see, blade, hood, roof or rear, also from right beside it and at the ends of long ones. Before, the game often picked what was next to it. Holding the run key no longer keeps you from getting in, and tall grass in front of a vehicle no longer gets in the way of an empty hand.
   - **Two new finishes** for every vehicle, trailer and implement: Rusty (faded paint, real rust) and Patchwork (panels from other machines, riveted plates, planks, tape and odd rims). Craft them with a rusty gear or a plank in place of the leather. A parked patchwork travel trailer shows its colors but not the extra plates.
   - **Animals.** Vehicles now injure the animals and monsters they hit, by the weight and speed of both, and lose speed doing so. A dirt bike kills a hare but barely hurts a bear.
+  - Fixed: on hills of half slabs every vehicle followed the steps a little late, so the nose could dip and the tail rise just as the front wheels climbed the next slab. The bulldozer now tips over an edge once its middle is past it.
   - New half-block slabs of soil, sand, gravel, clay and peat, made only by the bulldozer.
   - The vehicle textures are stored with fewer colours and take about a third of the space, so the download is hardly bigger with the new machines and finishes (30.8 MB).
 

@@ -44,7 +44,7 @@ namespace DirtBike.Sim
         }
 
         /// <summary>How one track lies: its height at the middle and its slope (rise per block forwards).</summary>
-        void TrackRest(double side, double hx, double hz, double keep, out double mid, out double slope)
+        void TrackRest(double side, double hx, double hz, out double mid, out double slope)
         {
             SimTuning t = Tuning;
             double sx = hz * side, sz = -hx * side, front = t.WheelFront, rear = t.WheelRear;
@@ -82,14 +82,16 @@ namespace DirtBike.Sim
                 else if (xi < -1e-6) hi = Math.Min(hi, (trackH[i] - mid) / xi);
             }
             if (lo > hi) lo = hi = 0.5 * (lo + hi);
-            slope = Math.Max(lo, Math.Min(hi, keep));   // on an edge it stays as it is until the ground tips it
+            // Its weight is past the edge that holds its middle: it tips over onto the step. Blocks are level on top, so that is
+            // the flattest it can lie. (It used to keep its old slope there and drove on nose up until the tail was up as well.)
+            slope = Math.Max(lo, Math.Min(hi, 0));
         }
 
         void CrawlerRest(out double restY, out double restPitch, out double restLean)
         {
-            double hx = Math.Sin(yaw), hz = Math.Cos(yaw), w = Math.Max(0.3, Tuning.TrackHalf), keep = Math.Tan(pitch);
-            TrackRest(w, hx, hz, keep, out double left, out double sl);
-            TrackRest(-w, hx, hz, keep, out double right, out double sr);
+            double hx = Math.Sin(yaw), hz = Math.Cos(yaw), w = Math.Max(0.3, Tuning.TrackHalf);
+            TrackRest(w, hx, hz, out double left, out double sl);
+            TrackRest(-w, hx, hz, out double right, out double sr);
             restY = 0.5 * (left + right);
             restPitch = Math.Atan(0.5 * (sl + sr));
             restLean = Math.Max(-0.45, Math.Min(0.45, Math.Atan((right - left) / (2 * w))));
@@ -202,8 +204,9 @@ namespace DirtBike.Sim
                 y += Math.Max(-pace * h * 1.5, Math.Min(pace * h, d * (1 - Math.Exp(-h * 14))));
                 vy = (y - before) / h;
                 airTime = 0;
-                CritDamp(ref pitch, ref pitchRate, restPitch, t.TrackSettle, h);
-                CritDamp(ref lean, ref leanRate, restLean, t.TrackSettle, h);
+                double settle = t.TrackSettle + t.TrackSettlePerSpeed * Math.Abs(vs);
+                CritDamp(ref pitch, ref pitchRate, restPitch, settle, h);
+                CritDamp(ref lean, ref leanRate, restLean, settle, h);
             }
             else
             {
