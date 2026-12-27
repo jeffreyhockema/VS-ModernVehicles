@@ -49,7 +49,8 @@ TAIL = M.TAIL.but(name="tailred", color=(196, 30, 26), ao=.2)
 CLOTH = M.Mat("cloth", (70, 72, 80), grain=.06, edge=.06, dirt=.4)
 
 # The "dark" slot of this vehicle's paint sheets carries a highlight colour: pinstripes, springs, fan shroud, flag.
-POP = dict(red=(246, 182, 40), blue=(244, 150, 34), green=(246, 214, 46), orange=(250, 206, 60), yellow=(214, 62, 30), black=(236, 120, 28))
+POP = dict(red=(246, 182, 40), blue=(244, 150, 34), green=(246, 214, 46), orange=(250, 206, 60), yellow=(214, 62, 30), black=(236, 120, 28),
+           white=(204, 40, 34), gray=(230, 108, 28), purple=(232, 176, 60), pink=(108, 176, 172), camo=(176, 158, 110))
 SECOND = dict(green=(236, 232, 214), orange=(240, 234, 216), yellow=(40, 44, 54))
 ACC = dict(green=(28, 60, 34), orange=(74, 36, 22), yellow=(240, 236, 222), blue=(16, 30, 66))
 COLORS = {k: {**p, "dark": POP[k], "secondary": SECOND.get(k, p["secondary"]), "accent": ACC.get(k, p["accent"])} for k, p in M.PALETTES.items()}

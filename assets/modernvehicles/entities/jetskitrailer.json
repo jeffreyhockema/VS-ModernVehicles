@@ -1,0 +1,55 @@
+{
+	code: "jetskitrailer",
+	class: "EntityTrailer",
+	tags: ["inanimate", "vehicle"],
+	variantgroups: [
+		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black", "white", "gray", "purple", "pink", "camo", "rusty", "patchwork"] }
+	],
+	weight: 120,
+	hitboxSize: { x: 1.2, y: 0.6 },
+	selectionBoxSize: { x: 2.4, y: 0.6 },
+	attributes: {
+		shouldSwivelFromMotion: false,
+		// Carries the jet ski (src/Cradle.cs): the origin of the jet ski lies at cradle x / y of this model.
+		vehicle: {
+			mass: 200,   // kg
+			wheelRadius: 0.3,
+			track: { rear: 12 },
+			suspension: { front: 0, rear: 2 },
+			cradle: { fits: "jetski", x: 5, y: 6 },
+			trailer: { class: 1, length: 2.3, speed: 0.93, power: 0.9, jump: 0.75, halfWidth: 0.85, tail: 1.2, height: 0.6 }
+		}
+	},
+	client: {
+		renderer: "TrailerRenderer",
+		size: 1,
+		shape: { base: "modernvehicles:entity/jetskitrailer" },
+		shapeByType: { "*-patchwork": {}, "*": { ignoreElements: ["Patchwork*"] } },
+		textures: {
+			"paint": { base: "modernvehicles:entity/vehicle/jetskitrailer-paint-{color}" }
+		},
+		texturesByType: {
+			"*-rusty": { "base": { base: "modernvehicles:entity/vehicle/jetskitrailer-base-rusty" } },
+			"*-patchwork": { "base": { base: "modernvehicles:entity/vehicle/jetskitrailer-base-rusty" } }
+		},
+		behaviors: [
+			{ code: "interpolateposition" }
+		],
+		animations: [
+			{ code: "wheelspinrear", animation: "wheelspinrear", animationSpeed: 0, weight: 1, blendMode: "Add" },
+			{ code: "susprl", animation: "susprl", animationSpeed: 0, weight: 1, blendMode: "Add" },
+			{ code: "susprr", animation: "susprr", animationSpeed: 0, weight: 1, blendMode: "Add" },
+			{ code: "lights", animation: "lights", animationSpeed: 0, weight: 1, blendMode: "Add" },
+			{ code: "brake", animation: "brake", animationSpeed: 0, weight: 1, blendMode: "Add" },
+			{ code: "parked", animation: "parked", animationSpeed: 0, weight: 1, blendMode: "Add" },
+			{ code: "loaded", animation: "loaded", animationSpeed: 0, weight: 1, blendMode: "Add" },
+			{ code: "empty", animation: "empty", animationSpeed: 0, weight: 1, blendMode: "Add" }
+		]
+	},
+	server: {
+		behaviors: [
+
+		]
+	},
+	sounds: { }
+}

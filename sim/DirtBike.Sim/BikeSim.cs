@@ -182,7 +182,7 @@ namespace DirtBike.Sim
             else groundMode = false;
             for (int i = 0; i < 2; i++) comp[i] = g[i] - (y + Arm(i) * Math.Sin(pitch));
             seatY = seatS = y; seatV = seatA = 0; haveSeatRef = false; haveGLim = false; seatTargetV = seatFloorV = 0; seatPitch = pitch; seatPitchRate = 0;
-            if (Tuning.Tracked > 0) CrawlerPlace(snapToGround);
+            if (Tuning.Tracked > 0 || Tuning.Hull > 0) CrawlerPlace(snapToGround);
             Publish();
             Prev2 = Prev = Cur;
         }
@@ -220,6 +220,7 @@ namespace DirtBike.Sim
             SimTuning t = Tuning;
             Surface.BeginTick();
             if (t.Tracked > 0) { CrawlerTick(dt, input); return; }
+            if (t.Hull > 0) { HullTick(dt, input); return; }
 
             if (atRest)
             {

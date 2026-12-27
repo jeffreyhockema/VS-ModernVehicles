@@ -21,6 +21,11 @@ FADED = {
     "orange": dict(primary=(208, 98, 28),  secondary=(38, 36, 36),    accent=(216, 136, 72),  dark=(134, 56, 14)),
     "yellow": dict(primary=(212, 168, 42), secondary=(42, 42, 48),    accent=(218, 192, 104), dark=(142, 104, 20)),
     "black":  dict(primary=(52, 52, 55),   secondary=(204, 194, 168), accent=(88, 86, 84),    dark=(28, 28, 31)),
+    "white":  dict(primary=(206, 200, 184), secondary=(66, 68, 72),    accent=(150, 148, 140), dark=(112, 110, 104)),
+    "gray":   dict(primary=(122, 124, 124), secondary=(50, 51, 54),    accent=(196, 98, 40),   dark=(72, 73, 75)),
+    "purple": dict(primary=(98, 52, 98),   secondary=(214, 204, 176), accent=(150, 104, 146), dark=(56, 28, 58)),
+    "pink":   dict(primary=(204, 134, 144), secondary=(222, 214, 196), accent=(222, 172, 176), dark=(136, 80, 92)),
+    "camo":   dict(primary=(86, 98, 54),   secondary=(48, 48, 45),    accent=(146, 130, 94),  dark=(56, 60, 42), pattern=M.forest_camo),
 }
 P2, AC, DK, BK = 2, 3, 4, 6
 S = 8

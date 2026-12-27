@@ -1,0 +1,106 @@
+{
+	code: "motorboat",
+	class: "EntityDirtBike",
+	tags: ["inanimate", "vehicle"],
+	variantgroups: [
+		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black", "white", "gray", "purple", "pink", "camo", "rusty", "patchwork"] }
+	],
+	weight: 700,
+	hitboxSize: { x: 1.7, y: 1.1 },
+	selectionBoxSize: { x: 4, y: 1.3 },
+	attributes: {
+		shouldSwivelFromMotion: false,
+		// Open aluminum work boat with an outboard motor (sim/DirtBike.Sim/Boat.cs). Y is the keel; the motor hangs behind the transom.
+		vehicle: {
+			mass: 750,   // kg with its driver
+			scale: { },
+			set: {
+				Hull: 1, HullDraft: 0.28, HullProp: -1.75, HullTrim: 8, HullPlane: 0.45, HullGrip: 2.2, HullBob: 0.85,
+				MaxSpeed: 16, BoostMaxSpeed: 22, Acceleration: 6.5, BoostAcceleration: 8.5,
+				ReverseMaxSpeed: 4, ReverseAcceleration: 4, BrakeDeceleration: 9, CoastDrag: 0.3,
+				TurnRateLowSpeed: 1.15, TurnRateHighSpeed: 0.8, SteerResponsiveness: 4,
+				StepHeight: 0.5, MomentumStepHeight: 0.5,
+				WheelFront: 1.5, WheelRear: -1.3, TrackHalf: 0.5,
+				NoseOffset: 2.15, TailOffset: -1.9, FootprintHalfWidth: 0.9,
+				ChassisHeight: 1.6, MinHeadroom: 1.7,
+				LeanFactor: 0.45, MaxLeanDegrees: 16, SteerLock: 0
+			},
+			wheelRadius: 0.3,
+			boat: { lines: [2.05, 0.9], prop: { x: 41.3, y: -1.9, z: 8 }, spray: 1 },
+			fuel: { tank: 25, per100km: 22, climb: 0, idle: 0.8 },
+			camera: { distance: 1.6, height: 0.7, lookUp: 0.4, minDistance: 4.4 },
+			storage: { slots: 24, title: "modernvehicles:storage-motorboat", box: { x1: 21, y1: 5.5, z1: -2, x2: 31.5, y2: 14, z2: 18 } },
+			lights: { x: -24.5, y: 20.1, z: 8, color: "#f4f6ff" },
+			exhaust: { x: 41, y: 11.3, z: 8 },
+			// a four-stroke twin: the sport UTV's, on the one gear of an outboard
+			engine: {
+				sounds: "modernvehicles:sounds/engine/utv/",
+				stroke: 4, idle: 1250, redline: 8500, crossfade: 0.3,
+				on: [1800, 2400, 3200, 4300, 5700, 7700],
+				off: [1750, 2600, 4000, 5600, 7500],
+				xfadeOn: [0.00, 0.05, 0.08, 0.02, -0.01], xfadeOnRatio: [1.23, 1.23, 1.23, 1.20, 1.25],
+				xfadeOff: [0.08, -0.06, 0.07, -0.01, -0.09], xfadeOffRatio: [0.85, 1.36, 1.41, 1.32, 1.31],
+				xfadeLoad: [-0.02, 0.04, 0.19, -0.16, -0.03, 0.14], xfadeLoadRatio: [0.40, 0.44, 0.36, 0.41, 0.46, 0.48],
+				gears: [0.45, 1.25], cvt: true,
+				shiftTime: 0.10, popRate: 0.35, pops: 16, starts: 3, startTime: 1.8
+			}
+		}
+	},
+	behaviorConfigs: {
+		seatable: {
+			seats: [
+				{
+					seatId: "rider", apName: "RiderAP", controllable: true, eyeHeight: 1.4,
+					attributes: { riderPos: { x: -0.056, y: 0.198, z: -0.375 }, animation: "sitidle2" }
+				},
+				{
+					seatId: "passenger", apName: "PassengerAP", controllable: false, eyeHeight: 1.4,
+					attributes: { riderPos: { x: -0.056, y: 0.198, z: 0.375 }, animation: "sitidle2" }
+				},
+				{
+					seatId: "frontright", apName: "PassengerAP", controllable: false, eyeHeight: 1.4,
+					attributes: { riderPos: { x: 1.19, y: 0.198, z: -0.344 }, animation: "sitidle2" }
+				},
+				{
+					seatId: "frontleft", apName: "PassengerAP", controllable: false, eyeHeight: 1.4,
+					attributes: { riderPos: { x: 1.19, y: 0.198, z: 0.344 }, animation: "sitidle2" }
+				}
+			]
+		}
+	},
+	client: {
+		renderer: "DirtBikeRenderer",
+		size: 1,
+		shape: { base: "modernvehicles:entity/motorboat" },
+		shapeByType: { "*-patchwork": { ignoreElements: ["HideWater*"] }, "*": { ignoreElements: ["Patchwork*", "HideWater*"] } },
+		textures: {
+			"paint": { base: "modernvehicles:entity/vehicle/motorboat-paint-{color}" }
+		},
+		texturesByType: {
+			"*-rusty": { "base": { base: "modernvehicles:entity/vehicle/motorboat-base-rusty" } },
+			"*-patchwork": { "base": { base: "modernvehicles:entity/vehicle/motorboat-base-rusty" } }
+		},
+		behaviors: [
+			{ code: "modernvehiclesphysics" },
+			{ code: "interpolateposition" },
+			{ code: "seatable" },
+			{ code: "modernvehiclesstorage" },
+			{ code: "hidewatersurface", hideWaterElement: "HideWater/*" }
+		],
+		animations: [
+			{ code: "steer", animation: "steer", animationSpeed: 0, weight: 1, blendMode: "Add" },
+			{ code: "tilt", animation: "tilt", animationSpeed: 0, weight: 1, blendMode: "Add" },
+			{ code: "prop", animation: "prop", animationSpeed: 0, weight: 1, blendMode: "Add" },
+			{ code: "lights", animation: "lights", animationSpeed: 0, weight: 1, blendMode: "Add" },
+			{ code: "loaded", animation: "loaded", animationSpeed: 0, weight: 1, blendMode: "Add" }
+		]
+	},
+	server: {
+		behaviors: [
+			{ code: "modernvehiclesphysics" },
+			{ code: "seatable" },
+			{ code: "modernvehiclesstorage" }
+		]
+	},
+	sounds: { }
+}

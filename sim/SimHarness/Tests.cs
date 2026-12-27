@@ -34,6 +34,7 @@ namespace SimHarness
                 V7_TrailerRoad, V8_TrailerTerrain, V9_TrailerAgreement, V10_TrailerStanding, V11_NewVehicles, V13_FourWheels, V14_TrailerReverse, V15_BikeSteering, V16_RoadCap, V17_SlabHill,
                 D1_CutAndMound, D2_Spread, D3_FillDitch, D4_Slopes, D5_Obstacles, D6_Drive, D7_LongWork, D8_Engine, D9_HighBank, D10_TreeFall, D11_Trailer, D12_Bridge, D13_Resume, D14_ClosedLand, D15_SmoothHeap, D16_HoldAtTracks,
                 K1_Strip, K2_RowHold, K3_NextStrip, K4_Drive, K5_Pulls, K6_Wide, K7_Headland, K8_RoundField,
+                B1_Floats, B2_Speeds, B3_Turning, B4_Shore, B5_Shallows, B6_Smooth, B7_TrailerInTheWater,
                 I1_Harmless, I2_BearAndMoose, I3_SmallAndMedium, I4_Slow, I5_Momentum, I6_Masses,
             };
             string only = Environment.GetEnvironmentVariable("SIM_ONLY"); // e.g. SIM_ONLY=X5,R_Real runs just those

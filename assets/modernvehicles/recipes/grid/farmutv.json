@@ -3,7 +3,7 @@
 		// The workhorse: four steel plates, planks for the bed, two steel chains and two temporal gears. The leather color picks the paint job.
 		ingredientPattern: "SLS,WGW,CGC",
 		ingredients: {
-			"L": { type: "item", code: "game:leather-normal-*", name: "color", allowedVariants: ["red", "blue", "green", "orange", "yellow", "black"] },
+			"L": { type: "item", code: "game:leather-normal-*", name: "color", allowedVariants: ["red", "blue", "green", "orange", "yellow", "black", "white", "gray", "purple", "pink"] },
 			"S": { type: "item", code: "game:metalplate-steel", quantity: 2 },
 			"W": { type: "item", code: "game:plank-*" },
 			"C": { type: "item", code: "game:metalchain-steel" },
@@ -40,6 +40,20 @@
 		width: 3,
 		height: 3,
 		output: { type: "item", code: "modernvehicles:farmutv-rusty" }
+	},
+	{
+		// Reeds instead of the leather, as for the hunter's backpack: forest camo
+		ingredientPattern: "SLS,WGW,CGC",
+		ingredients: {
+			"L": { type: "item", code: "game:*", allowedVariants: ["cattailtops", "papyrustops"] },
+			"S": { type: "item", code: "game:metalplate-steel", quantity: 2 },
+			"W": { type: "item", code: "game:plank-*" },
+			"C": { type: "item", code: "game:metalchain-steel" },
+			"G": { type: "item", code: "game:gear-temporal" }
+		},
+		width: 3,
+		height: 3,
+		output: { type: "item", code: "modernvehicles:farmutv-camo" }
 	},
 	{
 		// A board instead of the leather: the one patched up from scrap

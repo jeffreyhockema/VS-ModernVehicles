@@ -3,7 +3,7 @@
 		// The biggest: twelve steel plates, two steel chains and four temporal gears. The leather color picks the paint job.
 		ingredientPattern: "SLS,SGS,CGC",
 		ingredients: {
-			"L": { type: "item", code: "game:leather-normal-*", name: "color", allowedVariants: ["red", "blue", "green", "orange", "yellow", "black"] },
+			"L": { type: "item", code: "game:leather-normal-*", name: "color", allowedVariants: ["red", "blue", "green", "orange", "yellow", "black", "white", "gray", "purple", "pink"] },
 			"S": { type: "item", code: "game:metalplate-steel", quantity: 3 },
 			"C": { type: "item", code: "game:metalchain-steel" },
 			"G": { type: "item", code: "game:gear-temporal", quantity: 2 }
@@ -37,6 +37,19 @@
 		width: 3,
 		height: 3,
 		output: { type: "item", code: "modernvehicles:pickup-rusty" }
+	},
+	{
+		// Reeds instead of the leather, as for the hunter's backpack: forest camo
+		ingredientPattern: "SLS,SGS,CGC",
+		ingredients: {
+			"L": { type: "item", code: "game:*", allowedVariants: ["cattailtops", "papyrustops"] },
+			"S": { type: "item", code: "game:metalplate-steel", quantity: 3 },
+			"C": { type: "item", code: "game:metalchain-steel" },
+			"G": { type: "item", code: "game:gear-temporal", quantity: 2 }
+		},
+		width: 3,
+		height: 3,
+		output: { type: "item", code: "modernvehicles:pickup-camo" }
 	},
 	{
 		// A board instead of the leather: the one patched up from scrap

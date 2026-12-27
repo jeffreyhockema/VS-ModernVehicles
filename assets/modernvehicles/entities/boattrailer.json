@@ -1,0 +1,55 @@
+{
+	code: "boattrailer",
+	class: "EntityTrailer",
+	tags: ["inanimate", "vehicle"],
+	variantgroups: [
+		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black", "white", "gray", "purple", "pink", "camo", "rusty", "patchwork"] }
+	],
+	weight: 250,
+	hitboxSize: { x: 1.4, y: 0.7 },
+	selectionBoxSize: { x: 3.4, y: 0.7 },
+	attributes: {
+		shouldSwivelFromMotion: false,
+		// Carries the motorboat (src/Cradle.cs): the origin of the boat lies at cradle x / y of this model.
+		vehicle: {
+			mass: 400,   // kg
+			wheelRadius: 0.325,
+			track: { rear: 14.5 },
+			suspension: { front: 0, rear: 0.6 },
+			cradle: { fits: "motorboat", x: 2.4, y: 8 },
+			trailer: { class: 2, length: 3.4, speed: 0.85, power: 0.75, jump: 0.5, halfWidth: 1, tail: 1.7, height: 0.8 }
+		}
+	},
+	client: {
+		renderer: "TrailerRenderer",
+		size: 1,
+		shape: { base: "modernvehicles:entity/boattrailer" },
+		shapeByType: { "*-patchwork": {}, "*": { ignoreElements: ["Patchwork*"] } },
+		textures: {
+			"paint": { base: "modernvehicles:entity/vehicle/boattrailer-paint-{color}" }
+		},
+		texturesByType: {
+			"*-rusty": { "base": { base: "modernvehicles:entity/vehicle/boattrailer-base-rusty" } },
+			"*-patchwork": { "base": { base: "modernvehicles:entity/vehicle/boattrailer-base-rusty" } }
+		},
+		behaviors: [
+			{ code: "interpolateposition" }
+		],
+		animations: [
+			{ code: "wheelspinrear", animation: "wheelspinrear", animationSpeed: 0, weight: 1, blendMode: "Add" },
+			{ code: "susprl", animation: "susprl", animationSpeed: 0, weight: 1, blendMode: "Add" },
+			{ code: "susprr", animation: "susprr", animationSpeed: 0, weight: 1, blendMode: "Add" },
+			{ code: "lights", animation: "lights", animationSpeed: 0, weight: 1, blendMode: "Add" },
+			{ code: "brake", animation: "brake", animationSpeed: 0, weight: 1, blendMode: "Add" },
+			{ code: "parked", animation: "parked", animationSpeed: 0, weight: 1, blendMode: "Add" },
+			{ code: "loaded", animation: "loaded", animationSpeed: 0, weight: 1, blendMode: "Add" },
+			{ code: "empty", animation: "empty", animationSpeed: 0, weight: 1, blendMode: "Add" }
+		]
+	},
+	server: {
+		behaviors: [
+
+		]
+	},
+	sounds: { }
+}

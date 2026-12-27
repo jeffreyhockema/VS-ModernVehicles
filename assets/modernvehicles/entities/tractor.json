@@ -3,7 +3,7 @@
 	class: "EntityDirtBike",
 	tags: ["inanimate", "vehicle"],
 	variantgroups: [
-		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black", "rusty", "patchwork"] }
+		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black", "white", "gray", "purple", "pink", "camo", "rusty", "patchwork"] }
 	],
 	weight: 2200,
 	hitboxSize: { x: 1.7, y: 2.4 },

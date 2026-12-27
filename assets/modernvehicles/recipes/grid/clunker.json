@@ -3,7 +3,7 @@
 		// Scrap: three copper plates, eight rusty gears, rope and a stick. No temporal gear. The leather color picks the paint job.
 		ingredientPattern: "_LS,PRP,GPG",
 		ingredients: {
-			"L": { type: "item", code: "game:leather-normal-*", name: "color", allowedVariants: ["red", "blue", "green", "orange", "yellow", "black"] },
+			"L": { type: "item", code: "game:leather-normal-*", name: "color", allowedVariants: ["red", "blue", "green", "orange", "yellow", "black", "white", "gray", "purple", "pink"] },
 			"S": { type: "item", code: "game:stick" },
 			"P": { type: "item", code: "game:metalplate-copper" },
 			"R": { type: "item", code: "game:rope" },
@@ -40,6 +40,20 @@
 		width: 3,
 		height: 3,
 		output: { type: "item", code: "modernvehicles:clunker-rusty" }
+	},
+	{
+		// Reeds instead of the leather, as for the hunter's backpack: forest camo
+		ingredientPattern: "_LS,PRP,GPG",
+		ingredients: {
+			"L": { type: "item", code: "game:*", allowedVariants: ["cattailtops", "papyrustops"] },
+			"S": { type: "item", code: "game:stick" },
+			"P": { type: "item", code: "game:metalplate-copper" },
+			"R": { type: "item", code: "game:rope" },
+			"G": { type: "item", code: "game:gear-rusty", quantity: 4 }
+		},
+		width: 3,
+		height: 3,
+		output: { type: "item", code: "modernvehicles:clunker-camo" }
 	},
 	{
 		// A board instead of the leather: the one patched up from scrap

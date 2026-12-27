@@ -27,6 +27,9 @@ namespace ShotBot;
 ///   /shot mow radius height             clears grass, flowers and loose stones around the player (not leaves, not crops)
 ///   /shot info radius                   lists the vehicles within radius
 ///   /shot fill code|air dx1 dy1 dz1 dx2 dy2 dz2   fills a box relative to the player's block (ramps, clearing)
+///   /shot lakes [r] [size]             open water within r blocks, for boats
+///   /shot dry dx dy dz dx2 dy2 dz2      takes the water out of a box
+///   /shot crew r [n]                    passengers in the free seats of the vehicles within r
 ///   /shot cover code radius             swaps the top solid block of every column within radius (snow over the land; trees, water stay)
 ///   /shot cargo radius code n           puts n of an item or block into the storage of every vehicle within radius (info lists it);
 ///                                       n 0 empties, a fifth word names the slot
@@ -108,6 +111,13 @@ public class ShotBotServerSystem : ModSystem
                 case "set": return SetBlocks(me, w);
                 case "room": return RoomAt(me, w);
                 case "reinforce": return Reinforce(me, w);
+                case "water": return Water(me, w);
+                case "lakes": return Lakes(me, w);
+                case "dry": return Dry(me, w);
+                case "crew": return Crew(me, w);
+                case "load": return LoadBoat(me, w);
+                case "boats": return Boats(me, w);
+                case "gen": return Gen(me, w);
                 case "off": { bool was = (me as EntityAgent)?.TryUnmount() ?? false; return TextCommandResult.Success("off " + was); }
             }
         }
@@ -474,6 +484,120 @@ public class ShotBotServerSystem : ModSystem
         for (int x = Math.Min(v[0], v[3]); x <= Math.Max(v[0], v[3]); x++) for (int y = v[1]; y <= v[4]; y++) for (int z = Math.Min(v[2], v[5]); z <= Math.Max(v[2], v[5]); z++)
             sapi.World.BlockAccessor.SetBlock(b.Id, c.AddCopy(x, y, z));
         return TextCommandResult.Success("set " + b.Code);
+    }
+
+    /// <summary>water dx dy dz dx2 dy2 dz2: takes the ground out of the box and fills it with still water.</summary>
+    TextCommandResult Water(Entity me, string[] w)
+    {
+        int id = sapi.World.GetBlock(new AssetLocation("game:water-still-7")).Id;
+        int[] v = w.Skip(1).Select(s => (int)D(s)).ToArray();
+        BlockPos c = me.Pos.AsBlockPos;
+        for (int x = Math.Min(v[0], v[3]); x <= Math.Max(v[0], v[3]); x++) for (int y = v[1]; y <= v[4]; y++) for (int z = Math.Min(v[2], v[5]); z <= Math.Max(v[2], v[5]); z++)
+        {
+            BlockPos p = c.AddCopy(x, y, z);
+            sapi.World.BlockAccessor.SetBlock(0, p);
+            sapi.World.BlockAccessor.SetBlock(id, p, BlockLayersAccess.Fluid);
+        }
+        return TextCommandResult.Success("water");
+    }
+
+    /// <summary>lakes [r] [size]: the middles of open water at least size blocks across, within r blocks of loaded land (x z height depth).</summary>
+    TextCommandResult Lakes(Entity me, string[] w)
+    {
+        int r = (int)D(Arg(w, 1, "240")), size = (int)D(Arg(w, 2, "24")), step = 4;
+        IBlockAccessor ba = sapi.World.BlockAccessor;
+        BlockPos c = me.Pos.AsBlockPos, p = new BlockPos(c.dimension);
+        int Top(int x, int z)
+        {
+            p.Set(x, 0, z);
+            if (ba.GetMapChunkAtBlockPos(p) == null) return -1;
+            p.Y = ba.GetRainMapHeightAt(p);
+            return ba.GetBlock(p, BlockLayersAccess.Fluid).Code?.Path.StartsWith("water") == true ? p.Y : -1;
+        }
+        var found = new List<(int x, int z, int y, int depth)>();
+        for (int x = c.X - r; x <= c.X + r; x += step) for (int z = c.Z - r; z <= c.Z + r; z += step)
+        {
+            int y = Top(x, z);
+            if (y < 0 || found.Any(o => Math.Abs(o.x - x) + Math.Abs(o.z - z) < size)) continue;
+            bool all = true;
+            for (int i = 0; i < 16 && all; i++) all = Top(x + (int)(Math.Cos(i * Math.PI / 8) * size / 2), z + (int)(Math.Sin(i * Math.PI / 8) * size / 2)) == y;
+            if (!all) continue;
+            int d = 0;
+            for (p.Set(x, y, z); d < 20 && ba.GetBlock(p, BlockLayersAccess.Fluid).IsLiquid(); p.Y--) d++;
+            found.Add((x, z, y, d));
+        }
+        return TextCommandResult.Success("lakes: " + string.Join("; ", found.Select(o => $"{o.x} {o.z} y {o.y} deep {o.depth}")));
+    }
+
+    /// <summary>dry dx dy dz dx2 dy2 dz2: takes the water out of the box.</summary>
+    TextCommandResult Dry(Entity me, string[] w)
+    {
+        int[] v = w.Skip(1).Select(s => (int)D(s)).ToArray();
+        BlockPos c = me.Pos.AsBlockPos;
+        for (int x = v[0]; x <= v[3]; x++) for (int y = v[1]; y <= v[4]; y++) for (int z = v[2]; z <= v[5]; z++) sapi.World.BlockAccessor.SetBlock(0, c.AddCopy(x, y, z), BlockLayersAccess.Fluid);
+        return TextCommandResult.Success("dry");
+    }
+
+    /// <summary>crew r [n]: a dressed-up passenger in every free seat (at most n) of the vehicles within r; the seat at the wheel is left to "rider".</summary>
+    TextCommandResult Crew(Entity me, string[] w)
+    {
+        string[][] who = { new[] { "skin14", "short-trimmed", "harvestgold", "herder" }, new[] { "skin6", "messy", "eerieblack", "rider" }, new[] { "skin3", "short", "liver", "hunter" } };
+        int n = 0, most = (int)D(Arg(w, 2, "3"));
+        var notes = new List<string>();
+        foreach (Entity v in Around(me, w, 1, IsVehicle))
+            foreach (IMountableSeat seat in v.GetInterface<IMountable>()?.Seats ?? new IMountableSeat[0])
+            {
+                if (seat == null || seat.CanControl || seat.Passenger != null || n >= most) continue;
+                string[] a = who[n % who.Length];
+                var bot = (EntityAgent)sapi.World.ClassRegistry.CreateEntity(sapi.World.GetEntityType(new AssetLocation("game:playerbot")));
+                bot.Pos.SetFrom(v.Pos);
+                bot.PositionBeforeFalling.Set(bot.Pos.X, bot.Pos.Y, bot.Pos.Z);
+                SetSkin(bot, a[0], a[1], a[2]);
+                sapi.World.SpawnEntity(bot);
+                Dress(bot, a[3], notes);
+                SetSkin(bot, a[0], a[1], a[2]);
+                if (bot.TryMount(seat)) n++; else notes.Add("could not mount " + seat.SeatId);
+            }
+        return TextCommandResult.Success("crew " + n + (notes.Count > 0 ? "; " + string.Join("; ", notes) : ""));
+    }
+
+    static Type Mod(Entity e, string name) => e.GetType().Assembly.GetType("DirtBike." + name);
+
+    /// <summary>load [r]: puts every boat within r onto the nearest trailer that takes it.</summary>
+    TextCommandResult LoadBoat(Entity me, string[] w)
+    {
+        int n = 0;
+        foreach (Entity t in Around(me, w, 1, IsTrailer))
+        {
+            Type cradle = Mod(t, "Cradle");
+            object boat = cradle?.GetMethod("BoatNear")?.Invoke(null, new object[] { t });
+            if (boat == null) continue;
+            cradle.GetMethod("Load").Invoke(null, new[] { t, boat });
+            n++;
+        }
+        return TextCommandResult.Success("boats loaded " + n);
+    }
+
+    /// <summary>boats [r]: every boat, trailer with a boat, and pen.</summary>
+    TextCommandResult Boats(Entity me, string[] w)
+    {
+        var lines = new List<string>();
+        foreach (Entity e in Around(me, w, 1, e => IsVehicle(e) || IsTrailer(e)))
+        {
+            object pen = e.GetType().GetProperty("Pen")?.GetValue(e);
+            string more = FormattableString.Invariant($"carrier {e.WatchedAttributes.GetLong("morvCradle", 0)} motion {e.Pos.Motion.Length() * 60:0.0}");
+            if (pen != null) more += " gate " + e.WatchedAttributes.GetBool("morvGate") + " herd " + string.Join(",", (e.WatchedAttributes["morvHerd"] as Vintagestory.API.Datastructures.LongArrayAttribute)?.value ?? new long[0]);
+            lines.Add(FormattableString.Invariant($"{e.Code.Path} id {e.EntityId} at {e.Pos.X:0.00} {e.Pos.Y:0.00} {e.Pos.Z:0.00} yaw {e.Pos.Yaw * GameMath.RAD2DEG:0} pitch {e.Pos.Pitch * GameMath.RAD2DEG:0.0} roll {e.Pos.Roll * GameMath.RAD2DEG:0.0} ") + more);
+        }
+        return TextCommandResult.Success(string.Join("; ", lines.DefaultIfEmpty("no vehicles")));
+    }
+
+    /// <summary>gen n [r]: the generation of the animals around (0 = wild).</summary>
+    TextCommandResult Gen(Entity me, string[] w)
+    {
+        int n = 0;
+        foreach (Entity e in sapi.World.GetEntitiesAround(me.Pos.XYZ, (float)D(Arg(w, 2, "20")), 8, e => e is EntityAgent && e is not EntityPlayer && !IsVehicle(e) && !IsTrailer(e))) { e.WatchedAttributes.SetInt("generation", (int)D(w[1])); n++; }
+        return TextCommandResult.Success("generation of " + n);
     }
 
     TextCommandResult Mow(Entity me, string[] w)

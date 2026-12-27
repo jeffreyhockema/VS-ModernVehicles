@@ -62,7 +62,7 @@ namespace DirtBike
                 if (els == null) return;
                 foreach (ShapeElement e in els)
                 {
-                    if (e?.From == null || e.To == null || e.Name == null) continue;
+                    if (e?.From == null || e.To == null || e.Name == null || e.Name.StartsWith("HideWater", StringComparison.Ordinal)) continue;
                     float[] m = Mat4f.Mul(Mat4f.Create(), parent, e.GetLocalTransformMatrix(0));
                     // centre of the box; a vkit joint is a box of size 0, i.e. its pivot
                     float cx = (float)(e.To[0] - e.From[0]) / 32f, cy = (float)(e.To[1] - e.From[1]) / 32f, cz = (float)(e.To[2] - e.From[2]) / 32f;

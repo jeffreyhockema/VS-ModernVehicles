@@ -3,7 +3,7 @@
 		// Four iron plates, two nails and strips. The leather color picks the paint job.
 		ingredientPattern: "_L_,NPN,PPP",
 		ingredients: {
-			"L": { type: "item", code: "game:leather-normal-*", name: "color", allowedVariants: ["red", "blue", "green", "orange", "yellow", "black"] },
+			"L": { type: "item", code: "game:leather-normal-*", name: "color", allowedVariants: ["red", "blue", "green", "orange", "yellow", "black", "white", "gray", "purple", "pink"] },
 			"P": { type: "item", code: "game:metalplate-iron" },
 			"N": { type: "item", code: "game:metalnailsandstrips-*", allowedVariants: ["copper", "tinbronze", "bismuthbronze", "blackbronze", "iron"] }
 		},
@@ -34,6 +34,18 @@
 		width: 3,
 		height: 3,
 		output: { type: "item", code: "modernvehicles:plough-rusty" }
+	},
+	{
+		// Reeds instead of the leather, as for the hunter's backpack: forest camo
+		ingredientPattern: "_L_,NPN,PPP",
+		ingredients: {
+			"L": { type: "item", code: "game:*", allowedVariants: ["cattailtops", "papyrustops"] },
+			"P": { type: "item", code: "game:metalplate-iron" },
+			"N": { type: "item", code: "game:metalnailsandstrips-*", allowedVariants: ["copper", "tinbronze", "bismuthbronze", "blackbronze", "iron"] }
+		},
+		width: 3,
+		height: 3,
+		output: { type: "item", code: "modernvehicles:plough-camo" }
 	},
 	{
 		// A board instead of the leather: the one patched up from scrap

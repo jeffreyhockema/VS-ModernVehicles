@@ -3,7 +3,7 @@
     python tools/shots/session.py --seed 421337 --playstyle surviveandbuild --option morvFuel=false --with <outdoorpower zip>
     python tools/shots/new_vehicles.py [names]      (once out.txt says READY; without names: all of them)
 
-Names: portraits rv clunker pickup tooltrailer sleepertrailer garage convoy. Pictures are <root>/run/bot/<number>-<name>.png (3840x2160);
+Names: lake (before the next four) workboat jetski launch livestock colours camo finishes portraits rv clunker pickup tooltrailer sleepertrailer garage convoy. Pictures are <root>/run/bot/<number>-<name>.png (3840x2160);
 look at each one before using it (other sessions' screenshots can land in the same folder). Site A: the mesa with the
 waterfall, morning sun behind the camera (see the vs-screenshot-automation notes)."""
 import math
@@ -119,6 +119,25 @@ def finishes():
     send(lines + ["fly"] + Cam(A.x, A.y + 3, A.z, A.h, -9).go() + ["wait 1500", "mega 53-finishes", "wait 500", "fly off"] + CLEAR)
 
 
+def colours():
+    """A dune buggy in each of the ten colours, in two rows."""
+    lines = home(A) + [BUSH, "wait 300"]
+    for i, c in enumerate(("red", "orange", "yellow", "green", "blue", "black", "white", "gray", "purple", "pink")):
+        lines += [A.place("buggy-" + c, 10.5 + 5.5 * (i // 5), (3.2 + 0.9 * (i // 5)) * (i % 5 - 2) + 0.1, 150), "wait 400"]
+    send(lines + ["fly"] + Cam(A.x, A.y + 2.5, A.z, A.h, -10).go() + ["wait 1500", "mega 58-colours", "wait 500", "fly off"] + CLEAR)
+
+
+CAMO = [("pickup", 14, -5.5, 145), ("utv", 13, 0.5, 145), ("tractor", 15, 6, 150), ("atv", 8.5, -3.5, 150), ("dirtbike", 8, 0, 150), ("bulldozer", 21, 0, 150), ("buggy", 9, 4, 150)]
+
+
+def camo():
+    """Forest camo on the bigger ones."""
+    lines = home(A) + [BUSH, "wait 300"]
+    for code, f, r, face in CAMO:
+        lines += [A.place(code + "-camo", f, r, face), "wait 400"]
+    send(lines + ["fly"] + Cam(A.x, A.y + 2, A.z, A.h, -9).go() + ["wait 1500", "mega 59-camo", "wait 500", "fly off"] + CLEAR)
+
+
 def lane(p, face, back, side):
     """From (f, r): back blocks behind along the heading face and side blocks to the left of it (seen from behind)."""
     a = math.radians(180 - face)
@@ -176,7 +195,94 @@ def rv():
     send(lines + A.go() + ["wait 500"] + CLEAR)
 
 
-SHOTS = dict(finishes=finishes, portraits=portraits, rv=rv, clunker=clunker, pickup=pickup, tooltrailer=tooltrailer, sleepertrailer=sleepertrailer, garage=garage, convoy=convoy)
+# ---------------------------------------------------------------- on the water
+# There is no lake near site A, so "lake" digs one north-west of it (three and a half minutes; do it once per session).
+LX, LZ, RX, RZ = -32, -24, 34, 25                    # its middle from site A, and its half axes
+CX, CZ = 512041 + LX, 511798 + LZ
+
+
+def shape(x, z):
+    a = math.atan2(z / RZ, x / RX)
+    return math.hypot(x / RX, z / RZ) / (1 + .11 * math.sin(2 * a + 1) + .07 * math.sin(3 * a + 2))
+
+
+def row(z, lim):
+    xs = [x for x in range(-RX - 12, RX + 13) if shape(x, z) < lim]
+    return (min(xs), max(xs)) if xs else None
+
+
+def lake():
+    """An irregular lake up to five blocks deep with a strip of sand around it."""
+    lines, rows = [], range(-RZ - 8, RZ + 9)
+    for z in rows:
+        for what, lim, y0, y1 in (("air", 1.14, 0, 13), ("sand-granite", 1.09, -7, -1)):
+            r = row(z, lim)
+            if r:
+                lines.append(f"cmd /shot set game:{what} {r[0]} {y0} {z} {r[1]} {y1} {z}")
+    for z in rows:
+        for d, lim in ((1, 1.0), (2, .91), (3, .82), (4, .7), (5, .5)):
+            r = row(z, lim)
+            if r:
+                lines.append(f"cmd /shot water {r[0]} {-d} {z} {r[1]} {-d} {z}")
+    send(["fly", f"tp {CX} 114 {CZ}", "wait 4000"])
+    for i in range(0, len(lines), 60):
+        send(lines[i:i + 60], 120)
+    # the ponds that were there: their water runs over the new one until it is all gone
+    send(["cmd /shot dry -50 0 -40 50 3 40", "wait 2500"] * 3)
+    send([f"cmd /shot set game:air {row(z, 1.1)[0]} 0 {z} {row(z, 1.1)[1]} 1 {z}" for z in rows if row(z, 1.1)])
+
+
+def at_lake(x, z, h, p=0, up=0.0):
+    """The camera at (x, z) from the middle of the lake (x east, z south), up blocks over the shore."""
+    return [f"tp {CX + x + .5} {114 + up} {CZ + z + .5}", f"look {h} {p}"]
+
+
+def float_(code, cam, x, z, h, dy="-2"):
+    return f"cmd /shot place modernvehicles:{code} {x - cam[0]} {dy} {z - cam[1]} {(180 - h) % 360}"
+
+
+LAKELIGHT = ["cmd /shot clear 120", "cmd /time set 8:30", "cmd /weather seti clearsky", "cmd /weather setprecip -1", "wait 500"]
+
+
+def on_water(code, name, cam, look, start, heading, run, turn, mss, up=1.0, crew=3):
+    """A boat with its crew from start for run ms straight on, then in a turn ("l" / "r"); the picture mss ms after that."""
+    for k, ms in enumerate(mss):
+        send(LAKELIGHT + ["fly"] + at_lake(*cam, *look, up=up) + ["wait 900", float_(code, cam, *start, heading, f"{-1 - int(up)}"), "wait 1200", "cmd /shot rider 80 " + WHO["a"],
+             f"cmd /shot crew 80 {crew}", "wait 1500", f"cmd /shot drive 80 {run + 100} f", f"wait {run}", f"cmd /shot drive 80 2500 f{turn}", f"wait {ms}", f"mega {name}-{'abcd'[k]}"] + CLEAR)
+
+
+def workboat():
+    on_water("motorboat-red", "54-workboat", (-5, 4), (28, -7), (24, -9), 270, 1900, "l", (300, 550))
+
+
+def jetski():
+    on_water("jetski-yellow", "55-jetski", (-5, 1), (28, -7), (24, -9), 270, 1200, "l", (300, 500), up=.6, crew=1)
+
+
+def shore(x):
+    return max(z for z in range(0, RZ + 12) if shape(x, z) < 1)
+
+
+def launch():
+    """The pickup backs the boat trailer into the lake."""
+    x, s = 2, shore(2)
+    cam = (x - 10.5, s + 1.5)
+    send(LAKELIGHT + ["fly"] + at_lake(*cam, 90, -9, up=1.4) + ["wait 900", "cmd /shot mow 14 3", float_("boattrailer-blue", cam, x, s - .4, 180, "g"), "wait 700", float_("pickup-blue", cam, x, s + 6.2, 180, "g"), "wait 900",
+         "cmd /shot hitch 25", "wait 700", float_("motorboat-red", cam, x, s - .4, 180, "1"), "wait 700", "cmd /shot load 25", "cmd /shot rider 25 " + WHO["b"], "wait 2500", "mega 56-launch"])
+
+
+def livestock():
+    """A small herd walks up the ramp; the player lures it with grain, so the hand is emptied just before the picture."""
+    z = shore(0) + 6
+    cam = (-7.5, z + 4.5)
+    lines = LAKELIGHT + ["cmd /clearinv", "fly"] + at_lake(*cam, 50, -9, up=.9) + ["wait 900", "cmd /shot mow 16 3", float_("livestocktrailer-red", cam, 0, z, 90, "g"), "wait 700",
+        float_("pickup-red", cam, 6.2, z, 90, "g"), "wait 900", "cmd /shot hitch 25", "wait 500", "mount livestocktrailer 0", f"cmd /giveitem game:grain-rye 16 {PLAYER}", "wait 1500"]
+    for a, dx, dz in (("sheep-bighorn-adult-female", -3.2, .4), ("sheep-bighorn-adult-female", -5.2, -.5), ("pig-eurasian-adult-female", -6.6, .5), ("goat-angora-adult-female", -8.4, -.4)):
+        lines.append(f"cmd /entity spawnat game:{a} 1 ={CX + dx + .5} =114 ={CZ + z + dz + .5} 0")
+    send(lines + ["wait 300", "slot 0", "cmd /shot gen 3 30"] + [q for i in range(6) for q in ("wait 250", f"mega 57-livestock-{'abcdef'[i]}")] + ["slot 1"])
+
+
+SHOTS = dict(lake=lake, workboat=workboat, jetski=jetski, launch=launch, livestock=livestock, colours=colours, camo=camo, finishes=finishes, portraits=portraits, rv=rv, clunker=clunker, pickup=pickup, tooltrailer=tooltrailer, sleepertrailer=sleepertrailer, garage=garage, convoy=convoy)
 
 if __name__ == "__main__":
     send(SETUP)

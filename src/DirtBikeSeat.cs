@@ -208,6 +208,7 @@ namespace DirtBike
             // out of one's own door: the driver sits left and steps out left, the passenger beside them to the right, each in
             // line with the seat. On a bike everybody sits in the middle: left first.
             bool sideBySide = Math.Abs(riderPos.Z) > 0.1f;
+            if (bike?.Profile.Boat != null && StepAshore(world, ba, bpos, side, behind, front)) return;
             double own = sideBySide && riderPos.Z < 0 ? -side : side, at0 = sideBySide ? riderPos.X : 0;
             Vec3d Spot(double forward, double left, double up) => bpos.XYZ.Add(hx * forward + hz * left, up, hz * forward - hx * left);
             // Try the near side, the far side, behind, then on top of where the bike is. The wheel line can sit up to half a
@@ -233,6 +234,32 @@ namespace DirtBike
                     }
                 }
             }
+        }
+
+        /// <summary>Out of a boat: the nearest dry place to stand on around it (a jetty, the bank), else where one can stand in the water. False: there is neither.</summary>
+        bool StepAshore(IWorldAccessor world, IBlockAccessor ba, EntityPos boat, double side, double behind, double front)
+        {
+            double hx = Math.Sin(boat.Yaw), hz = Math.Cos(boat.Yaw);
+            Vec3d best = null; double bestCost = double.PositiveInfinity;
+            var feet = new BlockPos(boat.Dimension);
+            for (double f = -behind - 2; f <= front + 2; f += 0.7)
+                for (double l = -side - 2; l <= side + 2; l += 0.7)
+                {
+                    bool over = f > -behind + 0.3 && f < front - 0.3 && Math.Abs(l) < side - 0.2;
+                    if (over) continue;
+                    double df = f - riderPos.X, dl = l - riderPos.Z, d = Math.Sqrt(df * df + dl * dl);
+                    for (double up = -0.5; up <= 2.05; up += 0.5)
+                    {
+                        var at = new Vec3d(boat.X + hx * f + hz * l, Math.Floor(boat.Y) + up + 0.55, boat.Z + hz * f - hx * l);
+                        if (world.CollisionTester.IsColliding(ba, Passenger.CollisionBox, at, false) || !HasGroundBelow(ba, at, boat.Dimension)) continue;
+                        feet.Set((int)Math.Floor(at.X), (int)Math.Floor(at.Y - 0.3), (int)Math.Floor(at.Z));
+                        double cost = d + 0.3 * Math.Abs(up) + (ba.GetBlock(feet, BlockLayersAccess.Fluid).Id != 0 ? 6 : 0);
+                        if (cost < bestCost) { bestCost = cost; best = at; }
+                    }
+                }
+            if (best == null) return false;
+            Passenger.TeleportTo(best);
+            return true;
         }
 
         internal static bool HasGroundBelow(IBlockAccessor ba, Vec3d at, int dimension)

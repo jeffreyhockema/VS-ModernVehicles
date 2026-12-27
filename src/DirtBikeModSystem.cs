@@ -37,6 +37,12 @@ namespace DirtBike
         IServerNetworkChannel serverChannel;
         ICoreServerAPI sapiRef;
 
+        /// <summary>The paints that are not files in the zip have to be there before the textures are loaded.</summary>
+        public override void AssetsLoaded(ICoreAPI api)
+        {
+            if (api is ICoreClientAPI client) Paints.Register(client);
+        }
+
         static readonly object configCopyLock = new object();
 
         /// <summary>First start after the mod id changed: the settings tuned under the old name go on under the new one (the old file stays).</summary>
@@ -80,6 +86,7 @@ namespace DirtBike
             api.RegisterBlockClass("ModernVehiclesSoilSlab", typeof(BlockSoilEarthSlab));
             api.RegisterMountable(DirtBikeSeat.MountableClassName, DirtBikeSeat.ResolveMountable);
             api.RegisterMountable(SleeperBunk.MountableClassName, SleeperBunk.Resolve);
+            api.RegisterMountable(PenPlace.MountableClassName, LivestockPen.Resolve);
             SleeperPatches.Apply(api);
             TravelBeds.Apply(api);
 
@@ -94,7 +101,8 @@ namespace DirtBike
                 .RegisterMessageType<DozerWorkMsg>()
                 .RegisterMessageType<TreeFallMsg>()
                 .RegisterMessageType<ImplementMsg>()
-                .RegisterMessageType<AnimalHitMsg>();
+                .RegisterMessageType<AnimalHitMsg>()
+                .RegisterMessageType<LaunchMsg>();
         }
 
         /// <summary>Server: tells the rider's client about the blocks its bike just broke (it plays the sound / debris itself).</summary>
@@ -131,6 +139,13 @@ namespace DirtBike
         {
             var ch = capi?.Network.GetChannel(ChannelName);
             if (ch != null && ch.Connected) ch.SendPacket(new DismountRequestMsg { BikeId = bikeId });
+        }
+
+        /// <summary>Driver's client: the boat reverses off its trailer.</summary>
+        public void SendLaunch(long boatId)
+        {
+            var ch = capi?.Network.GetChannel(ChannelName);
+            if (ch != null && ch.Connected) ch.SendPacket(new LaunchMsg { BoatId = boatId });
         }
 
         /// <summary>Driver's client: the light switch (VehicleLights) was turned.</summary>
@@ -253,6 +268,7 @@ namespace DirtBike
             serverChannel.SetMessageHandler<DismountRequestMsg>(OnDismountRequest);
             serverChannel.SetMessageHandler<LightModeMsg>((from, msg) => VehicleLights.ApplyOnServer(api.World, from?.Entity, msg));
             serverChannel.SetMessageHandler<ImplementMsg>((from, msg) => FieldWorker.OnServer(api, from, msg));
+            serverChannel.SetMessageHandler<LaunchMsg>((from, msg) => Cradle.OnLaunch(api, from, msg));
             serverChannel.SetMessageHandler<HitchMsg>((from, msg) => TowHitch.OnServer(api, from, msg));
             serverChannel.SetMessageHandler<DozerWorkMsg>((from, msg) => { if (from?.Entity != null && msg != null) (api.World.GetEntityById(msg.VehicleId) as EntityDirtBike)?.DozerDuty?.OnWork(from, msg); });
             api.Event.PlayerJoin += player => serverChannel.SendPacket(Config, player);
@@ -429,7 +445,7 @@ namespace DirtBike
         void UpdateHitchHint(float dt)
         {
             IMountableSeat seat = capi.World?.Player?.Entity?.MountedOn;
-            string text = seat != null && seat.CanControl && seat.Entity is EntityDirtBike v ? TowHitch.Hint(capi, v, ref hintHitched, ref hintUntil) : null;
+            string text = seat != null && seat.CanControl && seat.Entity is EntityDirtBike v ? TowHitch.Hint(capi, v, ref hintHitched, ref hintUntil) ?? Cradle.Hint(capi, v) : null;
             if (seat?.Entity is EntityDirtBike d && seat.CanControl && d.Physics?.EasingOff == true) text = Lang.Get("modernvehicles:hud-roadend");
             text = text ?? DrivenDozer()?.HudText() ?? DrivenTractor()?.HudText();
             if (text == null && hitchHint == null) return;

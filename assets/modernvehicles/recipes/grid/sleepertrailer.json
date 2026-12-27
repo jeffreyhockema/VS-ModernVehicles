@@ -3,7 +3,7 @@
 		// A wooden bed in a wheeled box: two iron plates, planks, two nails and strips. No temporal gear. The leather color picks the paint job.
 		ingredientPattern: "PLP,WBW,NWN",
 		ingredients: {
-			"L": { type: "item", code: "game:leather-normal-*", name: "color", allowedVariants: ["red", "blue", "green", "orange", "yellow", "black"] },
+			"L": { type: "item", code: "game:leather-normal-*", name: "color", allowedVariants: ["red", "blue", "green", "orange", "yellow", "black", "white", "gray", "purple", "pink"] },
 			"W": { type: "item", code: "game:plank-*", quantity: 2 },
 			"B": { type: "block", code: "game:bed-wood-head-north" },
 			"P": { type: "item", code: "game:metalplate-iron" },
@@ -40,6 +40,20 @@
 		width: 3,
 		height: 3,
 		output: { type: "item", code: "modernvehicles:sleepertrailer-rusty" }
+	},
+	{
+		// Reeds instead of the leather, as for the hunter's backpack: forest camo
+		ingredientPattern: "PLP,WBW,NWN",
+		ingredients: {
+			"L": { type: "item", code: "game:*", allowedVariants: ["cattailtops", "papyrustops"] },
+			"W": { type: "item", code: "game:plank-*", quantity: 2 },
+			"B": { type: "block", code: "game:bed-wood-head-north" },
+			"P": { type: "item", code: "game:metalplate-iron" },
+			"N": { type: "item", code: "game:metalnailsandstrips-*", allowedVariants: ["copper", "tinbronze", "bismuthbronze", "blackbronze", "iron"] }
+		},
+		width: 3,
+		height: 3,
+		output: { type: "item", code: "modernvehicles:sleepertrailer-camo" }
 	},
 	{
 		// A board instead of the leather: the one patched up from scrap

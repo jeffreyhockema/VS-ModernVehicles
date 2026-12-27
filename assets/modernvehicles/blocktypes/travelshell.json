@@ -21,6 +21,11 @@
 		"paint-orange": { base: "modernvehicles:entity/vehicle/traveltrailer-paint-orange" },
 		"paint-yellow": { base: "modernvehicles:entity/vehicle/traveltrailer-paint-yellow" },
 		"paint-black": { base: "modernvehicles:entity/vehicle/traveltrailer-paint-black" },
+		"paint-white": { base: "modernvehicles:entity/vehicle/traveltrailer-paint-white" },
+		"paint-gray": { base: "modernvehicles:entity/vehicle/traveltrailer-paint-gray" },
+		"paint-purple": { base: "modernvehicles:entity/vehicle/traveltrailer-paint-purple" },
+		"paint-pink": { base: "modernvehicles:entity/vehicle/traveltrailer-paint-pink" },
+		"paint-camo": { base: "modernvehicles:entity/vehicle/traveltrailer-paint-camo" },
 		"paint-rusty": { base: "modernvehicles:entity/vehicle/traveltrailer-paint-rusty" },
 		"paint-patchwork": { base: "modernvehicles:entity/vehicle/traveltrailer-paint-patchwork" },
 		"base-worn": { base: "modernvehicles:entity/vehicle/traveltrailer-base-rusty" }

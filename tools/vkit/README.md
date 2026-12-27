@@ -26,7 +26,9 @@ Each face gets its own texels with noise, bevel highlights, wear, dirt and ray-t
 group are dropped. `isolate=` must list the spinning wheel groups.
 
 ## Finishes (finish.py)
-Besides the six colours every vehicle gets two weathered finishes, `rusty` and `patchwork`; `build_vehicles.py` makes them along the way.
+Every vehicle comes in ten plain colours and forest `camo` (`PALETTES` in mats.py). All ten plain sheets are written as one set of palette
+indexes with a palette each (png.py), so the zip ships only the red one plus `config/paints/<vehicle>.json`; `src/Paints.cs` makes the rest.
+Besides those every vehicle gets two weathered finishes, `rusty` and `patchwork`; `build_vehicles.py` makes them along the way.
 Per vehicle there are only the faded colours (`RUSTY`), the donor machines of the panels (`PATCHWORK`) and the painted number (`NUMBER`).
 Sheets: `-base-rusty` (used by both), `-paint-rusty`, `-paint-patchwork` and `-patch`, the extra parts of the patchwork finish: plates, planks,
 tape, odd rims, a taped lamp. Those parts sit in groups `Patchwork<host group>`; entity and item types hide them for all other finishes with

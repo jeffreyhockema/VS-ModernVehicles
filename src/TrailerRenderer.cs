@@ -18,8 +18,8 @@ namespace DirtBike
         static readonly DirtBikeConfig defaultCfg = new DirtBikeConfig();
         DirtBikeConfig Cfg => modSys?.Config ?? defaultCfg;
 
-        const int Spin = 0, SuspR = 1, SuspRL = 2, SuspRR = 3, LensOn = 4, BrakeOn = 5, Parked = 6, Loaded = 7, BedLoaded = 8, Hatch = 9, Ramp = 10, Lower = 11, Reel = 12;
-        readonly ModelJoints joints = new ModelJoints("wheelspinrear", "susprear", "susprl", "susprr", "lights", "brake", "parked", "loaded", "bedloaded", "hatch", "ramp", "lower", "reel");
+        const int Spin = 0, SuspR = 1, SuspRL = 2, SuspRR = 3, LensOn = 4, BrakeOn = 5, Parked = 6, Loaded = 7, BedLoaded = 8, Hatch = 9, Ramp = 10, Lower = 11, Reel = 12, Empty = 13;
+        readonly ModelJoints joints = new ModelJoints("wheelspinrear", "susprear", "susprl", "susprr", "lights", "brake", "parked", "loaded", "bedloaded", "hatch", "ramp", "lower", "reel", "empty");
         readonly SuspensionMath susp = new SuspensionMath();
         readonly WheelGround wheelGround;
         readonly double[] ground = { double.NaN, double.NaN, double.NaN, double.NaN };
@@ -112,7 +112,9 @@ namespace DirtBike
             joints.Set(LensOn, lamps != null && lamps.Headlights ? 1 : 0);
             joints.Set(BrakeOn, lamps != null && lamps.Brake ? 1 : 0);
             joints.Set(Parked, trailer.Tow == null ? 1 : 0);
-            joints.Set(Loaded, entity.WatchedAttributes.GetBool(EntityBehaviorVehicleStorage.LoadedKey) ? 1 : 0);
+            bool boat = trailer.Profile.Cradle != null && trailer.Boat != null;
+            joints.Set(Loaded, boat || entity.WatchedAttributes.GetBool(EntityBehaviorVehicleStorage.LoadedKey) ? 1 : 0);
+            joints.Set(Empty, boat ? 0 : 1);
             if (trailer.Profile.Implement != null)
             {
                 float down = trailer.LoweredNow ? 1 : 0;
@@ -122,8 +124,8 @@ namespace DirtBike
                 reelAngle = GameMath.Mod(reelAngle + ImplementEffects.ReelSpeed(trailer) * dt, GameMath.TWOPI);
                 joints.Set(Reel, (float)(reelAngle / GameMath.TWOPI * 35.0));
             }
-            // the ramp of the tool trailer lies on the ground while it stands on its own
-            ramp = GameMath.Clamp(ramp + (trailer.Tow == null ? dt : -dt) / 1.1f, 0f, 1f);
+            // the ramp of the tool trailer lies on the ground while it stands on its own, that of the livestock trailer when somebody opened it
+            ramp = GameMath.Clamp(ramp + ((trailer.Pen != null ? trailer.Pen.GateOpen : trailer.Tow == null) ? dt : -dt) / 1.1f, 0f, 1f);
             if (joints.Has(Ramp)) joints.Set(Ramp, ramp * ramp * (3 - 2 * ramp) * joints.Last(Ramp));
             if (!joints.Has(Hatch)) return;
             joints.Set(BedLoaded, entity.WatchedAttributes.GetBool(EntityBehaviorVehicleStorage.BedLoadedKey) ? 1 : 0);

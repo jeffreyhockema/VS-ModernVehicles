@@ -3,7 +3,7 @@
 	class: "EntityTrailer",
 	tags: ["inanimate", "vehicle"],
 	variantgroups: [
-		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black", "rusty", "patchwork"] }
+		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black", "white", "gray", "purple", "pink", "camo", "rusty", "patchwork"] }
 	],
 	weight: 2400,
 	hitboxSize: { x: 2.6, y: 3.6 },

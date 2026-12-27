@@ -64,7 +64,8 @@ namespace DirtBike
         public override bool CanStepPitch => false;
         public override bool CanSwivel => false;
         // the engine leaves out what this sphere does not touch: the pickup's nose is 3 blocks from its middle
-        public override double FrustumSphereRadius => Math.Max(3, (physics?.Tuning.NoseOffset ?? 2) + 1.2);
+        // (on a trailer: see EntityTrailer.FrustumSphereRadius)
+        public override double FrustumSphereRadius => CarrierId != 0 ? 20 : Math.Max(3, (physics?.Tuning.NoseOffset ?? 2) + 1.2);
 
         /// <summary>A bulldozer's blade, dirt and ripper on this side; null = no bulldozer, or the other side.</summary>
         public DozerClient DozerWork { get; private set; }
@@ -98,6 +99,7 @@ namespace DirtBike
         {
             get
             {
+                if (Profile.Boat != null) return false;
                 var p = Physics;
                 if (p != null && p.HasLiveSim) return p.Sim.Cur.InDeepWater;
                 return ProbeDeepWater();
@@ -112,7 +114,7 @@ namespace DirtBike
         bool ProbeDeepWater(double slack = 0)
         {
             IBlockAccessor ba = World?.BlockAccessor;
-            if (ba == null) return false;
+            if (ba == null || Profile.Boat != null) return false;
             probePos.SetDimension(Pos.Dimension);
             probePos.Set((int)Math.Floor(Pos.X), (int)Math.Floor(Pos.Y + 0.05), (int)Math.Floor(Pos.Z));
             double top = double.NaN;
@@ -195,6 +197,104 @@ namespace DirtBike
                 double a = WrapPi(Pos.Yaw - t.Pos.Yaw);
                 return Math.Abs(a) > BikeSim.MaxFold + 0.1 ? 0 : a;
             }
+        }
+
+        // ---- a boat on its trailer (Cradle)
+
+        /// <summary>Entity id of the trailer that carries this boat, 0 = none.</summary>
+        public long CarrierId => Profile.Boat == null ? 0 : WatchedAttributes.GetLong(Cradle.CarrierKey, 0);
+
+        /// <summary>The trailer that carries this boat; null also while that one is not loaded (yet).</summary>
+        public EntityTrailer Carrier
+        {
+            get
+            {
+                long id = CarrierId;
+                return id != 0 && World?.GetEntityById(id) is EntityTrailer t && t.Alive && t.State != EnumEntityState.Despawned && t.Profile.Cradle != null ? t : null;
+            }
+        }
+
+        float orphaned, launchAsked;
+
+        void TickCarried(float dt)
+        {
+            if (CarrierId == 0) { orphaned = 0; return; }
+            EntityTrailer on = Carrier;
+            if (on != null)
+            {
+                orphaned = 0;
+                if (on.Boat != null && on.Boat != this) { if (capi == null) Cradle.Release(this); return; }
+                on.Hold(this);
+                if (capi == null || !LocalPlayerMounted || Rider != capi.World.Player.Entity) return;
+                // into the water and away: the driver reverses
+                launchAsked -= dt;
+                if (launchAsked > 0 || Seatable?.ControllingControls?.Backward != true || !Cradle.Floats(this)) return;
+                launchAsked = 0.5f;
+                ModSys.SendLaunch(EntityId);
+                return;
+            }
+            if (capi != null || (orphaned += dt) < 10) return;
+            // its trailer is gone for good, and not only in a part of the land that is not loaded yet
+            orphaned = 0;
+            var p = new BlockPos(Pos.Dimension);
+            foreach (var (x, z) in new[] { (-4, -4), (-4, 4), (4, -4), (4, 4) })
+            {
+                p.Set((int)Pos.X + x, (int)Pos.Y, (int)Pos.Z + z);
+                if (World.BlockAccessor.GetChunkAtBlockPos(p) == null) return;
+            }
+            Cradle.Release(this);
+        }
+
+        long carrierBefore;
+        double drawnX, drawnY, drawnZ, drawnYaw, drawnPitch, blendX, blendY, blendZ, blendYaw, blendPitch;
+        long drawnFrame = -10;
+
+        /// <summary>Client, once per frame: on the trailer as that one is drawn. Coming onto it the boat is pulled over instead of jumping.</summary>
+        void CarriedFrame(EntityTrailer on, float dt)
+        {
+            on.Hold(this);
+            on.FrameUpdate(dt);
+            SetModel(remote);
+            Cradle.Lay(on, on.Pose, remote, Arms);
+            if (carrierBefore != on.EntityId)
+            {
+                carrierBefore = on.EntityId;
+                bool near = BikeRenderClock.Frame - drawnFrame <= 2 && Math.Abs(drawnX - remote.X) + Math.Abs(drawnY - remote.BaseY) + Math.Abs(drawnZ - remote.Z) < 9;
+                blendX = near ? drawnX - remote.X : 0; blendY = near ? drawnY - remote.BaseY : 0; blendZ = near ? drawnZ - remote.Z : 0;
+                blendYaw = near ? WrapPi(drawnYaw - remote.Yaw) : 0; blendPitch = near ? drawnPitch - remote.BodyPitch : 0;
+            }
+            if (Math.Abs(blendX) + Math.Abs(blendY) + Math.Abs(blendZ) + Math.Abs(blendYaw) + Math.Abs(blendPitch) > 1e-3)
+            {
+                double k = Math.Exp(-dt * 3.5);
+                blendX *= k; blendY *= k; blendZ *= k; blendYaw *= k; blendPitch *= k;
+                remote.FromEntity(remote.X + blendX, remote.BaseY + blendY, remote.Z + blendZ, (float)(remote.Yaw + blendYaw), (float)(remote.BodyPitch + blendPitch), remote.Lean, 0, Arms.WheelFront, Arms.WheelRear);
+            }
+            remote.Speed = on.Pose.Speed; remote.VelY = 0; remote.Steer = 0; remote.Throttle = 0; remote.RearSlip = 0; remote.OnWater = false;
+            Pos.X = remote.X; Pos.Y = remote.BaseY; Pos.Z = remote.Z;
+            Pos.Yaw = remote.Yaw; Pos.Pitch = remote.BodyPitch; Pos.Roll = remote.Lean;
+            Pos.Motion.Set(0, 0, 0);
+            Estimator.Reset();
+            remoteFrame = BikeRenderClock.Frame;
+            Drawn(remote);
+        }
+
+        void Drawn(BikePose p)
+        {
+            if (Profile.Boat == null) return;
+            drawnX = p.X; drawnY = p.BaseY; drawnZ = p.Z; drawnYaw = p.Yaw; drawnPitch = p.BodyPitch;
+            drawnFrame = BikeRenderClock.Frame;
+        }
+
+        float bobbing, afloatTimer;
+        bool afloat;
+
+        /// <summary>Client: a boat that is not simulated here lies in the water (as far as one can tell from the blocks).</summary>
+        bool AfloatHere(float dt)
+        {
+            if ((afloatTimer -= dt) > 0) return afloat;
+            afloatTimer = 0.2f;
+            double w = Cradle.WaterAt(World.BlockAccessor, probePos, Pos.Dimension, Pos.X, Pos.Y, Pos.Z);
+            return afloat = !double.IsNaN(w) && w - Pos.Y > 0.5 * Arms.HullDraft;
         }
 
         /// <summary>World position of the tow ball for a pose of this vehicle.</summary>
@@ -290,6 +390,7 @@ namespace DirtBike
         {
             base.OnGameTick(dt);
             UpdateController();
+            if (Profile.Boat != null) TickCarried(dt);
             _ = Towed;   // lets go of a trailer that is not there any more
             if (capi != null)
             {
@@ -487,6 +588,7 @@ namespace DirtBike
             if (updatedFrame == BikeRenderClock.Frame) return;
             updatedFrame = BikeRenderClock.Frame;
             CheckClientHandOver();
+            if (Carrier is EntityTrailer on) { CarriedFrame(on, dt); return; }
             if (!SimDriven)
             {
                 // frames passed without an update (culled): the estimator's last sample is stale, restart it instead
@@ -497,10 +599,20 @@ namespace DirtBike
                 Estimator.Update(dt, p.X, p.Y, p.Z, p.Yaw, p.Pitch, p.Roll, air);
                 SimTuning a = Arms;
                 SetModel(remote);
-                remote.FromEntity(p.X, p.Y, p.Z, p.Yaw, Estimator.Pitch, Estimator.Lean, Estimator.Dip, a.WheelFront, a.WheelRear, air);
+                double lift = 0; float rock = 0, roll = 0;
+                bool floats = Profile.Boat != null && AfloatHere(dt);
+                if (Profile.Boat != null)
+                {
+                    // nobody drives it: whoever simulates it lets it lie still, and it rocks a little here (BikeSim.HullSubstep)
+                    bobbing = GameMath.Clamp(bobbing + (floats && Rider == null && CarrierId == 0 ? dt : -dt), 0, 1);
+                    double w = (capi.InWorldEllapsedMilliseconds % 3600000) / 1000.0 + EntityId % 17;
+                    lift = bobbing * (0.012 * Math.Sin(1.9 * w) + 0.010 * Math.Sin(2.7 * w + 1.3));
+                    rock = bobbing * 0.010f * (float)Math.Sin(1.9 * w + 0.9); roll = bobbing * 0.014f * (float)Math.Sin(2.7 * w + 3.4);
+                }
+                remote.FromEntity(p.X, p.Y + lift, p.Z, p.Yaw, Estimator.Pitch + rock, Estimator.Lean + roll, Estimator.Dip, a.WheelFront, a.WheelRear, air);
                 remote.Speed = (float)Estimator.Speed;
                 remote.VelY = (float)Estimator.VelY;
-                remote.OnWater = FeetInLiquid;
+                remote.OnWater = Profile.Boat != null ? floats : FeetInLiquid;
                 remote.Throttle = Rider != null && Math.Abs(Estimator.Speed) > 0.5 ? 0.6f : 0f;
                 remote.RearSlip = 0;
                 remote.Steer = (float)GameMath.Clamp(a.SteerLock > 0
@@ -514,6 +626,7 @@ namespace DirtBike
                 remoteFrame = BikeRenderClock.Frame;
             }
             LatchRenderPose();
+            Drawn(Pose);
         }
 
         /// <summary>
@@ -524,6 +637,14 @@ namespace DirtBike
         void CheckClientHandOver()
         {
             var p = Physics;
+            if (carrierBefore != 0 && CarrierId == 0)
+            {
+                // off the trailer: from the very place where it was drawn, in the water that lifts it or down to the ground
+                carrierBefore = 0;
+                if (remote.Valid) { Pos.X = remote.X; Pos.Y = remote.BaseY; Pos.Z = remote.Z; Pos.Yaw = remote.Yaw; Pos.Pitch = remote.BodyPitch; Pos.Roll = remote.Lean; }
+                Pos.Motion.Set(0, -1e-6, 0);
+                ResyncInterpolation();
+            }
             bool ls = p != null && p.LocallySimulated;
             if (wasLocallySimulated && !ls) ResyncInterpolation();
             if (ls != wasLocallySimulated) p?.ResetSimulationState();

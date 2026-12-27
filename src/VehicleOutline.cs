@@ -49,6 +49,7 @@ namespace DirtBike
         static void Walk(ShapeElement e, float[] parent, Dictionary<(int, int), (float, float)> cells, Dictionary<(int, int), (float, float)> blade)
         {
             if (e.Name == BladeGroup) cells = blade;
+            if (e.Name != null && e.Name.StartsWith("HideWater", StringComparison.Ordinal)) return;   // the lid that keeps the water out of a boat (never drawn)
             float[] m = Mat4f.Create();
             Mat4f.Mul(m, parent, e.GetLocalTransformMatrix(0));
             if (e.From != null && e.To != null && Drawn(e))

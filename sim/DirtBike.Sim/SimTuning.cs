@@ -247,6 +247,24 @@ namespace DirtBike.Sim
         /// <summary>... and how much quicker per b/s of speed, so that it tips within the same distance at any pace.</summary>
         public float TrackSettlePerSpeed = 2.5f;
 
+        // ---- a boat (Boat.cs); WheelFront / WheelRear are then the ends of the hull it lies on, TrackHalf the half width there
+        /// <summary>1 = floats: propeller, planing, runs aground.</summary>
+        public float Hull = 0;
+        /// <summary>How deep the keel lies under the surface at rest, blocks.</summary>
+        public float HullDraft = 0.28f;
+        /// <summary>Share of the draft it comes up by when it planes.</summary>
+        public float HullPlane = 0.45f;
+        /// <summary>Furthest the bow comes up, degrees.</summary>
+        public float HullTrim = 8;
+        /// <summary>The propeller, ahead of the middle (negative: behind), blocks.</summary>
+        public float HullProp = -1.7f;
+        /// <summary>How quickly the hull stops sliding sideways (1/s).</summary>
+        public float HullGrip = 2.2f;
+        /// <summary>Bobbing, Hz.</summary>
+        public float HullBob = 0.9f;
+        /// <summary>1 = steers with its jet only: no throttle, no turning.</summary>
+        public float HullJet = 0;
+
         /// <summary>Lean follower natural frequency (rad/s).</summary>
         public float LeanResponse = 8;
         /// <summary>Airborne pitch follower natural frequency (rad/s) and W/S authority (rad).</summary>

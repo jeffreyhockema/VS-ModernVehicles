@@ -5,8 +5,9 @@
 Rideable off-road vehicles built for covering big distances fast, with forgiving arcade physics: a worn-out starter
 bike, a dirt bike, a big enduro (adventure bike), a sport ATV (quad), a dune buggy, a turbocharged sport UTV
 (side-by-side), a utility UTV for hauling, a snowmobile, a crew cab pickup for five and, for the slow days, an electric
-golf cart. A bulldozer moves the ground itself, and a farm tractor ploughs, sows and harvests with six implements. Five trailers hitch up behind them: two for extra storage, a rolling tool rack, a small one to sleep in, and a
-full-size travel trailer that you walk into, with a door, a stove and two beds.
+golf cart. A bulldozer moves the ground itself, and a farm tractor ploughs, sows and harvests with six implements. On the water there are a work boat
+and a jet ski. Eight trailers hitch up behind the land vehicles: two for extra storage, a rolling tool rack, a small one to sleep in, a
+full-size travel trailer that you walk into, with a door, a stove and two beds, one for livestock, and one each for the boat and the jet ski.
 They ride blocky terrain like smooth dirt on long-travel suspension,
 carry momentum up 2 and 3 block steps, hang in the air off real ramps, feel hills and different surfaces, slide when
 they run out of grip, ford shallow water and skim short stretches of deep water at boost speed, plow through foliage,
@@ -30,7 +31,10 @@ and shrug off crashes.
 | Tractor | 9, 4 to 5 with an implement at work | driver only | none | every trailer, and the only one for the farm implements | slow, strong, turns round within six blocks; ploughs, sows and harvests; see [The tractor](#the-tractor) |
 | Pickup | 27 / 40 | 5, in a crew cab | bed, 32 slots | every trailer, also the travel trailer | long, heavy and unhurried, hills hardly slow it, a small hop at most |
 
-The light trailers are the utility, the tool and the sleeper trailer.
+| Work Boat | 16 / 22, on water | 4 | locker, 24 slots | – (rides on its own trailer) | open and roomy, turns with its motor, needs half a block of water; see [Boats](#boats) |
+| Jet Ski | 21 / 30, on water | rider + passenger | hatch, 6 slots | – (rides on its own trailer) | the fastest and the most nimble on the water, but it only steers under throttle; see [Boats](#boats) |
+
+The light trailers are the utility, the tool, the sleeper and the jet ski trailer. The cargo, the boat and the livestock trailer are heavy ones: where the table says cargo trailer it means these three.
 
 Everything but the bikes is too wide for 1-block gaps; the buggy, both UTVs and the golf cart need 2 blocks of width and height, the tractor, its implements and the pickup 3, the bulldozer's blade 4.
 
@@ -39,8 +43,8 @@ proportion. Their own differences live in `attributes.vehicle` of `assets/modern
 
 **Getting one**
 - You start with one: the first time a player enters the world, a Clunker is parked next to them. The world options (below) change the vehicle or switch this off.
-- Creative: open the "Modern Vehicles" tab, or search for a vehicle's name or "Trailer" (six colors and two worn finishes each).
-- Survival (3×3 grid). In every recipe the leather (normal) color picks the paint, and plain leather gives red. Put a rusty gear where the leather goes for the Rusty finish, or any plank for the Patchwork one:
+- Creative: open the "Modern Vehicles" tab, or search for a vehicle's name or "Trailer" (ten colors, forest camo and two worn finishes each).
+- Survival (3×3 grid). In every recipe the leather (normal) color picks the paint, and plain leather gives red: red, blue, green, orange, yellow, black, white, gray, purple and pink. Put cattail or papyrus tops where the leather goes for Forest Camo, a rusty gear for the Rusty finish, or any plank for the Patchwork one:
   ```
   Dirt Bike         Enduro            Sport ATV         Snowmobile
   .  L  .           .  L  .           .  L  .           .  L  .
@@ -77,9 +81,20 @@ proportion. Their own differences live in `attributes.vehicle` of `assets/modern
   P  Ho P           P  Ba P           P  Ci P
   N  .  N           N  P  N           N  2W N
 
+  Work Boat         Jet Ski           Livestock Trailer
+  .  L  G           .  L  .           P  L  P
+  P  4W P           S  G  S           2W 8D 2W
+  P  P  P           4Re 2Li 4Re       N  P  N
+
+  Boat Trailer      Jet Ski Trailer
+  Ci L  Ci          .  L  .
+  P  P  P           P  .  P
+  N  .  N           N  .  N
+
   L = leather   G = temporal gear   P = iron plate   S = steel plate   C = steel chain   W = planks (any wood)
   M = copper, bronze or iron plate   N = copper, bronze or iron nails and strips   B = wooden bed   H = chest
   O = copper plate   Y = rusty gear   R = rope   I = stick   Ci = iron chain   Ho = hopper   Ba = barrel
+  D = dry grass   Re = resin   Li = linen
   2S, 3S, 4P, ... = that many in the slot
   ```
 - The furniture of the travel trailer (stove, bed, cupboards, bench, table, lamps) can be crafted on its own too; the handbook has the recipes.
@@ -100,13 +115,15 @@ In a world that already exists: `/worldconfig morvFuel false` (also `morvFuelUse
 **Using it**
 | Action | Control |
 |---|---|
-| Place | Right-click a block with the bike item (it faces where you look) |
+| Place | Right-click a block with the bike item (it faces where you look); a boat goes on the water, or straight onto a free trailer for it |
 | Ride | Right-click the vehicle. The first one in drives; a second player can hop on the back of the bikes and the snowmobile, or into a passenger seat of the buggy, the UTVs, the golf cart and the pickup |
 | Fill up | Right-click the vehicle with a can of petrol in hand; the golf cart with a battery pack (see [Fuel](#fuel)) |
-| Open the storage | Right-click the bed (utility UTV, pickup), the locker behind the seats (sport UTV), the basket (golf cart) or a trailer's box, standing next to it. Right-click again or walk away to close it |
+| Open the storage | Right-click the bed (utility UTV, pickup), the locker behind the seats (sport UTV), the basket (golf cart), the locker at the stern (work boat), the hatch in front (jet ski) or a trailer's box, standing next to it. Right-click again or walk away to close it |
 | Hitch / unhitch a trailer | Back up to its drawbar: it couples by itself. **U** in the driver's seat (tow ball within 4 blocks) or a right-click on the drawbar hitches and unhitches as well |
 | Tool trailer | Right-click anywhere on it with a tool in the hand to put the tool away; right-click a tool with an empty hand to take it |
 | Travel trailer | Unhitch it on level ground and it sets itself up; right-click its side if it stands loose. Back the pickup up to the drawbar and press **U**, or right-click the drawbar, to pack up and hitch (see [Travel trailer](#travel-trailer)) |
+| Launch or load a boat | Back its trailer into the water, get in and drive off backwards; to load it, drive it up onto the trailer in the water. **U** at the helm, or a right-click on the trailer, loads it as well within 4 blocks (see [Boats](#boats)) |
+| Livestock trailer | Right-click it to let the gate down, right-click the gate to close it. With the gate down, a right-click on the trailer lets one animal out (see [Livestock trailer](#livestock-trailer)) |
 | Sleep in the sleeper trailer | Right-click its cabin while it stands still and the bed is clear. Sneak gets you up |
 | Throttle / brake, then reverse | W / S |
 | Steer | A / D |
@@ -142,12 +159,12 @@ In a world that already exists: `/worldconfig morvFuel false` (also `morvFuelUse
 
 - Two vehicles have their own idea of a surface: the buggy's paddle tyres barely sink into sand, and the snowmobile rides on top of the snow (wheels cut deep into loose snow), grips ice, and is slow on everything else.
 - Too much throttle on loose ground spins the rear wheel and throws up dirt. In hard corners on sand, snow or ice, or at boost speed, the rear slides out. Slides are limited and always recover.
-- Water. You cannot ride on top of lakes. Water up to about 1.1 blocks deep is a ford: you drive along the bed with extra drag (more at speed), less grip and a big spray. The bed rides as what it is made of: sand and gravel give way more than soil or stone. At boost speed you can skim across a short stretch of deep water (you need to stay above about 35 blocks/s, and you lose speed fast, so it is a gap, not a lake). In deeper water you are dismounted and swim. The bike sinks to the bed, cannot be mounted there, and can be picked up with shift + right-click. A riderless bike that rolls into deep water sinks too.
+- Water. Land vehicles cannot ride on top of lakes. Water up to about 1.1 blocks deep is a ford: you drive along the bed with extra drag (more at speed), less grip and a big spray. The bed rides as what it is made of: sand and gravel give way more than soil or stone. At boost speed you can skim across a short stretch of deep water (you need to stay above about 35 blocks/s, and you lose speed fast, so it is a gap, not a lake). In deeper water you are dismounted and swim. The bike sinks to the bed, cannot be mounted there, and can be picked up with shift + right-click. A riderless bike that rolls into deep water sinks too.
 - Air. Small bumps keep the bike planted at cruising speed; at high and boost speed rollers give short real air, and ramps always launch. Off a lip the springs pop the bike up, it hangs near the top of the arc (`HangGravityScale`) and drops a little faster than plain gravity, and the long-travel suspension soaks up the landing.
 - The camera and rider follow a calmer line than the bike, so you see the bike work under you while the view stays steady.
 
 **Storage**
-- The utility UTV's bed (24 slots), the sport UTV's tool locker (6), the golf cart's basket (6), the pickup's bed (32) and the trailers (utility 16, cargo 40, tool 12, sleeper 12 + 3) work like a chest: several players can look into one at once, food spoils as fast as it would in a chest standing there, and land claims apply (the same right as for opening a chest).
+- The utility UTV's bed (24 slots), the sport UTV's tool locker (6), the golf cart's basket (6), the pickup's bed (32), the work boat's locker (24), the jet ski's hatch (6) and the trailers (utility 16, cargo 40, tool 12, sleeper 12 + 3) work like a chest: several players can look into one at once, food spoils as fast as it would in a chest standing there, and land claims apply (the same right as for opening a chest).
 - It also opens while somebody drives or sits in the vehicle, as long as you stand within reach. Drive off and it closes.
 - The contents stay with the vehicle or trailer through chunk unloads and restarts. One with something in it cannot be picked up.
 - Sport UTVs from before 0.600 had 16 slots. Whatever is still in the last ten stays there until you take it out.
@@ -158,7 +175,7 @@ In a world that already exists: `/worldconfig morvFuel false` (also `morvFuelUse
 - Vehicles from before 0.700.0-pre.7 have no owner yet: the first player allowed to drive one becomes its owner.
 
 **Trailers**
-- The **utility trailer** (16 slots) fits every vehicle with a tow ball: sport ATV, golf cart, dune buggy, snowmobile, both UTVs, the pickup, the tractor and the bulldozer. The **tool trailer** and the **sleeper trailer** fit them too. The **cargo trailer** (40 slots) is too heavy for anything but the two UTVs, the pickup, the tractor and the bulldozer; the **travel trailer** needs the pickup or the tractor. Only the tractor pulls the [farm implements](#the-tractor). The bikes cannot tow.
+- The **utility trailer** (16 slots) fits every vehicle with a tow ball: sport ATV, golf cart, dune buggy, snowmobile, both UTVs, the pickup, the tractor and the bulldozer. The **tool trailer** and the **sleeper trailer** fit them too. The [jet ski trailer](#boats) is as light. The **cargo trailer** (40 slots), the [boat trailer](#boats) and the [livestock trailer](#livestock-trailer) are too heavy for anything but the two UTVs, the pickup, the tractor and the bulldozer; the **travel trailer** needs the pickup or the tractor. Only the tractor pulls the [farm implements](#the-tractor). The bikes cannot tow.
 - A trailer follows the tow ball over the ground on its own wheels, folds in corners and straightens out again.
 - Backing up works as with a real trailer: it swings to the other side than the one you steer to. Tap A or D to start the swing, let go and the driver holds the angle, press the other key to bring it back. Keep the key pressed and it folds up until the two would touch; pull forward to straighten out. With hands off, a straight trailer goes straight back. The tail stops at walls.
 - Towing costs some top speed (8 % with the utility trailer, 10 % with the tool trailer and the sleeper, 15 % with the cargo trailer, 22 % with the travel trailer), power on climbs and jump height. The chase camera moves back a little so you can see it.
@@ -228,6 +245,27 @@ A slow, strong farm tractor, and six implements for it. Each works a strip three
 - **Claims.** Land you may not build on and reinforced blocks are left alone. The work is noted in the server's audit log.
 - The tractor is not one of the vehicles you can start with. The keys can be changed in the game's controls.
 
+### Boats
+
+The **work boat** is an open aluminium boat with an outboard motor: four seats, a flat deck and a big locker. The **jet ski** is faster and turns tighter, with room for two.
+
+- **Driving.** The same keys as on land. The bow comes up as they pick up speed and settles once they plane; they lean into turns and slide a little sideways. The boat keeps turning a while with the throttle shut. The jet ski steers with its water jet, so it goes straight on when you let go of W: keep some throttle in the turn.
+- **Shallow water.** Half a block of water is enough for both. Run onto a beach at speed and they slide up it for a few blocks, and there they stay: a propeller does nothing on sand. Fetch them with their trailer, or pick them up.
+- **Launching.** Back the trailer into the water until the boat floats; the line on the screen says when. Stop, get into the boat and drive off backwards.
+- **Loading.** Drive the boat up between the guides of the trailer standing in the water, not too fast and about straight. The trailer catches it by itself. If you cannot line it up, press **U** at the helm or right-click the trailer when the boat is within 4 blocks.
+- On the trailer the boat keeps what is in its locker. It cannot be driven there, and the trailer cannot be picked up until the boat is off.
+- Getting off (Sneak) puts you on the shore or a dock if there is one within reach, otherwise into the water.
+- An unattended boat stays where you leave it and bobs a little. It does not drift away.
+
+### Livestock trailer
+
+Carries your animals, where you can see them: four small ones such as sheep, pigs or goats, or two large ones such as elk or musk oxen, or two small and one large.
+
+- **Loading.** Stop, right-click the trailer and the gate comes down as a ramp. Lead an animal up to it on a rope, or stand by the ramp with feed it likes in your hand. It walks in and finds its own place; the rope comes back to you. Feed only works on animals born in captivity (generation 1 or later), and the game itself lets you put a rope on them from the second generation.
+- **On the road.** The gate closes when you right-click it, or by itself when you drive off. Inside, the animals stand still and do not graze.
+- **Unloading.** With the gate down, right-click the trailer and one animal walks out, the ones at the back first. When it is empty the same click closes the gate.
+- The animals stay in it through chunk unloads and restarts. The trailer cannot be picked up while there are any inside.
+
 ### Fuel
 
 With the mod **Modern Power Tools** installed, vehicles burn its petrol and the golf cart runs on its battery packs. Without it (or with the option off) everything runs for free, as before. Players in creative mode never need fuel.
@@ -247,6 +285,8 @@ With the mod **Modern Power Tools** installed, vehicles burn its petrol and the 
 | Utility UTV | 35 L | 13 L |
 | Snowmobile | 40 L | 13 L |
 | Pickup | 100 L | 16 L |
+| Work Boat | 25 L | 22 L |
+| Jet Ski | 18 L | 20 L |
 | Bulldozer | 120 L | 45 L, more with a full blade |
 | Tractor | 60 L | 26 L, more at work |
 | Golf Cart | battery pack | small pack 16 km, large pack 40 km |
@@ -463,6 +503,9 @@ wheel model and fuel), and this section is the current description.
 - **Water.** `BikeSim` fords water up to `ShallowDepth` (1.1) with `FordDrag`, planes above `SkimMinSpeed` (35) losing `SkimDeceleration` (25), and otherwise sinks. `EntityBehaviorDirtBikePhysics` (`DeepWaterWatch`) asks for a dismount after about 0.3 s in deep water, and `DirtBikeSeat.CanMount` refuses mounting there.
 - **Bulldozer.** `sim/DirtBike.Sim/Crawler.cs` drives the tracks, `Dozer.cs` holds the blade, the grade and the ripper, and `DirtPile.cs` is the dirt: columns a quarter of a block wide that keep their volume, slump to their angle of repose and turn back into half blocks once the blade has gone. All of it runs on the driver's client (`src/DozerHost.cs`), which sends its edits to the server; the server checks who is driving, the distance, land claims and a rate limit, then changes the blocks. The other players get the heap's shape and draw it (`DozerHeapRenderer.cs`, sounds and dust in `DozerEffects.cs`). `EarthBlocks.cs` decides what can be dug and which slab a material leaves; `EarthSlabs.cs` makes those slabs fill up. D1 to D16 of the simulation suite cover it.
 - **Tractor and implements.** An implement is a trailer with `implement: { kind, at, side, width, speed, draft, tank }` in its `attributes.vehicle`: the working line (blocks ahead of the axle, and to the left of the hitch), its top speed at work and how hard it pulls. `sim/DirtBike.Sim/FieldWork.cs` holds the two game-free parts: `Swath` lists every block column the line has passed, once each, and `RowHold` steers along the grid. The work itself is done by the server alone (`FieldWorker` in `src/Implements.cs`), from where it has the implement, with the game's own farmland, crops and drops; the driver's client only sends "lower" and "raise". Sounds, dust and the turning parts are in `src/ImplementEffects.cs`; `tools/gen_field_sounds.py` makes the sounds.
+- **Boats.** `sim/DirtBike.Sim/Boat.cs` takes the place of the wheels when `Hull` is set: buoyancy at the draft (`HullDraft`), planing that lifts it out and trims the bow, thrust and steering at the propeller or the jet (`HullProp`, `HullJet`), side grip of the hull and the ground when it runs aground. `src/Cradle.cs` puts a boat on its trailer: the boat keeps the trailer's id in `morvCradle` and takes its pose from it, `cradle: { fits, x, y }` in the trailer's `attributes.vehicle` is the place. Spray, wake and the sound of the water are in `src/BoatEffects.cs`.
+- **Livestock.** `src/LivestockPen.cs`. The places in the pen are seats in the sense of the game (`IMountableSeat`), so the animals ride along in its own code. `morvHerd` on the trailer lists who stands where; the way up and down the ramp is worked out from the clock on every side.
+- **Paint.** All sheets of a vehicle's ten paints share one set of pixels and differ only in the palette, so the zip carries the red one and `config/paints/<vehicle>.json` with the palettes; `src/Paints.cs` makes the others when the game loads. Your own `<vehicle>-paint-<color>.png` in a resource pack takes precedence.
 - **Rendered engines.** `tools/esim_engine.py` makes every vehicle's loops with Engine Simulator (AngeTheGreat's open-source engine-sim, MIT). It simulates the engine itself (crank, piston, valves, combustion, the gas in the intake and exhaust) and makes the sound from the exhaust flow. `tools/esim/setup.sh` builds a small windowless renderer, `esrender`, from a pinned engine-sim checkout (small patches in `tools/esim/patches`: std::filesystem in place of Boost, a hook that captures the synthesizer before its auto-leveler, and cycle-to-cycle combustion variation, `esrender --cycle-var`; esrender also writes the simulated intake inflow and plenum pressure, and every valve's lift). Each engine is a script in `tools/esim/engines`: `atv450.mr`, a 95 × 63.4 mm 450 cc single with a light flywheel, a big cam and a free-flowing pipe; `mx250.mr`, the dirt bike's 250 cc four-stroke motocross single (72 × 61 mm: engine-sim's flame cannot keep up in a real 250F's very short stroke at high revs, so the stroke is longer and the spark advance large); `twin890.mr`, the enduro's 890 cc parallel twin with its crankpins 90° apart, firing 270° then 450° apart into one silencer; `turbo1000.mr`, the sport UTV's twin; `boxer1600.mr`, the buggy's air-cooled flat four with headers of unequal length into one stinger; `triple900.mr`, the utility UTV's small diesel; `four13600.mr`, the bulldozer's huge slow four (146 × 203 mm, wide ports so that one firing does not ring into the next), rendered with the throttle partly open at idle and on the overrun (`idle_throttle`, `off_throttle`: a diesel has no throttle plate), with a longer crank of its own (`start`) and the clatter of a real diesel: `tools/gen_diesel_knock.py` cuts the knocks out of a CC0 recording into `tools/esim/grains`, and `mech.grains` sets one, pitched down, on every simulated firing over a bed of the same machine's noise; `four3900.mr`, the tractor's old diesel four, and `triple900.mr` are made the same way; `sled850.mr`, the snowmobile's two-stroke twin, played by a four-stroke four that fires just as often (engine-sim has no two-strokes), with an expansion-chamber ring added afterwards. The first three use engine-sim's exhaust impulse response `minimal_muffling_02`, picked by ear from six. The idle, redline, stroke and layer rpm come from the entity json. Each layer is rendered on a simulated dyno that holds the crank at the layer's rpm, on full throttle (on-load) or with the throttle shut (overrun); the idle is the dyno holding idle rpm at the idle stop, which needs almost no torque. Because the crank angle is known at every sample, each loop is a whole number of cycles (about 4 s; idle 6 s) starting at the same crank angle, and its wrap crossfades into the cycle that really came next. Engine-sim's own combustion randomness fades out once the charge is turbulent, so above idle every cycle burned identically (successive cycles 98–99 % alike); `cycle_var` gives each combustion its own burning efficiency and flame speed (a Gaussian spread per vehicle, bounded at 2.5σ; the two share a common "combustion quality" (correlation 0.3) and a fifth of each cylinder's last draw carries into its next cycle; set for a 1.3–2 dB cycle-energy spread on load; the idle gets 30–40 % of it, loops below 2600 rpm 80 % on the ATV and the dirt bike). The intake sound is the rate of change of the simulated air flowing in from the atmosphere (a small opening radiates as a monopole) through a resonant airbox band per vehicle, with a smaller second resonance (`intake`), cut at the same samples as the exhaust and mixed under it: at most 12–16 dB under the exhaust on full throttle, less at low revs, and nearly silent on the overrun, where the closed throttle chokes the flow; near the redline, where the engine breathes less, the intake is lifted by at most `intake.top_db`. The mechanical sound comes from the simulated valves and crank, which engine-sim moves but does not sound: each valve meeting its seat (at the cam's closing velocity where the lift crosses the valve lash) and being picked up again strikes a few decaying head modes; the springs and followers add a noise that follows the valve's acceleration; piston slap at each firing TDC (found from the valve overlap), primary-gear mesh and bearing rumble make the rest (`mech`). Being load-independent it is set against the on-load sound at the same rpm (valvetrain 20–23 dB under it at idle, 24–28 dB at the redline; the rest 27–30 dB), so it comes through more on the overrun and at idle. The start adds a synthesised starter motor driven by the simulated cranking speed (commutator whine, pinion mesh and brushes, labouring on each compression, a solenoid clunk), 9 dB under idle; 30 ms after the catch its overrunning clutch lets go, the solenoid clicks out and the motor spins down on its own. There are three starts (`starts`), each its own combustion draw, the third cranking with less throttle and catching later, like a cold engine. The limiter is a free rev into the rev limiter (the dirt bike has too little power to spare at its redline to bounce off it, so it is rendered cutting at `limiter_rev` and pitched up to the redline). Start is the starter catching with the throttle cracked, the dyno then easing the revs down to idle by 1.8 s (`startTime`), with the catch flare held to 8 dB over idle; stop is the ignition cut at idle. Pops are afterfire pressure spikes convolved with the same exhaust impulse response: four kinds, four variants of each (`pops: 16`). All the layers then get one EQ that gives the ATV's layers the long-term spectrum of the real quad recording at the same revs (third-octave, ±12 dB); the dirt bike, another single, reuses that curve, so build the ATV first, and adds its own `post_eq` (leaner lows, more upper-mid rasp). Every other engine has its own `target` instead: the share of the sound in each octave, which one smooth curve gives its on-load loops on average (the quad's curve lifts everything under 130 Hz and cuts 250–320 Hz by 12 dB, which turned slow and even-firing engines into a hum at their firing note), `cap` in `even_orders` keeps any one firing order from standing far above the rest, and `loud_a` sets the vehicle's loudness by its A-weighted level; the dirt bike's overrun gets `off_eq` on top (it was two to three times brighter than on-load; more below 4000 rpm, less above 8000). Each loop's share of 320–650 Hz and above 1 kHz is then pulled onto the trend over the revs, so a loop whose harmonics happen to land on a pipe resonance does not stand out. Loudness follows `levels` (on-load −10 → 0 dB through the revs, overrun 10 dB under on-load at the bottom of the revs and 7–8 dB at the top, idle −17 dB, plus a per-vehicle gain). Loops of one engine share strongly periodic harmonics, so two neighbours can partly cancel in an equal-power crossfade (correlation down to −0.6: a 4 dB dip). The build measures each pair's correlation as the game plays them (averaged over eight relative loop positions, since loops of different lengths drift against each other by whole cycles) and their RMS ratio, and the same between each on-load loop and the overrun loop nearest it for the throttle crossfade, and writes them to the entity json (`xfadeOn`, `xfadeOff`, `xfadeLoad` and their `...Ratio`s); the mixer divides the excess or missing power out, by at most 3 dB. Renders are cached in `tools/esim/.work`; `--demo` renders one ride gesture through several exhaust impulse responses for listening.
 - **Recording analysis.** `tools/sample_engine.py` reads a real engine recording: it tracks the firing rate (a harmonic sieve, with the octave settled by how the combustion envelope repeats), finds every combustion near where that rate predicts it, and sorts the cycles into idle, on-throttle (revs rising) and overrun (revs falling). The tone match of the rendered engines takes the quad recording's on-throttle cycles from it; `--track` and `--epochs` plot what it found. `SOURCES` lists every recording with its licence and `--fetch` downloads them. (Up to 0.303.0-pre.7 it also built the ATV's loops from the recordings; that code is in the git history.)
 - **Gear change.** `tools/gen_sounds.py` makes the gear change: a muted thunk, a soft 3 ms strike on the gearbox's low modes, low-passed at 2.5 kHz, peaking at -14 dBFS and played at about a third of the engine's volume. Its loudness reference is the top on-load loop of a small physical exhaust model (blowdown pulses through a Kelly-Lochbaum waveguide). It also mixes ride previews and measures loops (`--preview`, `--analyze`, `--measure`), and holds the four afterfire kinds the rendered pops use. (Up to 0.303.0-pre.3 it synthesised the whole engine; that code is in the git history.)
@@ -497,7 +540,7 @@ dotnet run -c Release --project sim/SimHarness -- --trace <terrain>@<speed> --ou
 
 `--help` lists the other modes (`--profile`, `--bench`, `--set Tunable=value`).
 
-Current status (0.710.0-pre.1, `--quick`): all checks pass but two. The two failures are the steep hillside route at 28 and 44 (a wheel sinks up to about 1.2 blocks into a step face while crawling or rolling back on the steepest slope; this predates 0.302). 4b allows a wheel 0.65 blocks into a step face since the front-wheel steering of 0.700.0-pre.5 (one tick at 0.611 in the 4-minute boost run). The timing check X11 can also fail when other heavy processes share the machine (median about 180 µs per tick). S1 checks the engine sound of the ten wheeled vehicles and the tractor: every file exists, the top gear is reached, the mix keeps constant power and no loop is pitched far from its own rpm, and every scripted ride finishes with a constant-power mix. V1 to V6 check the golf cart and the UTV (speeds, steps, jump heights, stability, side slopes, and that blocks cannot pass between the sample points of their wide footprint). V7 to V10 check the trailers (no gap at the coupler, folding and straightening, stairs and walls, server and client agreeing, settling after unhitching), V11 and V12 the snowmobile, buggy and utility UTV on the surfaces they are made for. With `--vehicle enduro` or `--vehicle atv` the suite also reports the dirt-bike calibration targets (top speed 28, jump 4.5 blocks, ramp air windows, cornering slip) as failures, as expected for a different vehicle.
+Current status (0.710.0-pre.1, `--quick`): all checks pass but two. The two failures are the steep hillside route at 28 and 44 (a wheel sinks up to about 1.2 blocks into a step face while crawling or rolling back on the steepest slope; this predates 0.302). 4b allows a wheel 0.65 blocks into a step face since the front-wheel steering of 0.700.0-pre.5 (one tick at 0.611 in the 4-minute boost run). The timing check X11 can also fail when other heavy processes share the machine (median about 180 µs per tick). S1 checks the engine sound of the ten wheeled vehicles, the tractor and the two boats: every file exists, the top gear is reached, the mix keeps constant power and no loop is pitched far from its own rpm, and every scripted ride finishes with a constant-power mix. V1 to V6 check the golf cart and the UTV (speeds, steps, jump heights, stability, side slopes, and that blocks cannot pass between the sample points of their wide footprint). V7 to V10 check the trailers (no gap at the coupler, folding and straightening, stairs and walls, server and client agreeing, settling after unhitching), V11 and V12 the snowmobile, buggy and utility UTV on the surfaces they are made for. B1 to B7 check the boats (floating and bobbing, speeds, turns, running aground, one block of water, waterfalls, a smooth line for the camera, coming off a trailer). With `--vehicle enduro` or `--vehicle atv` the suite also reports the dirt-bike calibration targets (top speed 28, jump 4.5 blocks, ramp air windows, cornering slip) as failures, as expected for a different vehicle.
 
 ## License
 
@@ -515,6 +558,9 @@ Current status (0.710.0-pre.1, `--quick`): all checks pass but two. The two fail
 - **0.710.0-pre.1**: the **bulldozer** and the **tractor**.
   - A farm tractor with six implements, each three blocks wide: plough, seed drill, harvester, fertiliser spreader, water sprayer and mower. Row hold keeps it straight and puts the next strip beside the last. See [The tractor](#the-tractor).
   - A tracked machine with a four-block blade. It cuts, carries and fills with a live mound of dirt that slumps and spills, and leaves real ground in half-block steps. Grade hold for level ground and even ramps, a ripper for soft rock. See [The bulldozer](#the-bulldozer).
+  - **Boats.** A work boat with four seats and a jet ski, each with a trailer. Launch them by backing the trailer into the water, and drive them back up onto it. See [Boats](#boats).
+  - A **livestock trailer**: lead your animals up the ramp on a rope or with feed, and take them along. See [Livestock trailer](#livestock-trailer).
+  - **Five new looks** for every vehicle, trailer and implement: white, gray, purple, pink and forest camo. The colors take the matching leather, the camo cattail or papyrus tops.
   - Plants, fences and the like give way to the blade, and what it breaks or finds is laid down beside its track.
   - The see-through hole in the foliage around your vehicle is as big as the vehicle needs, not always as big as for a dirt bike.
   - **Easier to get in.** You can now point at any part of a vehicle or trailer you see, blade, hood, roof or rear, also from right beside it and at the ends of long ones. Before, the game often picked what was next to it. Holding the run key no longer keeps you from getting in, and tall grass in front of a vehicle no longer gets in the way of an empty hand.
@@ -524,7 +570,7 @@ Current status (0.710.0-pre.1, `--quick`): all checks pass but two. The two fail
   - Grade hold starts at the ground the tracks stand on, not at the height the blade happens to have. Space and Ctrl move the held height by half a block; the slopes are now on the up and down arrow keys.
   - Fixed: getting out of a bed in the parked travel trailer could put you outside its wall.
   - New half-block slabs of soil, sand, gravel, clay and peat, made only by the bulldozer.
-  - The vehicle textures are stored with fewer colours and take about a third of the space, so the download is hardly bigger with the new machines and finishes (30.8 MB).
+  - The vehicle textures are stored with fewer colours and take about a third of the space, and the ten paints of a vehicle share one sheet, so the download has not grown with the new machines and looks (28 MB).
 
 - **0.700.0-pre.8**: new mod icon, and the website link in the mod list opens the mod's page again (the page had moved). Nothing else has changed since pre.7.
 - **0.700.0-pre.7**: owners, locks and a code review.

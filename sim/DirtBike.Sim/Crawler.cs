@@ -34,6 +34,7 @@ namespace DirtBike.Sim
 
         double CrawlerGround(double x, double z, out bool known)
         {
+            if (Tuning.Hull > 0) return HullSupport(x, z, out known);
             ColumnInfo c = Surface.Column(x, z, y + 0.3);
             known = c.Loaded && !c.Wall;
             if (!known) return y;   // a wall beside or ahead says nothing about the height; the footprint keeps out of it

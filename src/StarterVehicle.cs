@@ -17,7 +17,7 @@ namespace DirtBike
     public sealed class StarterVehicle
     {
         const string Key = "morvStarter";
-        static readonly string[] Colors = { "red", "blue", "green", "orange", "yellow", "black" };
+        static readonly string[] Colors = { "red", "blue", "green", "orange", "yellow", "black", "white", "gray", "purple", "pink" };
         readonly ICoreServerAPI api;
 
         public StarterVehicle(ICoreServerAPI api)

@@ -128,7 +128,10 @@ namespace DirtBike
         public bool ControlledByLivePlayer => Controller is EntityPlayer p && p.Alive && p.State != EnumEntityState.Despawned;
 
         /// <summary>True on the client of the player who is driving this bike (that client runs the physics).</summary>
-        public bool LocallySimulated => capi != null && Controller != null && Controller == capi.World.Player?.Entity;
+        public bool LocallySimulated => capi != null && Controller != null && Controller == capi.World.Player?.Entity && !Carried;
+
+        /// <summary>A boat on its trailer: nobody simulates it, it goes where the trailer goes (<see cref="Cradle"/>).</summary>
+        public bool Carried => Profile.Boat != null && entity is EntityDirtBike v && v.CarrierId != 0;
 
         /// <summary>Signed speed along the heading (blocks/s), from the sim when this side simulates.</summary>
         public double Speed => HasLiveSim ? sim.Cur.Speed : 0;
@@ -191,6 +194,7 @@ namespace DirtBike
             }
             if (sapi != null)
             {
+                if (Carried) { simValid = false; return; }
                 if (ControlledByLivePlayer)
                 {
                     // The rider's client is authoritative. Note: the server's PhysicsManager does NOT call
@@ -269,10 +273,12 @@ namespace DirtBike
                     // tracks are turned by the engine too, and its pump lifts the blade
                     if (tuning.Tracked > 0 || Profile.Tractor) input.Jump = false;
                     if (tuning.Tracked > 0) input.Left = input.Right = false;
+                    if (tuning.Hull > 0) input.Backward = false;
                 }
             }
             (entity as EntityDirtBike)?.TractorWork?.Tick(dt, sim, ref input);
             EaseOff(dt, input.Forward);
+            sim.Waves = tuning.Hull > 0;
             StepSim(dt, input);
             (entity as EntityDirtBike)?.DozerWork?.Tick(dt, sim, input);
             PushLocalRider();
@@ -297,6 +303,7 @@ namespace DirtBike
             EnsureSim();
             if (!simValid || ExternallyMoved()) HandOver();
             if (wakeRequested) { wakeRequested = false; sim.Wake(); sleepAccum = 0; }
+            sim.Waves = false;   // clients rock a boat that nobody drives themselves
 
             // nobody consumes events on the server; keep only what this call produced (test hook reads them)
             pendingEvents = default;

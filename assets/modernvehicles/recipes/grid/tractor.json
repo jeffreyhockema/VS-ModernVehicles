@@ -3,7 +3,7 @@
 		// A farm engine: two steel plates, four iron plates, two steel chains and one temporal gear. The leather color picks the paint job.
 		ingredientPattern: "SLS,PGP,C_C",
 		ingredients: {
-			"L": { type: "item", code: "game:leather-normal-*", name: "color", allowedVariants: ["red", "blue", "green", "orange", "yellow", "black"] },
+			"L": { type: "item", code: "game:leather-normal-*", name: "color", allowedVariants: ["red", "blue", "green", "orange", "yellow", "black", "white", "gray", "purple", "pink"] },
 			"S": { type: "item", code: "game:metalplate-steel" },
 			"P": { type: "item", code: "game:metalplate-iron", quantity: 2 },
 			"G": { type: "item", code: "game:gear-temporal" },
@@ -40,6 +40,20 @@
 		width: 3,
 		height: 3,
 		output: { type: "item", code: "modernvehicles:tractor-rusty" }
+	},
+	{
+		// Reeds instead of the leather, as for the hunter's backpack: forest camo
+		ingredientPattern: "SLS,PGP,C_C",
+		ingredients: {
+			"L": { type: "item", code: "game:*", allowedVariants: ["cattailtops", "papyrustops"] },
+			"S": { type: "item", code: "game:metalplate-steel" },
+			"P": { type: "item", code: "game:metalplate-iron", quantity: 2 },
+			"G": { type: "item", code: "game:gear-temporal" },
+			"C": { type: "item", code: "game:metalchain-steel" }
+		},
+		width: 3,
+		height: 3,
+		output: { type: "item", code: "modernvehicles:tractor-camo" }
 	},
 	{
 		// A board instead of the leather: the one patched up from scrap

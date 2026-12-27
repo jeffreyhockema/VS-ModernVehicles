@@ -25,7 +25,7 @@ namespace DirtBike
     {
         const string TowKey = "dirtbikeTow";
         const string SleeperKey = "morvehiclesSleeper";
-        const int StorageBox = 1, BunkBox = 2, BodyBox = 3, DrawbarBox = 4;
+        const int StorageBox = 1, BunkBox = 2, BodyBox = 3, DrawbarBox = 4, RampBox = 5;
 
         ICoreClientAPI capi;
         EntityBehaviorVehicleStorage storage;
@@ -48,6 +48,54 @@ namespace DirtBike
         public bool LoweredNow => Profile.Implement != null && WatchedAttributes.GetBool(FieldWorker.LoweredKey);
         /// <summary>Why a vehicle that cannot pull it cannot.</summary>
         internal string TooHeavy => Profile.Implement != null ? "modernvehicles:hitch-tractor" : "modernvehicles:hitch-class";
+
+        /// <summary>The animals; null on trailers that carry none.</summary>
+        public LivestockPen Pen { get; private set; }
+
+        // ---- the boat on it (Cradle)
+        EntityDirtBike boat;
+        bool boatLetGo;
+        float boatLook;
+        readonly BikePose boatPose = new BikePose();
+
+        /// <summary>The boat on the trailer, null = none. The boat keeps the link (EntityDirtBike.CarrierId) and reports here.</summary>
+        public EntityDirtBike Boat
+        {
+            get
+            {
+                EntityDirtBike b = boat;
+                if (b != null && (!b.Alive || b.State == EnumEntityState.Despawned || b.CarrierId != EntityId || World.GetEntityById(b.EntityId) != b)) boat = b = null;
+                return b;
+            }
+        }
+
+        internal void Hold(EntityDirtBike b) { if (Boat == null) boat = b; }
+        /// <summary>It does not take the boat back by itself before that has gone some way off.</summary>
+        internal void LetBoatGo() { boat = null; boatLetGo = true; }
+
+        /// <summary>Server, every tick: the boat goes where the trailer goes; an empty trailer looks out for one that comes in.</summary>
+        void TickCargo(float dt)
+        {
+            Pen?.ServerTick(dt);
+            if (Profile.Cradle == null) return;
+            EntityDirtBike b = Boat;
+            if (b == null)
+            {
+                if ((boatLook += dt) < 0.1f) return;
+                boatLook = 0;
+                if (!Cradle.CatchBoat(this, ref boatLetGo)) return;
+                b = Boat;
+                if (b == null) return;
+            }
+            boatPose.WheelRadius = b.Profile.WheelRadius;
+            Cradle.Lay(this, FreshPose(), boatPose, b.Physics.Tuning);
+            b.Pos.Dimension = Pos.Dimension;
+            b.Pos.X = boatPose.X; b.Pos.Y = boatPose.BaseY; b.Pos.Z = boatPose.Z;
+            b.Pos.Yaw = boatPose.Yaw; b.Pos.Pitch = boatPose.BodyPitch; b.Pos.Roll = boatPose.Lean;
+            b.Pos.Motion.Set(0, 0, 0);
+            b.OnGround = true;
+            b.PositionBeforeFalling.Set(b.Pos.X, b.Pos.Y, b.Pos.Z);
+        }
 
         /// <summary>The tools on it; null on trailers without places for them.</summary>
         public ToolRack Rack { get; private set; }
@@ -75,6 +123,7 @@ namespace DirtBike
             if (storage != null && storage.Spec == null) storage = null;
             if (Profile.Rack != null) Rack = new ToolRack(this, Profile.Rack);
             if (Profile.Implement != null && api is Vintagestory.API.Server.ICoreServerAPI server) Work = new FieldWorker(server, this, Profile.Implement, storage);
+            if (Profile.Pen != null) Pen = new LivestockPen(this, Profile.Pen);
             if (Profile.Bunk != null)
             {
                 Bunk = new SleeperBunk(this, Profile.Bunk);
@@ -95,6 +144,11 @@ namespace DirtBike
         public override void OnEntityDespawn(EntityDespawnData despawn)
         {
             if (World.Side == EnumAppSide.Server) Bunk?.Sleeper?.TryUnmount();
+            if (World.Side == EnumAppSide.Server && despawn?.Reason is EnumDespawnReason.Removed or EnumDespawnReason.Death or EnumDespawnReason.PickedUp)
+            {
+                Pen?.OpenForAll();
+                if (Boat is EntityDirtBike b) Cradle.Release(b);
+            }
             base.OnEntityDespawn(despawn);
         }
 
@@ -163,6 +217,7 @@ namespace DirtBike
             {
                 tow?.Attach(this);
                 Bunk?.ClientTick(dt, WatchedAttributes.GetLong(SleeperKey, 0));
+                Pen?.ClientTick(dt);
                 if (Profile.Implement != null) TrailerRenderer?.UpdateSound(dt);
                 return;
             }
@@ -201,7 +256,7 @@ namespace DirtBike
                 if (following) { following = false; s.Release(); }
                 if (CoupleWhenBackedUp(dt)) return;
                 // asleep: look once a second whether the ground is still there
-                if (s.Settled && (idle += dt) < 1) return;
+                if (s.Settled && (idle += dt) < 1) { TickCargo(dt); return; }
                 idle = 0;
                 terrain.KeepTicks = s.Settled ? 1 : 8;   // the once-a-second look must see the blocks of now
                 s.Stand(dt);
@@ -212,6 +267,7 @@ namespace DirtBike
             Pos.Motion.Set(0, 0, 0);
             OnGround = !s.Airborne;
             PositionBeforeFalling.Set(Pos.X, Pos.Y, Pos.Z);
+            TickCargo(dt);
         }
 
         void Publish(TrailerSim s)
@@ -316,6 +372,13 @@ namespace DirtBike
         /// </summary>
         public void FrameUpdate(float dt)
         {
+            if (frame == BikeRenderClock.Frame) return;   // the boat on it has asked already
+            Move(dt);
+            Pen?.FrameUpdate();
+        }
+
+        void Move(float dt)
+        {
             EntityDirtBike tow = Tow;
             TrailerSim s = Sim;
             terrain.Dimension = Pos.Dimension;
@@ -417,6 +480,15 @@ namespace DirtBike
                     RackSpec.Place p = Rack.Spec.Places[i];
                     r.Test(p.Fwd0, p.Fwd1, p.Up0, p.Up1, p.Left0, p.Left1, ToolRack.FirstBox + i);
                 }
+            if (Pen != null)
+            {
+                // the walls and what stands between them; behind them the gate, up or down
+                PenSpec p = Pen.Spec;
+                front = p.Fwd1;
+                r.Test(p.Fwd0, p.Fwd1, p.Up0, p.Up1, p.Left0, p.Left1, 0);
+                if (Pen.GateOpen) r.Test(p.Fwd0 - p.Ramp, p.Fwd0, 0, p.Up0 + 0.1, p.Left0, p.Left1, RampBox);
+                else r.Test(p.Fwd0 - 0.15, p.Fwd0 + 0.05, p.Up0 - 0.2, p.Up1, p.Left0, p.Left1, RampBox);
+            }
             if (Spec.Parks)
             {
                 front = Spec.Length - 1.65;
@@ -457,6 +529,8 @@ namespace DirtBike
                 if (Bunk != null && Bunk.Occupied) { VehiclePickup.Error(byEntity, "bunk", "modernvehicles:bunk-occupied"); return; }
                 if (TowId != 0 && World.Side == EnumAppSide.Server) { VehiclePickup.Error(byEntity, "hitch", "modernvehicles:pickup-hitched"); return; }
                 if (Spec.Parks && World.Side == EnumAppSide.Server && TravelPark.HasCargo(this)) { VehiclePickup.Error(byEntity, "travel", "modernvehicles:pickup-travelfull"); return; }
+                if (Pen != null && World.Side == EnumAppSide.Server && !Pen.Empty) { VehiclePickup.Error(byEntity, "pen", "modernvehicles:pickup-animals"); return; }
+                if (Boat != null && World.Side == EnumAppSide.Server) { VehiclePickup.Error(byEntity, "boat", "modernvehicles:pickup-boat"); return; }
                 if (Rack != null && World.Side == EnumAppSide.Server && !Rack.Empty) { VehiclePickup.Error(byEntity, "rack", "modernvehicles:pickup-rackfull"); return; }
                 VehiclePickup.Try(this, byEntity, storage);
                 return;
@@ -482,6 +556,8 @@ namespace DirtBike
             }
             if (cargo) storage.Use(byEntity);
             else if (World.Side != EnumAppSide.Server) return;
+            else if (Pen != null && !drawbar) UsePen(byEntity, es != null && es.Entity == this && es.SelectionBoxIndex == RampBox);
+            else if (!drawbar && Cradle.BoatNear(this) is EntityDirtBike boatNear) LoadBoat(byEntity, boatNear);
             else if (Spec.Parks && TowId == 0 && es != null && es.Entity == this && es.SelectionBoxIndex == BodyBox) SetUp(byEntity);
             else ToggleHitch(byEntity);
         }
@@ -496,6 +572,23 @@ namespace DirtBike
             if (!holds.TryGetValue(byEntity.EntityId, out long until) || now > until) return false;
             holds[byEntity.EntityId] = now + 400;
             return true;
+        }
+
+        void UsePen(EntityAgent byEntity, bool ramp)
+        {
+            long now = World.ElapsedMilliseconds;
+            if (now - lastToggle < 700) return;
+            lastToggle = now;
+            if (byEntity is not EntityPlayer ep || World.PlayerByUid(ep.PlayerUID) is not IPlayer plr || !VehicleAccess.Allowed(this, plr, EnumBlockAccessFlags.Use)) return;
+            Pen.Use(byEntity, ramp);
+        }
+
+        void LoadBoat(EntityAgent byEntity, EntityDirtBike b)
+        {
+            long now = World.ElapsedMilliseconds;
+            if (now - lastToggle < 600) return;
+            lastToggle = now;
+            Cradle.TryLoad(this, b, byEntity);
         }
 
         /// <summary>The travel trailer becomes a place to live in; the player hears why when there is no room for it here.</summary>
@@ -634,6 +727,14 @@ namespace DirtBike
 
         public override bool CanCollect(Entity byEntity) => false;
 
+        public override string GetInfoText()
+        {
+            if (Pen == null) return base.GetInfoText();
+            var text = new System.Text.StringBuilder(base.GetInfoText()?.TrimEnd()).AppendLine();
+            Pen.Describe(text);
+            return text.ToString().TrimStart();
+        }
+
         public override WorldInteraction[] GetInteractionHelp(IClientWorldAccessor world, EntitySelection es, IClientPlayer player)
         {
             if (Bunk != null && player?.Entity?.MountedOn == Bunk)
@@ -647,7 +748,17 @@ namespace DirtBike
             bool bed = Bunk != null && es != null && es.SelectionBoxIndex == BunkBox;
             bool body = Spec.Parks && TowId == 0 && es != null && es.SelectionBoxIndex == BodyBox;
             bool cargo = storage != null && es != null && es.SelectionBoxIndex == StorageBox;
-            string action = body ? "modernvehicles:interact-setup" : bed ? (WatchedAttributes.GetBool(EntityBehaviorVehicleStorage.BedLoadedKey) ? "modernvehicles:interact-bedfull" : "modernvehicles:interact-sleep") : cargo ? "modernvehicles:interact-storage" : Tow != null ? "modernvehicles:interact-unhitch" : "modernvehicles:interact-hitch";
+            if (Pen != null && !drawbar)
+            {
+                bool ramp = es != null && es.SelectionBoxIndex == RampBox;
+                string pen = !Pen.GateOpen ? "modernvehicles:interact-gateopen" : ramp || !Pen.AnyWaiting ? "modernvehicles:interact-gateclose" : "modernvehicles:interact-letout";
+                return new WorldInteraction[]
+                {
+                    new WorldInteraction { ActionLangCode = pen, MouseButton = EnumMouseButton.Right },
+                    new WorldInteraction { ActionLangCode = "modernvehicles:interact-pickup", HotKeyCode = "shift", MouseButton = EnumMouseButton.Right },
+                };
+            }
+            string action = Profile.Cradle != null && !drawbar && Cradle.BoatNear(this) != null ? "modernvehicles:interact-boatload" : body ? "modernvehicles:interact-setup" : bed ? (WatchedAttributes.GetBool(EntityBehaviorVehicleStorage.BedLoadedKey) ? "modernvehicles:interact-bedfull" : "modernvehicles:interact-sleep") : cargo ? "modernvehicles:interact-storage" : Tow != null ? "modernvehicles:interact-unhitch" : "modernvehicles:interact-hitch";
             return new WorldInteraction[]
             {
                 new WorldInteraction { ActionLangCode = action, MouseButton = EnumMouseButton.Right },

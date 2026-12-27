@@ -3,7 +3,7 @@
 		// The utility trailer with a rack: four iron plates, planks and two nails and strips. No temporal gear. The leather color picks the paint job.
 		ingredientPattern: "PLP,WWW,NPN",
 		ingredients: {
-			"L": { type: "item", code: "game:leather-normal-*", name: "color", allowedVariants: ["red", "blue", "green", "orange", "yellow", "black"] },
+			"L": { type: "item", code: "game:leather-normal-*", name: "color", allowedVariants: ["red", "blue", "green", "orange", "yellow", "black", "white", "gray", "purple", "pink"] },
 			"P": { type: "item", code: "game:metalplate-iron" },
 			"W": { type: "item", code: "game:plank-*" },
 			"N": { type: "item", code: "game:metalnailsandstrips-*", allowedVariants: ["copper", "tinbronze", "bismuthbronze", "blackbronze", "iron"] }
@@ -37,6 +37,19 @@
 		width: 3,
 		height: 3,
 		output: { type: "item", code: "modernvehicles:tooltrailer-rusty" }
+	},
+	{
+		// Reeds instead of the leather, as for the hunter's backpack: forest camo
+		ingredientPattern: "PLP,WWW,NPN",
+		ingredients: {
+			"L": { type: "item", code: "game:*", allowedVariants: ["cattailtops", "papyrustops"] },
+			"P": { type: "item", code: "game:metalplate-iron" },
+			"W": { type: "item", code: "game:plank-*" },
+			"N": { type: "item", code: "game:metalnailsandstrips-*", allowedVariants: ["copper", "tinbronze", "bismuthbronze", "blackbronze", "iron"] }
+		},
+		width: 3,
+		height: 3,
+		output: { type: "item", code: "modernvehicles:tooltrailer-camo" }
 	},
 	{
 		// A board instead of the leather: the one patched up from scrap

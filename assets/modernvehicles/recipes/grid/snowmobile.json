@@ -3,7 +3,7 @@
 		// Two steel plates, one temporal gear and three steel chains for the track. The leather color picks the paint job.
 		ingredientPattern: "_L_,SGS,CCC",
 		ingredients: {
-			"L": { type: "item", code: "game:leather-normal-*", name: "color", allowedVariants: ["red", "blue", "green", "orange", "yellow", "black"] },
+			"L": { type: "item", code: "game:leather-normal-*", name: "color", allowedVariants: ["red", "blue", "green", "orange", "yellow", "black", "white", "gray", "purple", "pink"] },
 			"S": { type: "item", code: "game:metalplate-steel" },
 			"C": { type: "item", code: "game:metalchain-steel" },
 			"G": { type: "item", code: "game:gear-temporal" }
@@ -37,6 +37,19 @@
 		width: 3,
 		height: 3,
 		output: { type: "item", code: "modernvehicles:snowmobile-rusty" }
+	},
+	{
+		// Reeds instead of the leather, as for the hunter's backpack: forest camo
+		ingredientPattern: "_L_,SGS,CCC",
+		ingredients: {
+			"L": { type: "item", code: "game:*", allowedVariants: ["cattailtops", "papyrustops"] },
+			"S": { type: "item", code: "game:metalplate-steel" },
+			"C": { type: "item", code: "game:metalchain-steel" },
+			"G": { type: "item", code: "game:gear-temporal" }
+		},
+		width: 3,
+		height: 3,
+		output: { type: "item", code: "modernvehicles:snowmobile-camo" }
 	},
 	{
 		// A board instead of the leather: the one patched up from scrap

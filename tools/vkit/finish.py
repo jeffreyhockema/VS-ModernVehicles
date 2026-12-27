@@ -38,6 +38,9 @@ RUSTY = {
     "seeder": FARM, "harvester": FARM, "spreader": FARM, "sprayer": FARM, "mower": FARM, "trailer": _p((118, 148, 164), CREAM),
     "cargotrailer": _p((150, 146, 112), (88, 98, 84)), "sleepertrailer": _p((136, 164, 146), CREAM), "traveltrailer": _p((112, 158, 156), CREAM),
     "tooltrailer": _p((122, 166, 158), CREAM),
+    "motorboat": _p((104, 142, 124), CREAM, (150, 66, 46)), "boattrailer": _p((104, 142, 124), CREAM, (150, 66, 46)),
+    "livestocktrailer": _p((164, 88, 66), CREAM),
+    "jetski": _p((92, 142, 146), (208, 196, 164), (168, 84, 60)), "jetskitrailer": _p((172, 96, 66), CREAM),
 }
 # where the panels of the patchwork finish come from
 DONORS = {
@@ -54,9 +57,13 @@ PATCHWORK = {
     "plough": "sky brick grey", "seeder": "mustard sky oxide grey", "harvester": "brick sky mustard grey", "spreader": "grey sky brick mustard",
     "sprayer": "cream sky oxide grey", "mower": "olive brick grey sky", "trailer": "oxide teal mustard grey", "cargotrailer": "olive cream oxide sky",
     "sleepertrailer": "cream teal brick grey", "traveltrailer": "brick mustard sky", "tooltrailer": "navy cream grey orange",
+    "motorboat": "teal cream oxide mustard", "boattrailer": "brick sky mustard grey",
+    "livestocktrailer": "sky oxide cream olive",
+    "jetski": "orange teal cream grey", "jetskitrailer": "grey sky mustard oxide",
 }
 NUMBER = {"dirtbike": "7", "enduro": "31", "atv": "4", "clunker": "13", "golfcart": "9", "utv": "66", "farmutv": "2", "pickup": "13", "buggy": "53",
-          "snowmobile": "8", "bulldozer": "1", "tractor": "5"}
+          "snowmobile": "8", "bulldozer": "1", "tractor": "5",
+          "livestocktrailer": "42", "jetski": "21", "motorboat": "23"}
 
 # ---------------------------------------------------------------- what the parts outside the paint are made of
 

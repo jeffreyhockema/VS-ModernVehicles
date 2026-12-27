@@ -369,7 +369,8 @@ namespace SimHarness
             foreach (string sc in ScenarioNames.Where(x => x != "lap"))
             {
                 var (fr, _, _) = RunScenario(vehicle, sc);
-                if (fr.Count == 0 || fr[^1].T >= 69.9f) bad.Add(sc + " did not finish");
+                // (the scenarios are on land: a boat only sits there and revs)
+                if (fr.Count == 0 || fr[^1].T >= 69.9f && vehicle is not ("motorboat" or "jetski")) bad.Add(sc + " did not finish");
                 foreach (Frame f in fr.Where(f => f.T > spec.StartTime + 0.1f))
                 {
                     float pw = f.W.Sum(w => w * w);
@@ -408,7 +409,7 @@ namespace SimHarness
         static void S1_EngineSound()
         {
             var parts = new List<string>(); var bad = new List<string>();
-            foreach (string v in Vehicles.Names.Union(new[] { "golfcart", "utv", "tractor" }))
+            foreach (string v in Vehicles.Names.Union(new[] { "golfcart", "utv", "tractor", "motorboat", "jetski" }))
             {
                 bad.AddRange(EngineTrace.Check(v, out string sum).Select(b => v + ": " + b));
                 parts.Add(sum);

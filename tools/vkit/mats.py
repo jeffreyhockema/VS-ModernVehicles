@@ -252,9 +252,30 @@ TAIL_ON = Mat("tailon", (236, 40, 30), pattern=_lamp, grain=0.01, edge=0.0, ao=0
 BRAKE_ON = Mat("brakeon", (255, 74, 52), pattern=_lamp, grain=0.01, edge=0.0, ao=0.0, dirt=0.0, glow=255)
 INDICATOR = Mat("indicator", (232, 136, 30), pattern=_lamp, grain=0.03, edge=0.0, ao=0.4, dirt=0.3)
 
-# ---------------------------------------------------------------- colour variants (six, the codes of the entity json)
+# ---------------------------------------------------------------- colour variants (the codes of the entity json)
+# "pattern": f(points, outward normal, slots, colours) -> colours, laid over the palette
 
 WHITE_, BLACK_ = (234, 234, 228), (30, 31, 35)
+
+CAMO = np.array([(86, 98, 54), (96, 74, 48), (158, 142, 102), (46, 52, 36)], float)      # green, brown, tan, dark green
+
+
+def forest_camo(P, n, slot, col):
+    """Blocky patches on the main colour, a model pixel at a time, running on across the panels. White lettering is toned down."""
+    Q = np.floor(P - .3 * np.asarray(n, float)) + .5          # from just under the surface: a face right on the grid must not flicker
+    q = Q * [.75, 1.15, .75]                                  # patches lie longer than they are high
+    a, b, c = fbm(q, 9.0, 81, 2), fbm(q, 8.0, 87, 2), fbm(q, 6.5, 93, 2)
+    k = np.zeros(len(P), int)
+    k[a > .56] = 1
+    k[(b > .60) & (k == 0) | (b > .66)] = 2
+    k[c > .64] = 3
+    out = col.copy()
+    main = slot == 1
+    out[main] = CAMO[k[main]]
+    out[slot == 5] = (196, 190, 166)
+    return out
+
+
 PALETTES = {
     "red":    dict(primary=(196, 34, 30),  secondary=WHITE_,          accent=(34, 35, 40),   dark=(104, 18, 18)),
     "blue":   dict(primary=(28, 84, 188),  secondary=WHITE_,          accent=(240, 196, 40), dark=(16, 42, 100)),
@@ -262,4 +283,9 @@ PALETTES = {
     "orange": dict(primary=(236, 106, 20), secondary=(34, 35, 40),    accent=WHITE_,         dark=(146, 58, 10)),
     "yellow": dict(primary=(236, 190, 30), secondary=(38, 62, 130),   accent=WHITE_,         dark=(150, 112, 14)),
     "black":  dict(primary=(46, 47, 52),   secondary=(176, 178, 184), accent=(196, 34, 30),  dark=(24, 24, 28)),
+    "white":  dict(primary=(226, 225, 217), secondary=(66, 69, 76),   accent=(38, 40, 46),   dark=(128, 129, 130)),
+    "gray":   dict(primary=(128, 131, 134), secondary=(52, 54, 59),   accent=(230, 108, 28), dark=(74, 76, 80)),
+    "purple": dict(primary=(102, 42, 108), secondary=(232, 222, 196), accent=(212, 166, 66), dark=(56, 22, 62)),
+    "pink":   dict(primary=(222, 138, 154), secondary=(240, 236, 226), accent=(122, 48, 66), dark=(150, 82, 98)),
+    "camo":   dict(primary=(86, 98, 54),   secondary=(44, 45, 43),    accent=(158, 142, 102), dark=(60, 64, 44), pattern=forest_camo),
 }

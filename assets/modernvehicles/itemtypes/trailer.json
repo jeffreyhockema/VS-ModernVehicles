@@ -2,7 +2,7 @@
 	code: "trailer",
 	class: "ItemDirtBike",
 	variantgroups: [
-		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black", "rusty", "patchwork"] }
+		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black", "white", "gray", "purple", "pink", "camo", "rusty", "patchwork"] }
 	],
 	shape: { base: "modernvehicles:entity/trailer", ignoreElements: ["LightsOn*", "BrakeOn*", "Loaded*"] },
 	shapeByType: { "*-patchwork": {}, "*": { ignoreElements: ["Patchwork*"] } },

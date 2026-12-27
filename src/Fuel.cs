@@ -157,7 +157,7 @@ namespace DirtBike
             double dx = p.X - lastX, dy = p.Y - lastY, dz = p.Z - lastZ, d = Math.Sqrt(dx * dx + dz * dz);
             bool first = !known;
             lastX = p.X; lastY = p.Y; lastZ = p.Z;
-            known = vehicle.Rider is EntityPlayer ep && ep.State != EnumEntityState.Despawned;   // a driver who logged out burns nothing
+            known = vehicle.CarrierId == 0 && vehicle.Rider is EntityPlayer ep && ep.State != EnumEntityState.Despawned;   // a driver who logged out burns nothing
             if (!known) { Flush(); return; }
             var driver = (EntityPlayer)vehicle.Rider;
             if (!Active || driver.Player?.WorldData?.CurrentGameMode == EnumGameMode.Creative || Level <= 0) { used = 0; return; }
@@ -167,6 +167,7 @@ namespace DirtBike
                 float ground = SurfaceFactor[(int)surface];
                 // a crawler track is at home on snow; everything else costs it more
                 if (vehicle.Profile.CrawlerPitch > 0) ground = surface == SurfaceKind.Snow || surface == SurfaceKind.Ice ? 1f : 1.6f;
+                if (vehicle.Profile.Boat != null) ground = 1;   // its numbers are for the water
                 TrailerSpec behind = vehicle.Towed?.Spec;
                 float load = ground * (behind == null ? 1 : 1 + 0.9f * (1 - behind.Power)) * (vehicle.DozerDuty != null || vehicle.Profile.Tractor ? 1 + 0.8f * vehicle.WorkLoad     // there Sprint lowers the blade or the implement
                     : driver.Controls.Sprint && driver.Controls.Forward ? 1.3f : 1f);

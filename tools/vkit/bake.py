@@ -212,6 +212,8 @@ def _compose(r, pal):
     if r["slot"] is not None:
         lut = np.array([(0, 0, 0), pal["primary"], pal["secondary"], pal["accent"], pal["dark"], M.WHITE_, M.BLACK_], float)
         col = lut[r["slot"]]
+        if "pattern" in pal:
+            col = pal["pattern"](r["P"], r["n"], r["slot"], col)
     else:
         col = np.repeat(np.array([m.color], float), len(r["mult"]), 0)
     if r["over"] is not None:
@@ -342,12 +344,13 @@ def bake(veh, density=4.0, dirt=0.5, dirt_height=14.0, ao_strength=0.85, rays=48
         r["sheet"] = "paint" if r["m"].paint else "base"
         r["id"] = packs[r["sheet"]].add(r["tw"], r["th"])
 
-    sizes = {}
+    sizes, plain = {}, {}
     for sheet, pk in packs.items():
         if not pk.items:
             continue
         hh = pk.run()
         sizes[sheet] = (width, hh)
+        plain = {}                  # the looks that differ in the colours of the paint alone share one image
         for cn, pal in (colors.items() if sheet == "paint" else [("", M.PALETTES["red"])]):
             img = np.zeros((hh, width, 4), np.uint8)
             for r in recs:
@@ -356,7 +359,12 @@ def bake(veh, density=4.0, dirt=0.5, dirt_height=14.0, ao_strength=0.85, rays=48
                 w, h, x, y = pk.items[r["id"]]
                 px = np.concatenate([_compose(r, pal), (r["alpha"] * 255)[:, None]], 1).reshape(h, w, 4)
                 img[y - 1:y + h + 1, x - 1:x + w + 1] = np.pad(px, ((1, 1), (1, 1), (0, 0)), "edge").round().astype(np.uint8)
-            png.save(img, os.path.join(tdir, f"{veh.name}-{sheet}" + (f"-{cn}" if cn else "") + ".png"))
+            if cn and "pattern" not in pal:
+                plain[cn] = img
+            else:
+                png.save(img, os.path.join(tdir, f"{veh.name}-{sheet}" + (f"-{cn}" if cn else "") + ".png"))
+        if plain:
+            off = png.save_paints(plain, os.path.join(tdir, veh.name + "-paint-{}.png"), os.path.join(out, "config", "paints", veh.name + ".json"))
 
     # ---- the weathered finishes, and the extra parts of the patchwork one
     extra = {}
@@ -462,7 +470,7 @@ def bake(veh, density=4.0, dirt=0.5, dirt_height=14.0, ao_strength=0.85, rays=48
     os.makedirs(os.path.dirname(sp), exist_ok=True)
     with open(sp, "w", encoding="utf-8") as f:
         json.dump(shape, f, separators=(",", ":"))
-    info = dict(boxes=len(parts), quads=quads, sheets=sizes, json_kb=os.path.getsize(sp) // 1024, seconds=round(time.time() - t00, 1))
+    info = dict(boxes=len(parts), quads=quads, sheets=sizes, paints_off=off if plain else None, json_kb=os.path.getsize(sp) // 1024, seconds=round(time.time() - t00, 1))
     if not quiet:
         print(veh.name, info)
     return info

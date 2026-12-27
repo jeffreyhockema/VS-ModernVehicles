@@ -1,0 +1,44 @@
+{
+	code: "livestocktrailer",
+	class: "ItemDirtBike",
+	variantgroups: [
+		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black", "white", "gray", "purple", "pink", "camo", "rusty", "patchwork"] }
+	],
+	shape: { base: "modernvehicles:entity/livestocktrailer", ignoreElements: ["LightsOn*", "BrakeOn*", "Loaded*"] },
+	shapeByType: { "*-patchwork": {}, "*": { ignoreElements: ["Patchwork*"] } },
+	textures: {
+		"paint": { base: "modernvehicles:entity/vehicle/livestocktrailer-paint-{color}" }
+	},
+	texturesByType: {
+		"*-rusty": { "base": { base: "modernvehicles:entity/vehicle/livestocktrailer-base-rusty" } },
+		"*-patchwork": { "base": { base: "modernvehicles:entity/vehicle/livestocktrailer-base-rusty" } }
+	},
+	attributes: {
+		rotateWhenFalling: false,
+		handbook: {
+			groupBy: ["livestocktrailer-*"]
+		}
+	},
+	heldTpIdleAnimation: "holdbothhandslarge",
+	maxstacksize: 1,
+	materialDensity: 600,
+	creativeinventory: { "general": ["*"], "items": ["*"], "tools": ["*"], "modernvehicles": ["*"] },
+	guiTransform: {
+		translation: { x: 3.8, y: 6, z: 0 },
+		rotation: { x: 24, y: 44, z: 0 },
+		origin: { x: 0.5, y: 0.5, z: 0.5 },
+		scaleXyz: { x: 0.41, y: -0.41, z: 0.41 }
+	},
+	tpHandTransform: {
+		translation: { x: -2.7, y: -3.9, z: -2.1 },
+		rotation: { x: -102, y: 175.4, z: 103.5 },
+		origin: { x: 0.5, y: 0.5, z: 0.5 },
+		scale: 0.185
+	},
+	groundTransform: {
+		translation: { x: 0, y: 0, z: 0 },
+		rotation: { x: 0, y: 0, z: 0 },
+		origin: { x: 0.5, y: 0, z: 0.5 },
+		scale: 1.1
+	}
+}

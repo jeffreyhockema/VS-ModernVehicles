@@ -85,7 +85,8 @@ SKID = M.ALU.but(name="skid", color=(146, 148, 152), dirt=.55, wear=.2, pattern=
 
 # The paint sheets of this vehicle use the shared palettes, but their "dark" slot carries a highlight colour instead:
 # springs, calipers, harness, seat piping.
-POP = dict(red=(244, 186, 34), blue=(244, 200, 44), green=(246, 214, 46), orange=(238, 238, 230), yellow=(212, 44, 34), black=(214, 36, 30))
+POP = dict(red=(244, 186, 34), blue=(244, 200, 44), green=(246, 214, 46), orange=(238, 238, 230), yellow=(212, 44, 34), black=(214, 36, 30),
+           white=(204, 40, 34), gray=(230, 108, 28), purple=(232, 176, 60), pink=(108, 176, 172), camo=(150, 134, 94))
 COLORS = {k: {**p, "dark": POP[k]} for k, p in M.PALETTES.items()}
 
 

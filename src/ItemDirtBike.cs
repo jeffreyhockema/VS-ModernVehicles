@@ -16,6 +16,13 @@ namespace DirtBike
     {
         public override void OnHeldInteractStart(ItemSlot slot, EntityAgent byEntity, BlockSelection blockSel, EntitySelection entitySel, bool firstEvent, ref EnumHandHandling handHandling)
         {
+            // a boat for the trailer one points at
+            if (entitySel?.Entity is EntityTrailer onto && byEntity is EntityPlayer owner && onto.Boat == null && onto.Profile.Cradle?.Fits == FirstCodePart())
+            {
+                handHandling = EnumHandHandling.PreventDefaultAction;
+                if (firstEvent && api.Side == EnumAppSide.Server) PutOn(onto, slot, owner);
+                return;
+            }
             if (blockSel == null || !(byEntity is EntityPlayer eplr))
             {
                 base.OnHeldInteractStart(slot, byEntity, blockSel, entitySel, firstEvent, ref handHandling);
@@ -48,6 +55,15 @@ namespace DirtBike
             int oy = blockSel.DidOffset ? 0 : blockSel.Face.Normali.Y;
             int oz = blockSel.DidOffset ? 0 : blockSel.Face.Normali.Z;
             var at = new Vec3d(blockSel.Position.X + ox + 0.5, blockSel.Position.Y + oy, blockSel.Position.Z + oz + 0.5);
+            VehicleProfile what = VehicleProfile.For(type, api.Logger);
+            if (what.Boat != null)
+            {
+                // on the water it lies as deep as it floats
+                var hull = new SimTuning();
+                what.Apply(hull);
+                double water = Cradle.WaterAt(byEntity.World.BlockAccessor, new BlockPos(blockSel.Position.dimension), blockSel.Position.dimension, at.X, at.Y - 0.1, at.Z);
+                if (!double.IsNaN(water)) at.Y = Math.Max(at.Y - 1, water - hull.HullDraft);
+            }
             if (!FindSpace(byEntity.World, type, bike.CollisionBox, at, byEntity.Pos.Yaw))
             {
                 (player as IServerPlayer)?.SendIngameError("nospace", Lang.GetL((player as IServerPlayer)?.LanguageCode, "modernvehicles:place-nospace"));
@@ -66,6 +82,28 @@ namespace DirtBike
                 slot.TakeOut(1);
                 slot.MarkDirty();
             }
+        }
+
+        /// <summary>Server: a boat straight from the hand onto its trailer.</summary>
+        void PutOn(EntityTrailer trailer, ItemSlot slot, EntityPlayer owner)
+        {
+            IPlayer player = trailer.World.PlayerByUid(owner.PlayerUID);
+            if (player == null || !VehicleAccess.Allowed(trailer, player, EnumBlockAccessFlags.Use)) return;
+            EntityProperties type = trailer.World.GetEntityType(new AssetLocation(Code.Domain, Code.Path));
+            if (type == null || trailer.World.ClassRegistry.CreateEntity(type) is not EntityDirtBike boat) return;
+            Cradle.Place(trailer, trailer.Pose, out double x, out double y, out double z);
+            boat.Pos.SetPos(x, y, z);
+            boat.Pos.Dimension = trailer.Pos.Dimension;
+            boat.Pos.Yaw = trailer.Pos.Yaw;
+            boat.PositionBeforeFalling.Set(x, y, z);
+            boat.WatchedAttributes.SetLong(Cradle.CarrierKey, trailer.EntityId);
+            VehicleFuel.Load(trailer.World, boat, VehicleProfile.For(type, api.Logger), slot.Itemstack);
+            VehicleAccess.SetOwner(boat, player);
+            trailer.World.SpawnEntity(boat);
+            Cradle.Load(trailer, boat);
+            if (player.WorldData.CurrentGameMode == EnumGameMode.Creative) return;
+            slot.TakeOut(1);
+            slot.MarkDirty();
         }
 
         /// <summary>

@@ -4,7 +4,7 @@
 		// the paint job.
 		ingredientPattern: "WLW,PGP,W_W",
 		ingredients: {
-			"L": { type: "item", code: "game:leather-normal-*", name: "color", allowedVariants: ["red", "blue", "green", "orange", "yellow", "black"] },
+			"L": { type: "item", code: "game:leather-normal-*", name: "color", allowedVariants: ["red", "blue", "green", "orange", "yellow", "black", "white", "gray", "purple", "pink"] },
 			"W": { type: "item", code: "game:plank-*" },
 			"P": { type: "item", code: "game:metalplate-*", allowedVariants: ["copper", "tinbronze", "bismuthbronze", "blackbronze", "iron"] },
 			"G": { type: "item", code: "game:gear-temporal" }
@@ -38,6 +38,19 @@
 		width: 3,
 		height: 3,
 		output: { type: "item", code: "modernvehicles:golfcart-rusty" }
+	},
+	{
+		// Reeds instead of the leather, as for the hunter's backpack: forest camo
+		ingredientPattern: "WLW,PGP,W_W",
+		ingredients: {
+			"L": { type: "item", code: "game:*", allowedVariants: ["cattailtops", "papyrustops"] },
+			"W": { type: "item", code: "game:plank-*" },
+			"P": { type: "item", code: "game:metalplate-*", allowedVariants: ["copper", "tinbronze", "bismuthbronze", "blackbronze", "iron"] },
+			"G": { type: "item", code: "game:gear-temporal" }
+		},
+		width: 3,
+		height: 3,
+		output: { type: "item", code: "modernvehicles:golfcart-camo" }
 	},
 	{
 		// A board instead of the leather: the one patched up from scrap

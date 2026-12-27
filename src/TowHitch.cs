@@ -94,6 +94,7 @@ namespace DirtBike
             EntityPlayer driver = from?.Entity;
             IMountableSeat seat = driver?.MountedOn;
             if (msg == null || seat == null || !seat.CanControl || seat.Entity is not EntityDirtBike v || v.EntityId != msg.VehicleId) return;
+            if (v.Profile.Boat != null) { Cradle.Key(v, driver); return; }
             if (v.Towed is EntityTrailer behind) { behind.ToggleHitch(driver); return; }
             if (v.Profile.Tow == null) { VehiclePickup.Error(driver, "hitch", "modernvehicles:hitch-noball"); return; }
             EntityTrailer t = Nearest(v, Reach, out _, out bool fits);

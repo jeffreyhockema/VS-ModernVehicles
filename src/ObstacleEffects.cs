@@ -123,7 +123,7 @@ namespace DirtBike
             }
 
             // fording: splashing sounds while the wheels are in shallow water and the bike moves
-            if (pose.OnWater && !pose.InDeepWater && speed > 2.5f && !pose.Airborne)
+            if (bike.Profile.Boat == null && pose.OnWater && !pose.InDeepWater && speed > 2.5f && !pose.Airborne)
             {
                 fordTimer -= dt;
                 if (fordTimer <= 0)

@@ -35,6 +35,9 @@ namespace DirtBike
     ///     camera: { distance: 1.2, height: 0.5, lookUp: 0.3, lookAhead: 0, minDistance: 3.4 },  // chase camera, see CameraSpec
     ///     bunk: { efficiency, lie: { x, y, z }, eye: { forward, up }, box: { ... } },  // a bed to sleep in (trailers), see BunkSpec
     ///     rack: [ { name, box, fits: [ ... ] }, ... ],   // places for tools (trailers), see RackSpec
+    ///     boat: { lines, prop: { x, y, z }, spray, rooster },   // a boat (its ride model: set.Hull*), see BoatSpec
+    ///     cradle: { fits: "motorboat", x, y },   // a trailer that carries this boat, see CradleSpec
+    ///     pen: { floor, box, small, large, ramp },   // a trailer that carries animals, see PenSpec
     ///     storage: { slots: 16, title: "modernvehicles:storage-utv", box: { x1, y1, z1, x2, y2, z2 } },  // see StorageSpec
     ///     exhaust: { x: 22.8, y: 14.3, z: 4.4 },  // muffler tip in model pixels (exhaust puffs)
     ///     smoke: 2.5,                          // times the exhaust smoke of a healthy engine; above 1 it is dark and hangs in the air
@@ -84,6 +87,12 @@ namespace DirtBike
         public BunkSpec Bunk;
         /// <summary>The places for tools on a trailer; null = none.</summary>
         public RackSpec Rack;
+        /// <summary>Set when this is a boat.</summary>
+        public BoatSpec Boat;
+        /// <summary>The place for a boat on a trailer; null = none.</summary>
+        public CradleSpec Cradle;
+        /// <summary>The places for animals on a trailer; null = none.</summary>
+        public PenSpec Pen;
         public LightSpec Lights = new LightSpec();
         /// <summary>Battery electric: no exhaust smoke, no fuel smell.</summary>
         public bool Electric;
@@ -139,6 +148,9 @@ namespace DirtBike
             p.Trailer = TrailerSpec.Read(v["trailer"]);
             p.Bunk = BunkSpec.Read(v["bunk"]);
             p.Rack = RackSpec.Read(v["rack"], code, log);
+            p.Boat = BoatSpec.Read(v["boat"]);
+            p.Cradle = CradleSpec.Read(v["cradle"]);
+            p.Pen = PenSpec.Read(v["pen"]);
             p.Lights = LightSpec.Read(v["lights"], code, log);
             JsonObject ex = v["exhaust"];
             if (ex.Exists)

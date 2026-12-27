@@ -47,6 +47,9 @@ namespace DirtBike
         internal VehicleLights.Lamps Lamps => lamps;
         VehicleEffects effects;
         DozerEffects dozerEffects;
+        BoatEffects boatEffects;
+        double propAngle;
+        float tilt;
 
         // sound
         EngineSound engine;
@@ -62,7 +65,7 @@ namespace DirtBike
             glitchAffected = false;
 
             wheelGround = new WheelGround(api.World, VehicleProfile.For(entity.Properties, api.Logger).CrawlerPitch > 0);
-            effects = new VehicleEffects(api, bike);
+            if (bike.Profile.Boat != null) boatEffects = new BoatEffects(api, bike); else effects = new VehicleEffects(api, bike);
             lights = modSys?.Lights;
             lamps = lights?.Register(bike);
             bike.VehicleRenderer = this;
@@ -104,6 +107,7 @@ namespace DirtBike
             UpdateSound(pose, dt);
             bike.Effects?.Update(pose, dt, Cfg);
             effects?.Update(pose, Math.Min(dt, 0.25f), Cfg);
+            boatEffects?.Update(pose, Math.Min(dt, 0.25f), Cfg);
             dozerEffects?.Particles(pose, Math.Min(dt, 0.25f), Cfg, entity.Pos.InternalY - entity.Pos.Y);
         }
 
@@ -123,6 +127,7 @@ namespace DirtBike
                 {
                     bike.Effects?.OnSplash(pose, e.SplashStrength, Cfg);
                     effects?.OnSplash(pose, e.SplashStrength, Cfg);
+                    boatEffects?.OnSplash(pose, e.SplashStrength, Cfg);
                 }
             }
             else
@@ -149,6 +154,13 @@ namespace DirtBike
             float pitch = bike.Profile.CrawlerPitch / 16f;
             if (pitch > 0) crawled = GameMath.Mod(crawled + rearWheelSpeed * dt / pitch, 1.0);
             steerVis += (pose.Steer - steerVis) * Exp1(dt, 12f);
+            if (bike.Profile.Boat != null)
+            {
+                bool runs = bike.EngineRuns && bike.CarrierId == 0;
+                if (runs) propAngle = GameMath.Mod(propAngle + (6 + 26 * pose.Throttle) * (pose.Speed < -0.2f ? -1 : 1) * dt, GameMath.TWOPI);
+                // the outboard is folded up on the trailer and on land
+                tilt = GameMath.Clamp(tilt + (runs || bike.CarrierId == 0 && pose.OnWater ? -dt : dt) / 0.9f, 0f, 1f);
+            }
             DozerSpec dozer = bike.Profile.Dozer;
             if (dozer != null)
             {
@@ -235,9 +247,9 @@ namespace DirtBike
 
         // ================================================================== animations
 
-        const int SpinF = 0, SpinR = 1, Steer = 2, SuspF = 3, SuspR = 4, SuspFL = 5, SuspFR = 6, SuspRL = 7, SuspRR = 8, LensOn = 9, BrakeOn = 10, Crawler = 11, Loaded = 12, TrackL = 13, TrackR = 14, Blade = 15, Ripper = 16;
+        const int SpinF = 0, SpinR = 1, Steer = 2, SuspF = 3, SuspR = 4, SuspFL = 5, SuspFR = 6, SuspRL = 7, SuspRR = 8, LensOn = 9, BrakeOn = 10, Crawler = 11, Loaded = 12, TrackL = 13, TrackR = 14, Blade = 15, Ripper = 16, Tilt = 17, Prop = 18;
         readonly ModelJoints joints = new ModelJoints("wheelspinfront", "wheelspinrear", "steer", "suspfront", "susprear",
-            "suspfl", "suspfr", "susprl", "susprr", "lights", "brake", "track", "loaded", "trackl", "trackr", "blade", "ripper");
+            "suspfl", "suspfr", "susprl", "susprr", "lights", "brake", "track", "loaded", "trackl", "trackr", "blade", "ripper", "tilt", "prop");
 
         void UpdateAnimations(BikePose pose)
         {
@@ -260,6 +272,11 @@ namespace DirtBike
             // the track has moved on by one lug after frame 10, which looks like frame 0 again
             joints.Set(Crawler, (float)(10.0 * crawled));
             joints.Set(Loaded, entity.WatchedAttributes.GetBool(EntityBehaviorVehicleStorage.LoadedKey) ? 1 : 0);
+            if (bike.Profile.Boat != null)
+            {
+                joints.Set(Tilt, tilt * tilt * (3 - 2 * tilt) * joints.Last(Tilt));
+                joints.Set(Prop, (float)(propAngle / GameMath.TWOPI * 35.0));
+            }
             DozerClient work = bike.DozerWork;
             if (work != null)
             {
@@ -310,6 +327,13 @@ namespace DirtBike
             }
         }
 
+        /// <summary>The vehicle that takes this one along: a trailer's is the one in front, a boat's that of its trailer.</summary>
+        internal static Entity Root(Entity e)
+        {
+            if (e is EntityDirtBike v && v.Carrier is EntityTrailer on) e = on;
+            return e is EntityTrailer t && t.Tow is EntityDirtBike tow ? tow : e;
+        }
+
         /// <summary>
         /// Model matrix of a pose. Reference point: when we sit on <paramref name="carrier"/> the camera and our own model are
         /// on our seat, so everything that belongs to it is drawn relative to the render-time seat: vehicle, trailer and rider
@@ -322,7 +346,7 @@ namespace DirtBike
             Vec3d cam = self.CameraPos;
             double rx = cam.X, ry = cam.Y, rz = cam.Z;
             IMountableSeat mySeat = self.MountedOn;
-            if (mySeat != null && (carrier != null && mySeat.Entity == carrier || mySeat is SleeperBunk bunk && bunk.Trailer == entity))
+            if (mySeat != null && (mySeat.Entity != null && Root(mySeat.Entity) == Root(carrier ?? entity) || mySeat is SleeperBunk bunk && bunk.Trailer == entity))
             {
                 EntityPos sp = mySeat.SeatPosition;
                 rx = sp.X; ry = sp.InternalY; rz = sp.Z;
@@ -364,7 +388,7 @@ namespace DirtBike
 
             // water: lower and muffled while fording, cut once the bike is under (2.1)
             float wetTarget = pose.InDeepWater ? 1f : 0f;
-            float fordTarget = pose.OnWater && !pose.Skimming && !pose.InDeepWater ? 1f : 0f;
+            float fordTarget = bike.Profile.Boat == null && pose.OnWater && !pose.Skimming && !pose.InDeepWater ? 1f : 0f;
             wet += (wetTarget - wet) * Exp1(dt, 12f);
             ford += (fordTarget - ford) * Exp1(dt, 6f);
 
@@ -430,6 +454,8 @@ namespace DirtBike
             effects = null;
             dozerEffects?.Dispose();
             dozerEffects = null;
+            boatEffects?.Dispose();
+            boatEffects = null;
             lights?.Unregister(lamps);
             lamps = null;
             if (bike != null && bike.VehicleRenderer == this) bike.VehicleRenderer = null;
