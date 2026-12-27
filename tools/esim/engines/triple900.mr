@@ -1,7 +1,7 @@
-// Utility UTV: 900 cc (72 x 73.7 mm) liquid-cooled triple with the manners of a small diesel: 120-degree crank, firing 1-3-2
-// every 240 degrees, a heavy crank and flywheel, short low-lift cams, high compression, little breathing (done by 3800 rpm)
-// and a big, tight silencer. Engine Simulator burns a spark-lit charge, so the injection knock is added by
-// tools/esim_engine.py (mech.knock). For the headless renderer in tools/esim (Engine Simulator by AngeTheGreat, MIT).
+// Utility UTV: 900 cc (72 x 73.7 mm) liquid-cooled triple in the manner of the small diesels in utility side-by-sides: 120-degree crank,
+// firing 1-3-2 every 240 degrees, a heavy crank and flywheel, short low-lift cams, idling at 750 rpm and governed at 2100, wide
+// exhaust ports (narrow ones ring from one firing into the next). Engine Simulator burns a spark-lit charge, so a real diesel's
+// knock is added by tools/esim_engine.py (mech.grains). For the headless renderer in tools/esim (Engine Simulator by AngeTheGreat, MIT).
 import "engine_sim.mr"
 
 units units()
@@ -44,14 +44,14 @@ private node triple900_camshafts {
 
 public node triple900 {
     alias output __out: engine;
-    input rev_limit: 3900 * units.rpm;
+    input rev_limit: 2200 * units.rpm;
     input exhaust_ir: ir_lib.minimal_muffling_02;     // tools/esim_engine.py passes each vehicle's own
 
     engine engine(
         name: "900 utility triple (utility UTV)",
         starter_torque: 80 * units.lb_ft,
         starter_speed: 350 * units.rpm,
-        redline: 3800 * units.rpm,
+        redline: 2100 * units.rpm,
         fuel: fuel(
             max_burning_efficiency: 1.0,
             max_turbulence_effect: 3.0,
@@ -186,7 +186,7 @@ public node triple900 {
             exhaust_camshaft: camshaft.exhaust_cam,
             flow_attenuation: 1.1,
             intake_runner_cross_section_area: 8.5 * units.cm2,
-            exhaust_runner_cross_section_area: 7.5 * units.cm2
+            exhaust_runner_cross_section_area: 17.0 * units.cm2
         )
     )
 

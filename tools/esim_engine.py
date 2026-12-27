@@ -134,16 +134,16 @@ VEHICLES = {
         align_load=True,
     ),
     "farmutv": dict(
-        script="triple900.mr", node="triple900", ir="minimal_muffling_02", idle_throttle=0.0,
-        loop_s=5.0,                        # belt drive, as the utv
-        cycle_var=(0.07, 0.20), idle_var=0.8,
-        levels=dict(on=(-8.0, 0.0), off_drop=(9.0, 7.0), idle=-15.0, limiter=-1.0, gain_db=-2.5),
+        # a small diesel made the tractor's way (see there), lighter and quicker again; belt drive, as the utv
+        script="triple900.mr", node="triple900", ir="minimal_muffling_02", idle_throttle=0.15, off_throttle=0.1, loop_s=5.0,
+        cycle_var=(0.06, 0.16), idle_var=0.7,
+        levels=dict(on=(-5.0, 0.0), off_drop=(7.0, 6.0), idle=-10.0, limiter=-1.0, gain_db=0.0),
         intake=dict(db=-18.0, band=(120, 600), res=(500, 1.5), top_db=2.0),
-        # a small diesel's share of mechanical noise: injection knock on every firing, gears, tappets
-        mech=dict(valve=(-15.0, -18.0), valve_band=(700, 2600), rot=-9.0, rot_band=(250, 1400), decay=(0.004, 0.010),
-                  gear_teeth=31, max_db=-5.0, knock=1.8, knock_band=(900, 2800)),
-        target=(-24, -9, -6, -8, -8, -8, -10, -16, -23, -34), loud_a=-21.0,
-        even_orders=dict(per_turn=1.5, n=12, strength=0.6, max_db=9.0, cap=-7.5),
+        leak=dict(db=-13.0, band=(400, 2400)),
+        mech=dict(valve=(-17.0, -18.0), valve_band=(700, 2600), rot=-2.0, rot_band=(200, 1200), decay=(0.004, 0.010),
+                  gear_teeth=31, max_db=-1.0, grains=dict(pitch=1.05, decay=0.009, floor=0.5, bed=-2.0, rest_db=-10.0)),
+        target=(-16, -3, -3.5, -8, -12, -15, -19, -25, -32, -41), loud_a=-20.0,
+        even_orders=dict(per_turn=1.5, n=12, strength=0.6, max_db=9.0, cap=-9.0),
         align_load=True,
     ),
     "snowmobile": dict(
@@ -203,28 +203,40 @@ VEHICLES = {
         starter=dict(ratio=15.0, bars=12, teeth=10), start_peak=0.45,
     ),
     "bulldozer": dict(
-        script="six5900.mr", node="six5900", ir="minimal_muffling_02", idle_throttle=0.0, loop_s=5.0,
-        cycle_var=(0.05, 0.14), idle_var=0.6,
-        levels=dict(on=(-5.0, 0.0), off_drop=(8.0, 6.0), idle=-11.0, limiter=-1.0, gain_db=0.5),
-        intake=dict(db=-17.0, band=(90, 450), res=(380, 1.5), top_db=2.0),
-        # a big diesel: injection knock on every firing, gear train, tappets, the hydraulic pump's whine
-        mech=dict(valve=(-15.0, -17.0), valve_band=(600, 2200), rot=-7.0, rot_band=(180, 1100), decay=(0.005, 0.014),
-                  gear_teeth=37, max_db=-5.0, knock=1.9, knock_band=(700, 2300)),
-        target=(-26, -9, -6, -7, -6, -8, -11, -19, -27, -36), loud_a=-20.0,
-        even_orders=dict(per_turn=3, n=4, strength=0.6, max_db=6.0),
+        script="four13600.mr", node="four13600", ir="minimal_muffling_02", loop_s=6.0,
+        # a diesel has no throttle plate: it breathes in full at any load, and thuds at idle too
+        idle_throttle=0.15, off_throttle=0.1,
+        cycle_var=(0.06, 0.16), idle_var=0.7,
+        levels=dict(on=(-3.5, 0.0), off_drop=(6.0, 5.0), idle=-8.0, limiter=-1.0, gain_db=0.5),
+        intake=dict(db=-16.0, band=(60, 300), res=(130, 1.5), top_db=2.0),
+        idle_eq=((50, 130, 2.5), (180, 300, -5.0), (600, 20000, 0.0)),      # a thud, not a hollow ring
+        # a huge old diesel: every firing is a thud with a heavy, low knock on it, tappets, a slow gear train
+        # its clatter is a real diesel's
+        mech=dict(valve=(-20.0, -20.0), valve_band=(450, 1800), rot=-5.0, rot_band=(90, 700), decay=(0.006, 0.018),
+                  gear_teeth=41, max_db=-3.5, grains=dict(pitch=0.7, decay=0.016, floor=0.5, bed=-1.0, rest_db=-10.0)),
+        # the exhaust, after recordings of bulldozers at work: nearly all of it between 40 and 160 Hz; the mids and highs are the clatter's
+        target=(-12, -3, -4, -9, -14, -17, -21, -27, -34, -42), loud_a=-19.5,
+        even_orders=dict(per_turn=2, n=6, strength=0.6, max_db=8.0, cap=-5.0),
         align_load=True,
-        starter=dict(ratio=13.0, bars=14, teeth=11), start_peak=0.5,
+        leak=dict(db=-9.0, band=(250, 1600)),      # the chuff out of the stack
+        # a long crank against the compression before it lights
+        starter=dict(ratio=15.0, bars=14, teeth=11), start_peak=0.5,
+        start=dict(length=2.8, variants=(
+            (None, ("1.30 start 0.30", "0.35 free 0.05", "0.65 {idle} 0.15 ramp", "0.80 {idle} 0.15")),
+            (7, ("1.45 start 0.25", "0.25 free 0.05", "0.60 {idle} 0.15 ramp", "0.80 {idle} 0.15")),
+            (13, ("1.15 start 0.45", "0.45 free 0.05", "0.70 {idle} 0.15 ramp", "0.80 {idle} 0.15")))),
     ),
     "tractor": dict(
-        script="four3900.mr", node="four3900", ir="minimal_muffling_02", idle_throttle=0.0, loop_s=5.0,
+        # the bulldozer's way (see there): no throttle plate, wide ports, a real diesel's knock; lighter, quicker, more clatter
+        script="four3900.mr", node="four3900", ir="minimal_muffling_02", idle_throttle=0.15, off_throttle=0.1, loop_s=5.0,
         cycle_var=(0.06, 0.16), idle_var=0.7,
-        levels=dict(on=(-5.0, 0.0), off_drop=(8.0, 6.0), idle=-10.0, limiter=-1.0, gain_db=0.5),
-        intake=dict(db=-18.0, band=(100, 500), res=(420, 1.5), top_db=2.0),
-        # an old diesel in the open: every firing knocks, tappets, a straight-cut gear train
-        mech=dict(valve=(-14.0, -16.0), valve_band=(700, 2600), rot=-13.0, rot_band=(200, 1200), decay=(0.004, 0.012),
-                  gear_teeth=31, max_db=-4.0, knock=2.1, knock_band=(800, 2600)),
-        target=(-24, -6, -6, -9, -9, -8, -10, -17, -25, -38), loud_a=-20.5,
-        even_orders=dict(per_turn=2, n=5, strength=0.6, max_db=6.0),
+        levels=dict(on=(-4.0, 0.0), off_drop=(6.5, 5.5), idle=-8.5, limiter=-1.0, gain_db=0.5),
+        intake=dict(db=-17.0, band=(80, 400), res=(300, 1.5), top_db=2.0),
+        leak=dict(db=-10.0, band=(300, 2000)),
+        mech=dict(valve=(-18.0, -19.0), valve_band=(700, 2600), rot=-3.5, rot_band=(150, 1000), decay=(0.004, 0.012),
+                  gear_teeth=31, max_db=-2.5, grains=dict(pitch=0.9, decay=0.012, floor=0.5, bed=-2.0, rest_db=-10.0)),
+        target=(-14, -3, -4, -9, -13, -16, -20, -26, -33, -41), loud_a=-19.0,
+        even_orders=dict(per_turn=2, n=6, strength=0.6, max_db=8.0, cap=-5.0),
         align_load=True,
         starter=dict(ratio=13.0, bars=14, teeth=10), start_peak=0.5,
     ),
@@ -340,7 +352,7 @@ SETTLE = 1.4     # seconds on the dyno before a loop is taken (the gas dynamics 
 
 
 def hold_schedule(v, rpm, throttle, length):
-    return ["0.6 start 0.2", f"0.8 {rpm} {throttle} ramp", f"{SETTLE + length + 0.6:.3f} {rpm} {throttle}"]
+    return ["0.6 start 0.2", f"0.8 {rpm} {throttle} ramp", f"{SETTLE + length + max(0.6, 5 * 120 / rpm):.3f} {rpm} {throttle}"]   # hold_loop may take 4 cycles more
 
 
 # ====================================================================== loops
@@ -396,7 +408,7 @@ def loops(v, **args):
     for r in v["on"]:
         jobs[f"on-{r}"] = hold_schedule(v, r, 1.0, v["loop_s"])
     for r in v["off"]:
-        jobs[f"off-{r}"] = hold_schedule(v, r, 0.0, v["loop_s"])
+        jobs[f"off-{r}"] = hold_schedule(v, r, v.get("off_throttle", 0.0), v["loop_s"])
     hi = dict(args, rev_limit=v["redline"] + 1500)     # the dyno holds below the limiter
     cv = v.get("cycle_var", (0.0, 0.0))
     low = v.get("low_var") or ()       # (rpm, share), or several, lowest first: loops below rpm get that share
@@ -596,7 +608,7 @@ def mechanical_audio(v, fr, n, on=True):
         for a0 in tdc:
             k = np.nonzero(np.diff(np.floor((rev * 2 * np.pi - a0 - np.radians(6)) / (4 * np.pi))) > 0)[0] + 1
             knock[k] += (1.0 if on else 0.5) * ev.lognormal(0, 0.35, len(k))
-        knock = signal.fftconvolve(knock, _modal_ir(rng, m["knock_band"], (0.0012, 0.003), 6))[:n] * m["knock"]
+        knock = signal.fftconvolve(knock, _modal_ir(rng, m["knock_band"], m.get("knock_decay", (0.0012, 0.003)), 6))[:n] * m["knock"]
         knock = signal.sosfilt(signal.butter(2, m["knock_band"][0] / 2, "high", fs=SR, output="sos"), knock)
     rpm = np.gradient(rev) * SR * 60
     whine = (np.sin(2 * np.pi * m["gear_teeth"] * rev) + 0.3 * np.sin(4 * np.pi * m["gear_teeth"] * rev + 1.1)) \
@@ -605,7 +617,37 @@ def mechanical_audio(v, fr, n, on=True):
         * (0.6 + 0.4 * np.abs(np.cos(2 * np.pi * rev))) * np.clip(rpm / 6000, 0.1, 2.0)
     rot = slap * 0.5 + 0.06 * whine + 0.12 * rumble
     rot = signal.sosfilt(signal.butter(1, m["rot_band"], "band", fs=SR, output="sos"), rot) + 0.5 * knock
+    if m.get("grains"):
+        clat = real_knock(m["grains"], rev, tdc, n, ev)
+        rot = rot * 10 ** (m["grains"].get("rest_db", -8.0) / 20) * (_rms(clat) / (_rms(rot) + 1e-30)) + clat
     return vt, rot
+
+
+def real_knock(p, rev, tdc, n, ev):
+    """A real diesel's clatter (mech.grains; cut out of a recording by tools/gen_diesel_knock.py) set on every simulated firing:
+    each cylinder keeps the knocks of one real cylinder, a random one each time. pitch below 1: a bigger engine's, lower and
+    longer; decay (s) and floor: how fast it falls after the knock, and to what, so a slow engine's firings stand apart."""
+    import gen_diesel_knock as gk
+    g = sf.read(gk.OUT)[0].reshape(-1, gk.CYL, gk.GRAIN)
+    L = int(gk.GRAIN / p["pitch"]) - 1
+    pre = gk.PRE / p["pitch"]
+    t = np.arange(L)
+    w = p["floor"] + (1 - p["floor"]) * np.exp(-np.maximum(0, t - pre - 0.004 * SR) / (p["decay"] * SR))
+    w *= np.clip(t / (0.8 * pre), 0, 1) ** 2 * np.clip((L - t) / (0.35 * L), 0, 1)
+    y = np.zeros(n + 2 * L)
+    for c, a0 in enumerate(tdc):
+        for k in np.nonzero(np.diff(np.floor((rev * 2 * np.pi - a0 - np.radians(4)) / (4 * np.pi))) > 0)[0] + 1:
+            z = np.interp(t * p["pitch"], np.arange(gk.GRAIN), g[ev.integers(len(g)), c % gk.CYL])
+            i = int(k - pre) + L
+            y[i:i + L] += z * w * ev.lognormal(0, p.get("spread", 0.2))
+    y = y[L:L + n]
+    # the machine never falls silent between two firings: pump, gears and fan churn on. A bed of the same recording's pieces,
+    # overlapped at random, `bed` dB under the knocks
+    b = np.zeros(n + 2 * L)
+    for i in range(0, n + L, L // 3):
+        b[i:i + L] += np.interp(t * p["pitch"], np.arange(gk.GRAIN), g[ev.integers(len(g)), ev.integers(gk.CYL)]) * np.hanning(L)
+    b = b[L:L + n]
+    return y + b * 10 ** (p.get("bed", -10.0) / 20) * _rms(y) / (_rms(b) + 1e-30)
 
 
 REGIONS = ((320, 650), (1000, 16000))     # the low-mid exhaust resonances; the rasp above

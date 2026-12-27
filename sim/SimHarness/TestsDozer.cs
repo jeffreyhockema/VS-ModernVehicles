@@ -409,7 +409,7 @@ namespace SimHarness
                 return e.Rpm;
             }
             float idle = After(3, 0, 0, 0), free = After(4, 1, 0.2f, 3), full = After(4, 1, 1, 1.5f), back = After(4, 1, 0.2f, 3), off = After(5, 0, 0, 0);
-            Add("D8", "bulldozer: engine", missing == "" && idle < 800 && free > 1900 && full < 0.93 * free && full > 0.8 * free && back > 1900 && off < 820 && lo > 0.49 && hi < 2.01 && far < Math.Log(1.4),
+            Add("D8", "bulldozer: engine", missing == "" && idle < 500 && free > 900 && full < 0.93 * free && full > 0.8 * free && back > 900 && off < 500 && lo > 0.49 && hi < 2.01 && far < Math.Log(1.4),
                 $"idle {F(idle, 0)}, light load {F(free, 0)}, full blade {F(full, 0)}, raised again {F(back, 0)}, let go {F(off, 0)} rpm, mix power {F(lo, 2)}..{F(hi, 2)}, pitch <= x{F(Math.Exp(far), 2)}" + (missing == "" ? "" : ", missing " + missing),
                 "governed revs that a full blade pulls down by 7 to 20 %, all files, starts as long as startTime");
         }

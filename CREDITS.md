@@ -12,14 +12,18 @@ impulse responses, under the MIT licence below. The pickup's V8 script (`tools/e
 layout of that project's example `07_gm_ls.mr`. The golf cart's electric drive (`tools/gen_electric.py`), the gear
 changes (`tools/gen_sounds.py`), the UTV's turbo whistle and blow-off, and the clunker's kick
 starter, the hiss of its leaking pipe and its rattles are synthesised by this mod's own scripts,
-without recordings or third-party material. The source patches in `tools/esim/patches/` are changes to that project
+without recordings or third-party material. The one recording in the engine sounds is the diesel clatter of the bulldozer, the tractor and the utility UTV (below). The source patches in `tools/esim/patches/` are changes to that project
 and are under the same licence.
 
 The ATV's and the dirt bike's tone is matched to "Quad - Accelerations" by Joseph Sardin, [BigSoundBank.com](https://bigsoundbank.com) (CC0).
-The balance of the bulldozer, the tractor, the utility UTV and the pickup was set by measuring other recordings by the same
+The balance of the tractor, the utility UTV and the pickup was set by measuring other recordings by the same
 author (CC0): the excavator series (2147-2149, 2151), "Roadworks 3-5", "Tractor 1" and "2", "Small tractor", "Truck engine" and "AC Cobra engine".
+The bulldozer's was set by measuring CC0 recordings on [Freesound](https://freesound.org): "20170406 A Bulldozer" by kijjaz,
+"Construction_Bulldozer_Diesel" by Rincewind87, "Bulldozer Encendida" by Mariayolanda511 and "BULLDOZER EXCAVATOR Working" by cpark12.
+The diesel clatter of the bulldozer, the tractor and the utility UTV is cut from "sidewalk cleaner thing (or diesel truck rattly engine) close stereo1" by kyles,
+[Freesound](https://freesound.org/s/451929/) (CC0); the pieces used are in `tools/esim/grains/diesel_knock.flac`.
 Earlier versions of the ATV's sound (0.303.0-pre.4 to pre.7) were built from that recording and "Quad - stopped" by the
-same author (CC0). The recordings themselves are not included.
+same author (CC0). The other recordings are not included.
 
 ### Engine Simulator licence (MIT)
 

@@ -40,18 +40,18 @@
 			tow: { x: 37, y: 9, class: 2 },
 			exhaust: { x: -6, y: 40, z: 3.6 },
 			smoke: 1.7,
-			// 5.9 litre straight six in the manner of a diesel (tools/esim/engines/six5900.mr, rendered by tools/esim_engine.py). The
+			// 13.6 litre straight four in the manner of an old slow diesel (tools/esim/engines/four13600.mr, rendered by tools/esim_engine.py). The
 			// governor holds the revs up and a full blade pulls them down (lug)
 			engine: {
 				sounds: "modernvehicles:sounds/engine/bulldozer/",
-				stroke: 4, idle: 750, redline: 2200, crossfade: 0.3,
-				on: [900, 1120, 1400, 1720, 2080],
-				off: [900, 1250, 1700, 2080],
-				xfadeOn: [0.03, -0.01, 0.04, 0.01], xfadeOnRatio: [1.13, 1.15, 1.15, 1.13],
-				xfadeOff: [-0.03, -0.03, -0.08, -0.01], xfadeOffRatio: [0.85, 1.29, 1.37, 1.23],
-				xfadeLoad: [0.12, 0.31, -0.06, -0.04, -0.18], xfadeLoadRatio: [0.41, 0.47, 0.41, 0.49, 0.54],
-				gears: [0.5, 1.0], cvt: true, lug: 0.20,
-				shiftTime: 0.10, popRate: 0, pops: 0, starts: 3, startTime: 1.8
+				stroke: 4, idle: 430, redline: 1000, crossfade: 0.3,
+				on: [470, 570, 690, 820, 960],
+				off: [520, 640, 790, 960],
+				xfadeOn: [0.05, 0.03, 0.03, 0.04], xfadeOnRatio: [1.10, 1.12, 1.10, 1.09],
+				xfadeOff: [0.05, 0.06, 0.02, 0.02], xfadeOffRatio: [0.95, 1.16, 1.16, 1.14],
+				xfadeLoad: [0.21, 0.13, 0.05, 0.06, 0.12], xfadeLoadRatio: [0.59, 0.51, 0.53, 0.56, 0.58],
+				gears: [0.5, 1.0], cvt: true, lug: 0.25,
+				shiftTime: 0.10, popRate: 0, pops: 0, starts: 3, startTime: 2.8
 			}
 		}
 	},
