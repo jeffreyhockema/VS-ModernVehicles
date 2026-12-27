@@ -7,8 +7,9 @@ namespace DirtBike.Sim
 
     /// <summary>
     /// The bulldozer's blade between the tracks (<see cref="BikeSim"/>) and the dirt (<see cref="DirtPile"/>). By hand the blade keeps the height the driver
-    /// gave it above or below the tracks. With the grade held it stays on a plane in the world: level, or rising or
-    /// falling at one of a few slopes, whatever the machine does on the way.
+    /// gave it above or below the tracks. With the grade held it stays on a plane in the world, whatever the machine does on the way:
+    /// level with the ground the tracks stood on when it was switched on, moved up or down in half blocks by the driver, and flat or
+    /// at one of a few slopes.
     /// </summary>
     public sealed class Dozer
     {
@@ -26,6 +27,8 @@ namespace DirtBike.Sim
         public double Arm = 0.9;
         public bool Holding;
         public int SlopeIndex = 3;
+        /// <summary>How far the driver has moved the held plane up or down since it was switched on, in half blocks.</summary>
+        public int HoldSteps { get; private set; }
         double holdY, softPitch, liftRate, relief;
         bool stepped, placed;
         BladePose last;
@@ -53,8 +56,22 @@ namespace DirtBike.Sim
         {
             Holding = !Holding;
             if (!Holding) { Lift = Math.Max(Lowest, Math.Min(Highest, last.Edge - Plane())); return; }
-            holdY = Math.Round(last.Edge * 2) / 2;
+            // the ground under the tracks, wherever the blade is just now: the ground comes in half blocks, and so does the grade
+            holdY = Math.Round(Sim.Cur.Y * 2, MidpointRounding.AwayFromZero) / 2;
+            HoldSteps = 0;
+            stepped = true;     // a key that is still down from raising or lowering by hand does not count
             SlopeIndex = 3;     // always level first: climbing out of its own cut the machine stands nose up without meaning a ramp
+        }
+
+        /// <summary>One step steeper up (1) or down (-1); the held plane turns about where the blade is.</summary>
+        public void TurnSlope(int by) { if (Holding) SlopeIndex = Math.Max(0, Math.Min(Slopes.Length - 1, SlopeIndex + by)); }
+
+        /// <summary>Half a block up or down, as far as the blade reaches: the finished ground has no heights in between.</summary>
+        void StepHold(int by, double real)
+        {
+            double to = holdY + 0.5 * by;
+            if (by > 0 ? to > real + Highest + 0.2 : to < real + Lowest - 0.35) return;
+            holdY = to; HoldSteps += by;
         }
 
         /// <summary>The ground at the blade as the tracks have it. Nose down counts for less than half: a blade held low would otherwise dig
@@ -74,11 +91,11 @@ namespace DirtBike.Sim
             double along = (now.X - last.X) * hx + (now.Z - last.Z) * hz;
             Reversing = s.Speed < -0.15 || drive.Backward && !drive.Forward && s.Speed < 0.3;
 
-            double plane = Plane(), edge;
+            double plane = Plane(), real = s.Y + Math.Sin(s.Pitch) * BladeAhead, edge;
             if (Holding)
             {
-                // Raise / Lower change the slope one step per press
-                if (input.Raise != input.Lower) { if (!stepped) { SlopeIndex = Math.Max(0, Math.Min(Slopes.Length - 1, SlopeIndex + (input.Raise ? 1 : -1))); stepped = true; } }
+                // Raise / Lower move the grade one step per press
+                if (input.Raise != input.Lower) { if (!stepped) { StepHold(input.Raise ? 1 : -1, real); stepped = true; } }
                 else stepped = false;
                 holdY += Slope * along;
                 edge = holdY;
@@ -95,7 +112,6 @@ namespace DirtBike.Sim
             relief = Pile.Jam > 0.01 ? Math.Min(0.3, relief + dt) : Math.Max(0, relief - 0.7 * dt);
             edge += relief;
             if (Reversing) edge = Math.Max(edge, plane + 0.35);           // floats over what it left behind
-            double real = s.Y + Math.Sin(s.Pitch) * BladeAhead;
             edge = Math.Max(real + Lowest - 0.35, Math.Min(real + Highest + 0.2, edge));
             if (Pile.HardTop > edge) edge = Math.Min(Pile.HardTop, edge + 0.65);
             // the rams have a speed too

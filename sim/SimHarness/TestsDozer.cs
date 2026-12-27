@@ -169,10 +169,46 @@ namespace SimHarness
         /// <summary>Digs down to a held grade of so much, then drives.</summary>
         static DozerRide Level(EarthTerrain e, double depth, double secs)
         {
-            var d = new DozerRide(e); d.D.Lift = 0.6 - depth;
-            d.Driver = t => (t < 1 ? default : Go, new BladeInput { Lower = t < 0.6 });
-            d.Run(1); d.D.ToggleHold(); d.Run(secs);
+            var d = new DozerRide(e); d.D.Lift = 0.6;
+            d.Run(0.4); Hold(d, -(int)Math.Round(depth * 2)); d.Run(0.6);
+            d.Driver = t => (Go, default); d.Run(secs);
             return d;
+        }
+
+        /// <summary>Switches the grade on and presses raise (or lower, below 0) so many times.</summary>
+        static void Hold(DozerRide d, int steps)
+        {
+            var before = d.Driver; d.D.ToggleHold(); d.Run(d.Dt);
+            for (int i = 0; i < Math.Abs(steps); i++)
+            {
+                d.Driver = t => (before(t).Item1, new BladeInput { Raise = steps > 0, Lower = steps < 0 }); d.Run(0.05);
+                d.Driver = before; d.Run(0.05);
+            }
+        }
+
+        static void D16_HoldAtTracks()
+        {
+            // wherever the blade is: R takes it to the ground under the tracks, there it stays; a press is half a block, a key held down still one
+            var bad = new List<string>();
+            foreach (double ground in new[] { 0.0, 0.5, 3.0 })
+                foreach (double lift in new[] { 0.85, 0.6, 0.3, 0.1, 0, -0.2, -0.4 })
+                {
+                    var d = new DozerRide(new EarthTerrain((x, z) => ground)); d.D.Lift = lift; d.Run(0.2);
+                    d.D.ToggleHold(); d.Run(1);
+                    if (Math.Abs(d.D.HoldY - ground) > 1e-9 || Math.Abs(d.D.Blade.Edge - ground) > 0.01) bad.Add($"ground {ground}, blade {lift}: held {d.D.HoldY}, edge {F(d.D.Blade.Edge, 2)}");
+                }
+            // R while still lowering: that key does not count; then once down for a second, once up twice
+            var k = new DozerRide(new EarthTerrain((x, z) => 0)); k.D.Lift = 0.8; k.Driver = t => (default, new BladeInput { Lower = true });
+            k.Run(0.2); k.D.ToggleHold(); k.Run(1); double a = k.D.HoldY; k.Driver = t => default; k.Run(0.1);
+            k.Driver = t => (default, new BladeInput { Lower = true }); k.Run(1); double b = k.D.HoldY; k.Driver = t => default; k.Run(0.1);
+            k.D.ToggleHold(); k.Run(0.2); Hold(k, 2); double c = k.D.HoldY; Hold(k, 0);
+            if (a != 0 || b != -0.5 || c != 1) bad.Add($"keys: {a} {b} {c}");
+            // drives over humps and dips: the finished ground is as high as the tracks stood, and level however far it goes
+            var e = new EarthTerrain((x, z) => x < 5 ? 0 : ((x * 5 + z * 3) % 7 + 7) % 7 < 3 ? 0.5 : ((x * 3 + z) % 11 + 11) % 11 == 0 ? -0.5 : 0);
+            var r = new DozerRide(e); r.D.Lift = 0.85; r.Run(0.2); r.D.ToggleHold(); r.Run(0.6); r.Driver = t => (Go, default); r.Run(15);
+            int off = 0, n = 0; for (int x = 5; x < r.Log[^1].x - 1; x++) for (int z = -1; z <= 2; z++) { n++; if (e.Floor(x, z) != 0) off++; }
+            if (r.D.HoldY != 0 || off > n / 50 || n < 60) bad.Add($"humps: {off} of {n} off level");
+            Add("D16", "bulldozer: holds the ground under its tracks", bad.Count == 0, bad.Count == 0 ? $"21 starts even with the tracks, keys {F(a, 1)} {F(b, 1)} {F(c, 1)}, humps {off} of {n} off level, {F(r.Log[^1].x, 0)} on" : string.Join("; ", bad.Take(4)), "blade at the tracks, half a block a press");
         }
 
         static void D1_CutAndMound()
@@ -239,7 +275,7 @@ namespace SimHarness
             var d = Level(new EarthTerrain((x, z) => 0), 0.5, 4);
             d.D.ToggleHold(); double x0 = d.Log[^1].x + 3.2;
             d.Driver = t => (Go, new BladeInput { Raise = d.D.Blade.Edge < 0.5 }); d.Run(0.9);
-            d.D.ToggleHold(); d.D.SlopeIndex = 3; double hold = d.D.HoldY; d.Driver = t => (Go, default); d.Run(5);
+            d.Driver = t => (Go, default); Hold(d, 1 - (int)Math.Round(d.R.Sim.Cur.Y * 2)); double hold = d.D.HoldY; d.Driver = t => (Go, default); d.Run(5);
             int half = 0, zero = 0, other = 0;
             for (int x = (int)x0 + 2; x < d.Log[^1].x; x++) for (int z = -1; z <= 2; z++) { double f = d.E.Floor(x, z); if (f == 0.5) half++; else if (f == 0) zero++; else other++; }
             Add("D2", "bulldozer: a raised blade spreads a level layer", half >= 10 && other == 0 && Math.Abs(d.Lost()) < 1e-6, $"held at {F(hold, 2)}: {half} blocks at 0.5, {zero} at 0, {other} else; heap left {F(d.D.Pile.Heap, 1)}", ">= 10 at 0.5, none higher");

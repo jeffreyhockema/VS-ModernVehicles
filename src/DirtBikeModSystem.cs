@@ -81,6 +81,7 @@ namespace DirtBike
             api.RegisterMountable(DirtBikeSeat.MountableClassName, DirtBikeSeat.ResolveMountable);
             api.RegisterMountable(SleeperBunk.MountableClassName, SleeperBunk.Resolve);
             SleeperPatches.Apply(api);
+            TravelBeds.Apply(api);
 
             // same types in the same order on both sides
             api.Network.RegisterChannel(ChannelName)
@@ -325,6 +326,11 @@ namespace DirtBike
                 if (DrivenTractor() is TractorClient t) { t.ToggleRows(); return true; }
                 DozerClient d = DrivenDozer(); d?.ToggleHold(); return d != null;
             });
+            foreach (var (code, key, by) in new[] { ("modernvehicles-slopeup", GlKeys.Up, 1), ("modernvehicles-slopedown", GlKeys.Down, -1) })
+            {
+                api.Input.RegisterHotKey(code, Lang.Get("modernvehicles:hotkey-" + code.Substring("modernvehicles-".Length)), key, HotkeyType.CharacterControls);
+                api.Input.SetHotKeyHandler(code, _ => { DozerClient d = DrivenDozer(); d?.TurnSlope(by); return d != null; });
+            }
             api.Input.RegisterHotKey("modernvehicles-ripper", Lang.Get("modernvehicles:hotkey-ripper"), GlKeys.N, HotkeyType.CharacterControls);
             api.Input.SetHotKeyHandler("modernvehicles-ripper", _ => { DozerClient d = DrivenDozer(); d?.ToggleRipper(); return d != null; });
             api.Event.LeaveWorld += OnLeaveWorld;
@@ -491,6 +497,7 @@ namespace DirtBike
             ObstacleClassifier.Reset();
             VehicleProfile.ClearCache();   // the next world (or server) may patch attributes.vehicle differently
             SleeperPatches.Remove(capi != null ? EnumAppSide.Client : EnumAppSide.Server);
+            TravelBeds.Remove(capi != null ? EnumAppSide.Client : EnumAppSide.Server);
             sapiRef = null;
             base.Dispose();
         }

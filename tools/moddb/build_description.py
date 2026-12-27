@@ -199,7 +199,7 @@ def build(img_base, links):
     out.append(section("Move the ground", '<div style="padding: 16px 20px 0;">\n<p style="margin: 0 0 8px;">The bulldozer works like a real one. The blade shaves the ground, '
                        'the dirt mounds up in front of it, rolls forward and spills off the ends, and fills whatever hole you push it into. What you leave behind is real ground again, in half-block steps. '
                        'A full blade is heavy: the engine lugs and the tracks slip, but lifting the blade a little always gets you going again.</p>\n'
-                       '<p style="margin: 0;">Press R to hold the grade: the blade stays level however the machine rocks, or keeps an even slope for a ramp or a road. '
+                       '<p style="margin: 0;">Press R to hold the grade: the blade goes to the ground the tracks stand on and stays at that height however the machine rocks, or keeps an even slope for a ramp or a road. '
                        'Buildings, roads and solid rock stop the blade, and it leaves claimed land and reinforced blocks alone.</p>\n</div>\n'
                        f'<div style="{GRID}">\n' + "\n".join([
         card("43-bulldozer-mound.jpg", "The bulldozer pushing a mound of soil", "Cut, carry and fill",
@@ -362,7 +362,7 @@ def build(img_base, links):
         ("Jump", "Tap Space, or hold and release"),
         ("In the air", "W tilts the nose down, S tilts it up"),
         ("Lights", "L: auto, on, off"),
-        ("Bulldozer", "Space / Ctrl: blade up / down. R: hold the grade, then Space / Ctrl pick a slope. N: ripper"),
+        ("Bulldozer", "Space / Ctrl: blade up / down. R: hold the grade, then Space / Ctrl move it by half a block and the up / down arrows pick a slope. N: ripper"),
         ("Tractor", "Ctrl / Space: lower / raise the implement. R: hold the row; tap A or D to move one block over"),
         ("Get off / pick up", "Sneak / Shift + right-click an empty vehicle or trailer (empty its storage first)"),
     ]

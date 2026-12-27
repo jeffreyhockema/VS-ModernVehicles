@@ -439,6 +439,7 @@ namespace DirtBike
             {
                 double g = dozer.Slope;
                 string slope = g == 0 ? Lang.Get("modernvehicles:hud-dozer-level") : Lang.Get(g > 0 ? "modernvehicles:hud-dozer-up" : "modernvehicles:hud-dozer-down", (int)Math.Round(1 / Math.Abs(g)));
+                if (dozer.HoldSteps != 0) slope += ", " + Lang.Get(dozer.HoldSteps > 0 ? "modernvehicles:hud-dozer-higher" : "modernvehicles:hud-dozer-lower", (0.5 * Math.Abs(dozer.HoldSteps)).ToString("0.0"));
                 return Lang.Get("modernvehicles:hud-dozer-hold", slope) + "   " + load + rip;
             }
             double l = Math.Round(dozer.Lift, 1);
@@ -447,6 +448,7 @@ namespace DirtBike
         }
 
         public void ToggleHold() { if (working) dozer.ToggleHold(); }
+        public void TurnSlope(int by) { if (working) dozer.TurnSlope(by); }
         public void ToggleRipper() { if (working) RipperDown = !RipperDown; }
     }
 
