@@ -17,7 +17,7 @@ SHOTS = {"dirtbike": ("11", "blue", "hero", "1.35"), "enduro": ("12", "orange", 
          "trailer": ("19", "red", "hero", "1.2"), "cargotrailer": ("20", "green", "hero", "1.2"),
          "sleepertrailer": ("25", "blue", "cam:-33/13", "1.3"), "clunker": ("26", "blue", "hero", "1.35"), "pickup": ("27", "blue", "hero", "1.35"), "traveltrailer": ("28", "blue", "cam:38/11", "1.72"),
          "tooltrailer": ("30", "blue", "cam:36/15", "1.45"),
-         "bulldozer": ("41", "yellow", "hero", "1.2"), "tractor": ("42", "red", "hero", "1.1")}
+         "trophytruck": ("60", "red", "hero", "1.3"), "bulldozer": ("41", "yellow", "hero", "1.2"), "tractor": ("42", "red", "hero", "1.1")}
 POSE = {"traveltrailer": "lights=1", "tooltrailer": "ramp=0", "sleepertrailer": "hatch=15,loaded=1"}
 # drawn with the real tools of Modern Power Tools in its rack (needs the other mod's repository next to this one)
 RACK = {"tooltrailer": ["--item-colors", "orange,red,yellow,orange"]}

@@ -20,9 +20,11 @@ import argparse
 import glob
 import json
 import os
+import re
 import shutil
 import sys
 import time
+import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -40,11 +42,19 @@ ZIP = None
 EXTRA = []   # --with: more mods for both sides
 
 
+def mod_id(path):
+    with zipfile.ZipFile(path) as z:
+        m = re.search(r'"modid"\s*:\s*"([^"]+)"', z.read("modinfo.json").decode("utf-8-sig"), re.I)
+    return m[1].lower() if m else ""
+
+
 def prepare_mods(mods, root):
     """Client and server mods: the mod zip and the ShotBot fork (its server half adds the /shot staging commands)."""
     os.makedirs(mods, exist_ok=True)
-    for old in [z for n in ("modernvehicles", "morvehicles", "dirtbike") for z in glob.glob(os.path.join(mods, n + "_*.zip"))]:
-        os.remove(old)
+    # any older build, whatever its file is called: of two with the same version the client would take either
+    for old in glob.glob(os.path.join(mods, "*.zip")):
+        if mod_id(old) in ("modernvehicles", "morvehicles", "dirtbike"):
+            os.remove(old)
     shutil.copy(ZIP, mods)
     for e in EXTRA:
         shutil.copy(e, mods)

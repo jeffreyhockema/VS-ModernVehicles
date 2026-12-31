@@ -17,7 +17,7 @@ namespace SimHarness
     /// </summary>
     static class Vehicles
     {
-        public static readonly string[] Names = { "dirtbike", "enduro", "atv", "golfcart", "utv", "farmutv", "buggy", "snowmobile", "clunker", "pickup" };
+        public static readonly string[] Names = { "dirtbike", "enduro", "atv", "golfcart", "utv", "farmutv", "buggy", "snowmobile", "clunker", "pickup", "trophytruck" };
 
         static string EntitiesDir
         {

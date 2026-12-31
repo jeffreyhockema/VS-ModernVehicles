@@ -4,7 +4,7 @@
 
 Rideable off-road vehicles built for covering big distances fast, with forgiving arcade physics: a worn-out starter
 bike, a dirt bike, a big enduro (adventure bike), a sport ATV (quad), a dune buggy, a turbocharged sport UTV
-(side-by-side), a utility UTV for hauling, a snowmobile, a crew cab pickup for five and, for the slow days, an electric
+(side-by-side), a trophy truck, a utility UTV for hauling, a snowmobile, a crew cab pickup for five and, for the slow days, an electric
 golf cart. A bulldozer moves the ground itself, and a farm tractor ploughs, sows and harvests with six implements. On the water there are a work boat
 and a jet ski. Eight trailers hitch up behind the land vehicles: two for extra storage, a rolling tool rack, a small one to sleep in, a
 full-size travel trailer that you walk into, with a door, a stove and two beds, one for livestock, and one each for the boat and the jet ski.
@@ -23,7 +23,8 @@ and shrug off crashes.
 | Enduro | 35 / 53 | rider + passenger | none | – | heavy and planted at speed, lower jumps (about 2.8 blocks full jump), levels out quickly in the air; slips through 1-block gaps |
 | Sport ATV | 27 / 42 | rider only | none | light trailers | no lean (the body rolls a little outwards and follows side slopes), the rear steps out in hard turns, keeps some grip on ice |
 | Dune Buggy | 29 / 45 | 2, side by side | none | light trailers | light with a loose tail; hardly sinks into sand, where nothing else keeps up with it |
-| Sport UTV | 31 / 48 | 2, side by side | tool locker, 6 slots | light and cargo trailers | the fastest on four wheels: heavy and planted, long suspension, big flat jumps (about 3.8 blocks full jump), power slides, climbs 1.5-block steps at a crawl |
+| Sport UTV | 31 / 48 | 2, side by side | tool locker, 6 slots | light and cargo trailers | heavy and planted, long suspension, big flat jumps (about 3.8 blocks full jump), power slides, climbs 1.5-block steps at a crawl |
+| Trophy Truck | 34 / 52 | 2, side by side | spares box, 8 slots | – | the fastest on four wheels: suspension so long that rough ground hardly shakes it, big level landings (about 3.2 blocks full jump), rear-wheel drive that steps out on loose ground; big, thirsty, wide turning circle |
 | Utility UTV | 20 / 29 | 2, side by side | bed, 24 slots | light and cargo trailers | the workhorse: strong and sure-footed, hills and trailers slow it the least, only low jumps |
 | Snowmobile | 34 / 53 on snow, about 21 at most on soil | rider + passenger | none | light trailers | skis and a driven track: the fastest of them all on snow, bites on ice, grinds along slowly on bare ground |
 | Golf Cart | 11 / 15 | 2, side by side | basket, 6 slots | light trailers | quiet and electric, pulls away softly, only small hops; climbs every 1-block step, no momentum climbing |
@@ -36,7 +37,7 @@ and shrug off crashes.
 
 The light trailers are the utility, the tool, the sleeper and the jet ski trailer. The cargo, the boat and the livestock trailer are heavy ones: where the table says cargo trailer it means these three.
 
-Everything but the bikes is too wide for 1-block gaps; the buggy, both UTVs and the golf cart need 2 blocks of width and height, the tractor, its implements and the pickup 3, the bulldozer's blade 4.
+Everything but the bikes is too wide for 1-block gaps; the buggy, both UTVs and the golf cart need 2 blocks of width and height, the tractor, its implements, the pickup and the trophy truck 3, the bulldozer's blade 4.
 
 The other vehicles scale the server's config: a server that makes the dirt bike faster makes them faster in the same
 proportion. Their own differences live in `attributes.vehicle` of `assets/modernvehicles/entities/<vehicle>.json`.
@@ -66,10 +67,10 @@ proportion. Their own differences live in `attributes.vehicle` of `assets/modern
   O  R  O           3S 2G 3S          W  W  W           B  H  B
   4Y O  4Y          C  2G C           N  P  N           N  8W N
 
-  Bulldozer
-  4S L  4S
-  4S 2G 4S
-  2C 2G 2C
+  Bulldozer         Trophy Truck
+  4S L  4S          3S L  3S
+  4S 2G 4S          C  G  C
+  2C 2G 2C          G  3S G
 
   Tractor           Plough            Seed Drill        Harvester
   S  L  S           .  L  .           .  L  .           2P L  2P
@@ -116,9 +117,9 @@ In a world that already exists: `/worldconfig morvFuel false` (also `morvFuelUse
 | Action | Control |
 |---|---|
 | Place | Right-click a block with the bike item (it faces where you look); a boat goes on the water, or straight onto a free trailer for it |
-| Ride | Right-click the vehicle. The first one in drives; a second player can hop on the back of the bikes and the snowmobile, or into a passenger seat of the buggy, the UTVs, the golf cart and the pickup |
+| Ride | Right-click the vehicle. The first one in drives; a second player can hop on the back of the bikes and the snowmobile, or into a passenger seat of the buggy, the UTVs, the golf cart, the trophy truck and the pickup |
 | Fill up | Right-click the vehicle with a can of petrol in hand; the golf cart with a battery pack (see [Fuel](#fuel)) |
-| Open the storage | Right-click the bed (utility UTV, pickup), the locker behind the seats (sport UTV), the basket (golf cart), the locker at the stern (work boat), the hatch in front (jet ski) or a trailer's box, standing next to it. Right-click again or walk away to close it |
+| Open the storage | Right-click the bed (utility UTV, pickup), the locker behind the seats (sport UTV), the rear behind the cab (trophy truck), the basket (golf cart), the locker at the stern (work boat), the hatch in front (jet ski) or a trailer's box, standing next to it. Right-click again or walk away to close it |
 | Hitch / unhitch a trailer | Back up to its drawbar: it couples by itself. **U** in the driver's seat (tow ball within 4 blocks) or a right-click on the drawbar hitches and unhitches as well |
 | Tool trailer | Right-click anywhere on it with a tool in the hand to put the tool away; right-click a tool with an empty hand to take it |
 | Travel trailer | Unhitch it on level ground and it sets itself up; right-click its side if it stands loose. Back the pickup up to the drawbar and press **U**, or right-click the drawbar, to pack up and hitch (see [Travel trailer](#travel-trailer)) |
@@ -164,7 +165,7 @@ In a world that already exists: `/worldconfig morvFuel false` (also `morvFuelUse
 - The camera and rider follow a calmer line than the bike, so you see the bike work under you while the view stays steady.
 
 **Storage**
-- The utility UTV's bed (24 slots), the sport UTV's tool locker (6), the golf cart's basket (6), the pickup's bed (32), the work boat's locker (24), the jet ski's hatch (6) and the trailers (utility 16, cargo 40, tool 12, sleeper 12 + 3) work like a chest: several players can look into one at once, food spoils as fast as it would in a chest standing there, and land claims apply (the same right as for opening a chest).
+- The utility UTV's bed (24 slots), the sport UTV's tool locker (6), the trophy truck's spares box (8), the golf cart's basket (6), the pickup's bed (32), the work boat's locker (24), the jet ski's hatch (6) and the trailers (utility 16, cargo 40, tool 12, sleeper 12 + 3) work like a chest: several players can look into one at once, food spoils as fast as it would in a chest standing there, and land claims apply (the same right as for opening a chest).
 - It also opens while somebody drives or sits in the vehicle, as long as you stand within reach. Drive off and it closes.
 - The contents stay with the vehicle or trailer through chunk unloads and restarts. One with something in it cannot be picked up.
 - Sport UTVs from before 0.600 had 16 slots. Whatever is still in the last ten stays there until you take it out.
@@ -285,6 +286,7 @@ With the mod **Modern Power Tools** installed, vehicles burn its petrol and the 
 | Utility UTV | 35 L | 13 L |
 | Snowmobile | 40 L | 13 L |
 | Pickup | 100 L | 16 L |
+| Trophy Truck | 120 L | 34 L |
 | Work Boat | 25 L | 22 L |
 | Jet Ski | 18 L | 20 L |
 | Bulldozer | 120 L | 45 L, more with a full blade |
@@ -321,7 +323,7 @@ Breaking is decided by the server, respects land claims, and is rate limited (ab
 - The bike leans into turns, pitches with slopes and jumps, and dips on landings.
 - Wheels spin with speed, the handlebars or steering wheel turn with your steering, and the suspension works: forks, swingarms, A-arms and shocks follow each wheel over the ground.
 - Headlights come on by themselves when a driven vehicle is in the dark and light the ground ahead; the brake light glows while braking. `DynamicLights` turns the light they throw off (the lamps still glow).
-- Layered engine sound for each vehicle (a 250 cc four-stroke motocross single, an 890 cc 270° parallel twin, a 450 cc four-stroke single, the buggy's air-cooled 1600 cc flat four, the sport UTV's turbocharged 1000 cc twin with its belt drive and blow-off, the utility UTV's 900 cc three-cylinder diesel, governed at 2100 rpm, the snowmobile's 850 cc two-stroke twin, the pickup's five-litre V8, the bulldozer's 13.6-litre four-cylinder diesel that idles at 430 rpm and never passes 1000, the tractor's 3.9-litre four-cylinder diesel, governed at 1300, the clunker's worn 350 cc single with its leaking pipe and kick starter; the golf cart has an electric motor whine instead). Each one has idle, on-throttle and off-throttle loops recorded at several rpm, a real sequential gearbox (revs out, cuts power and drops on each upshift, blips on downshifts), the rev limiter bouncing in the air, an electric start (the starter motor labouring on each compression, the catch, settling to idle), the engine dying when you get off, gear-change clunks, afterfire pops when you shut the throttle, and Doppler on bikes that pass you. The engines (exhaust and intake) and their afterfire pops are rendered with Engine Simulator, a physical engine simulation (`tools/esim_engine.py`); the gear change and starter motor are synthesised. You can listen to example laps in `docs/sound-previews/`.
+- Layered engine sound for each vehicle (a 250 cc four-stroke motocross single, an 890 cc 270° parallel twin, a 450 cc four-stroke single, the buggy's air-cooled 1600 cc flat four, the sport UTV's turbocharged 1000 cc twin with its belt drive and blow-off, the trophy truck's 7.4-litre race V8 with open side pipes and three gears, the utility UTV's 900 cc three-cylinder diesel, governed at 2100 rpm, the snowmobile's 850 cc two-stroke twin, the pickup's five-litre V8, the bulldozer's 13.6-litre four-cylinder diesel that idles at 430 rpm and never passes 1000, the tractor's 3.9-litre four-cylinder diesel, governed at 1300, the clunker's worn 350 cc single with its leaking pipe and kick starter; the golf cart has an electric motor whine instead). Each one has idle, on-throttle and off-throttle loops recorded at several rpm, a real sequential gearbox (revs out, cuts power and drops on each upshift, blips on downshifts), the rev limiter bouncing in the air, an electric start (the starter motor labouring on each compression, the catch, settling to idle), the engine dying when you get off, gear-change clunks, afterfire pops when you shut the throttle, and Doppler on bikes that pass you. The engines (exhaust and intake) and their afterfire pops are rendered with Engine Simulator, a physical engine simulation (`tools/esim_engine.py`); the gear change and starter motor are synthesised. You can listen to example laps in `docs/sound-previews/`.
 - Dust trail (roost on loose ground), tyre tracks, water spray, exhaust puffs and landing thumps, with camera shake on big landings.
 - Chase camera and a km/h speedometer.
 
@@ -540,7 +542,7 @@ dotnet run -c Release --project sim/SimHarness -- --trace <terrain>@<speed> --ou
 
 `--help` lists the other modes (`--profile`, `--bench`, `--set Tunable=value`).
 
-Current status (0.710.0-pre.1, `--quick`): all checks pass but two. The two failures are the steep hillside route at 28 and 44 (a wheel sinks up to about 1.2 blocks into a step face while crawling or rolling back on the steepest slope; this predates 0.302). 4b allows a wheel 0.65 blocks into a step face since the front-wheel steering of 0.700.0-pre.5 (one tick at 0.611 in the 4-minute boost run). The timing check X11 can also fail when other heavy processes share the machine (median about 180 µs per tick). S1 checks the engine sound of the ten wheeled vehicles, the tractor and the two boats: every file exists, the top gear is reached, the mix keeps constant power and no loop is pitched far from its own rpm, and every scripted ride finishes with a constant-power mix. V1 to V6 check the golf cart and the UTV (speeds, steps, jump heights, stability, side slopes, and that blocks cannot pass between the sample points of their wide footprint). V7 to V10 check the trailers (no gap at the coupler, folding and straightening, stairs and walls, server and client agreeing, settling after unhitching), V11 and V12 the snowmobile, buggy and utility UTV on the surfaces they are made for. B1 to B7 check the boats (floating and bobbing, speeds, turns, running aground, one block of water, waterfalls, a smooth line for the camera, coming off a trailer). With `--vehicle enduro` or `--vehicle atv` the suite also reports the dirt-bike calibration targets (top speed 28, jump 4.5 blocks, ramp air windows, cornering slip) as failures, as expected for a different vehicle.
+Current status (0.710.0-pre.1, `--quick`): all checks pass but two. The two failures are the steep hillside route at 28 and 44 (a wheel sinks up to about 1.2 blocks into a step face while crawling or rolling back on the steepest slope; this predates 0.302). 4b allows a wheel 0.65 blocks into a step face since the front-wheel steering of 0.700.0-pre.5 (one tick at 0.611 in the 4-minute boost run). The timing check X11 can also fail when other heavy processes share the machine (median about 180 µs per tick). S1 checks the engine sound of the eleven wheeled vehicles, the tractor and the two boats: every file exists, the top gear is reached, the mix keeps constant power and no loop is pitched far from its own rpm, and every scripted ride finishes with a constant-power mix. V1 to V6 check the golf cart and the UTV (speeds, steps, jump heights, stability, side slopes, and that blocks cannot pass between the sample points of their wide footprint). V7 to V10 check the trailers (no gap at the coupler, folding and straightening, stairs and walls, server and client agreeing, settling after unhitching), V11 and V12 the snowmobile, buggy and utility UTV on the surfaces they are made for. B1 to B7 check the boats (floating and bobbing, speeds, turns, running aground, one block of water, waterfalls, a smooth line for the camera, coming off a trailer). With `--vehicle enduro` or `--vehicle atv` the suite also reports the dirt-bike calibration targets (top speed 28, jump 4.5 blocks, ramp air windows, cornering slip) as failures, as expected for a different vehicle.
 
 ## License
 
@@ -559,6 +561,7 @@ Current status (0.710.0-pre.1, `--quick`): all checks pass but two. The two fail
   - A farm tractor with six implements, each three blocks wide: plough, seed drill, harvester, fertiliser spreader, water sprayer and mower. Row hold keeps it straight and puts the next strip beside the last. See [The tractor](#the-tractor).
   - A tracked machine with a four-block blade. It cuts, carries and fills with a live mound of dirt that slumps and spills, and leaves real ground in half-block steps. Grade hold for level ground and even ramps, a ripper for soft rock. See [The bulldozer](#the-bulldozer).
   - **Boats.** A work boat with four seats and a jet ski, each with a trailer. Launch them by backing the trailer into the water, and drive them back up onto it. See [Boats](#boats).
+  - A **trophy truck**: a two-seat desert racer, the fastest on four wheels (34 / 52), with very long suspension, rear-wheel drive and a race V8.
   - A **livestock trailer**: lead your animals up the ramp on a rope or with feed, and take them along. See [Livestock trailer](#livestock-trailer).
   - **Five new looks** for every vehicle, trailer and implement: white, gray, purple, pink and forest camo. The colors take the matching leather, the camo cattail or papyrus tops.
   - Plants, fences and the like give way to the blade, and what it breaks or finds is laid down beside its track.
@@ -570,7 +573,7 @@ Current status (0.710.0-pre.1, `--quick`): all checks pass but two. The two fail
   - Grade hold starts at the ground the tracks stand on, not at the height the blade happens to have. Space and Ctrl move the held height by half a block; the slopes are now on the up and down arrow keys.
   - Fixed: getting out of a bed in the parked travel trailer could put you outside its wall.
   - New half-block slabs of soil, sand, gravel, clay and peat, made only by the bulldozer.
-  - The vehicle textures are stored with fewer colours and take about a third of the space, and the ten paints of a vehicle share one sheet, so the download has not grown with the new machines and looks (28 MB).
+  - The vehicle textures are stored with fewer colours and take about a third of the space, and the ten paints of a vehicle share one sheet, so the download has not grown with the new machines and looks (29 MB).
 
 - **0.700.0-pre.8**: new mod icon, and the website link in the mod list opens the mod's page again (the page had moved). Nothing else has changed since pre.7.
 - **0.700.0-pre.7**: owners, locks and a code review.

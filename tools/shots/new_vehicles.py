@@ -3,12 +3,12 @@
     python tools/shots/session.py --seed 421337 --playstyle surviveandbuild --option morvFuel=false --with <outdoorpower zip>
     python tools/shots/new_vehicles.py [names]      (once out.txt says READY; without names: all of them)
 
-Names: lake (before the next four) workboat jetski launch livestock colours camo finishes portraits rv clunker pickup tooltrailer sleepertrailer garage convoy. Pictures are <root>/run/bot/<number>-<name>.png (3840x2160);
+Names: lake (before the next four) workboat jetski launch livestock colours camo finishes portraits rv clunker pickup tooltrailer sleepertrailer garage convoy trophytruck. Pictures are <root>/run/bot/<number>-<name>.png (3840x2160);
 look at each one before using it (other sessions' screenshots can land in the same folder). Site A: the mesa with the
 waterfall, morning sun behind the camera (see the vs-screenshot-automation notes)."""
 import math
 import sys
-from stage import Cam, CLEAR, WHO, ride, race, send
+from stage import Cam, CLEAR, WHO, ride, race, send, towards
 
 SETUP = ["cmd /gamemode creative", "wait 500", "cmd /worldconfig creatureHostility off", "cmd /weather setprecip -1",
          "cmd /weather set clearsky", "cmd /time setmonth jul", "cmd /time add 24", "cmd /time set 7:30", "fov 45"]
@@ -88,8 +88,15 @@ def sleepertrailer():
              + ["wait 1200", "cmd /shot drive 40 2500 f", f"wait {ms}", f"mega 36-sleepertrailer-{'abc'[k]}"] + CLEAR)
 
 
+def trophytruck():
+    """Off the ground in front of the camera, after a full jump on the run."""
+    for k, ms in enumerate((850, 950)):
+        send(home(A) + towards(A, "trophytruck-red", 10.8, 2, 125, 10.5, "a") + Cam(A.x, A.y, A.z, A.h, 5).go()
+             + ["wait 1500", "cmd /shot drive 90 900 fj", f"wait {ms}", f"mega 61-trophytruck-{'abcd'[k]}", "wait 600"] + CLEAR)
+
+
 GARAGE = [  # (code, f, r, face): the machines at the back, the four-wheelers, then the bikes, the ATV and the snowmobile in front
-    ("bulldozer-yellow", 25, -5.5, 150), ("tractor-red", 24, 6.5, 150),
+    ("bulldozer-yellow", 25, -7, 150), ("tractor-red", 24, 7.5, 150), ("trophytruck-white", 25.5, 0.8, 150),
     ("farmutv-green", 15, -9, 150), ("utv-blue", 15.5, -4.5, 150), ("pickup-red", 16, 0.5, 150), ("buggy-orange", 16, 5.5, 150),
     ("golfcart-yellow", 16, 10, 150), ("atv-yellow", 10, -6.5, 155), ("enduro-blue", 10, -3, 155), ("clunker-orange", 10, 0, 155),
     ("dirtbike-red", 10, 3, 155), ("snowmobile-black", 10.3, 5.8, 155)]
@@ -98,7 +105,7 @@ BUSH = "cmd /shot set game:air -19 0 2 -11 5 11"
 
 
 def garage():
-    """All twelve, in three rows."""
+    """All thirteen, in three rows."""
     lines = home(A) + [BUSH, "wait 300"]
     for code, f, r, face in GARAGE:
         lines += [A.place(code, f, r, face), "wait 400"]
@@ -282,7 +289,7 @@ def livestock():
     send(lines + ["wait 300", "slot 0", "cmd /shot gen 3 30"] + [q for i in range(6) for q in ("wait 250", f"mega 57-livestock-{'abcdef'[i]}")] + ["slot 1"])
 
 
-SHOTS = dict(lake=lake, workboat=workboat, jetski=jetski, launch=launch, livestock=livestock, colours=colours, camo=camo, finishes=finishes, portraits=portraits, rv=rv, clunker=clunker, pickup=pickup, tooltrailer=tooltrailer, sleepertrailer=sleepertrailer, garage=garage, convoy=convoy)
+SHOTS = dict(lake=lake, workboat=workboat, jetski=jetski, launch=launch, livestock=livestock, colours=colours, camo=camo, finishes=finishes, portraits=portraits, rv=rv, clunker=clunker, pickup=pickup, tooltrailer=tooltrailer, sleepertrailer=sleepertrailer, garage=garage, trophytruck=trophytruck, convoy=convoy)
 
 if __name__ == "__main__":
     send(SETUP)

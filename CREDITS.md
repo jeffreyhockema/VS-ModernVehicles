@@ -8,7 +8,7 @@ The third-party work below keeps its own licence.
 
 The petrol engines' loops, starts, stops and afterfire pops in `assets/modernvehicles/sounds/engine/` are rendered with
 [Engine Simulator](https://github.com/ange-yaghi/engine-sim) by AngeTheGreat (Ange Yaghi), including its exhaust
-impulse responses, under the MIT licence below. The pickup's V8 script (`tools/esim/engines/v8x5000.mr`) follows the
+impulse responses, under the MIT licence below. The V8 scripts of the pickup and the trophy truck (`tools/esim/engines/v8x5000.mr`, `v8x7440.mr`) follow the
 layout of that project's example `07_gm_ls.mr`. The golf cart's electric drive (`tools/gen_electric.py`), the gear
 changes (`tools/gen_sounds.py`), the UTV's turbo whistle and blow-off, and the clunker's kick
 starter, the hiss of its leaking pipe and its rattles are synthesised by this mod's own scripts,

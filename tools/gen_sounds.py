@@ -130,6 +130,11 @@ ENGINES["clunker"] = dict(
 ENGINES["pickup"] = dict(
     ENGINES["atv"], seed=29,
     shift=dict(modes=((70, 0.07, 1.0), (160, 0.04, 0.7), (420, 0.015, 0.3), (1100, 0.006, 0.1)), second=0.0, noise=0.015))
+# the trophy truck's: a three-speed race automatic with a manual valve body: it bangs into the next gear, and the play in the
+# transfer case and the axle follows
+ENGINES["trophytruck"] = dict(
+    ENGINES["atv"], seed=37,
+    shift=dict(modes=((62, 0.08, 1.0), (135, 0.05, 1.0), (360, 0.022, 0.7), (980, 0.010, 0.45), (1900, 0.005, 0.3)), second=0.028, noise=0.05))
 
 
 # ====================================================================== filters

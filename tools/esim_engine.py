@@ -202,6 +202,23 @@ VEHICLES = {
         align_load=True,
         starter=dict(ratio=15.0, bars=12, teeth=10), start_peak=0.45,
     ),
+    "trophytruck": dict(
+        script="v8x7440.mr", node="v8x7440", ir="minimal_muffling_02", idle_throttle=0.0, loop_s=4.0,
+        # a race cam: at idle the charge is half exhaust, some cylinders fire hard and some hardly, and the revs hunt with it
+        cycle_var=(0.07, 0.20), idle_var=3.0, idle_hunt=0.035,
+        levels=dict(on=(-8.0, 0.0), off_drop=(8.5, 6.0), idle=-13.5, limiter=-0.5, gain_db=0.0),
+        intake=dict(db=-12.0, band=(150, 800), res=(850, 1.5), top_db=3.0),     # one huge throttle, hardly a filter
+        # solid lifters right behind the seats, and the straight-cut gears of the transfer case singing along
+        mech=dict(valve=(-19.0, -26.0), valve_band=(1100, 4600), rot=-22.0, rot_band=(250, 1900), decay=(0.004, 0.010),
+                  gear_teeth=27),
+        # open side pipes: deeper than the pickup's V8, and above 600 Hz the crackle that its silencers take away
+        target=(-18, -8, -4, -5.5, -7.5, -8.5, -11, -16, -24, -36), loud_a=-16.5,
+        # at idle the firing note itself (67 Hz) droned over the lope around it
+        idle_eq=((20, 45, -3), (55, 82, -11), (100, 180, 3), (250, 700, 6), (700, 3000, 4)),
+        even_orders=dict(per_turn=0.5, n=20, strength=0.6, max_db=10.0, cap=-7.0),
+        align_load=True,
+        starter=dict(ratio=14.0, bars=12, teeth=10), start_peak=0.6,
+    ),
     "bulldozer": dict(
         script="four13600.mr", node="four13600", ir="minimal_muffling_02", loop_s=6.0,
         # a diesel has no throttle plate: it breathes in full at any load, and thuds at idle too

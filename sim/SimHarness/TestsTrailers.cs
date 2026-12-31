@@ -295,7 +295,7 @@ namespace SimHarness
                 "snowmobile fastest on snow, under 60 % off it; buggy beats the UTV on sand; farm UTV slow");
             // everything new also goes over rough ground in one piece
             string info = ""; var bad = new List<string>();
-            foreach (string v in new[] { "farmutv", "buggy", "snowmobile", "clunker", "pickup" })
+            foreach (string v in new[] { "farmutv", "buggy", "snowmobile", "clunker", "pickup", "trophytruck" })
                 foreach (string terr in new[] { "hills", "washboard", "stairs" })
                 {
                     Ride r = new Ride(Scenarios.TerrainByName(terr), Vehicles.Make(v), terr == "hills" ? 0.5 : -20, 0.5, Scenarios.East);

@@ -41,7 +41,7 @@ namespace SimHarness
             double un = Feel.FlatTop(false, Vehicles.Make("utv")), ub = Feel.FlatTop(true, Vehicles.Make("utv"));
             double an = Feel.FlatTop(false, Vehicles.Make("atv")), ab = Feel.FlatTop(true, Vehicles.Make("atv"));
             bool pass = gn > 10.3 && gn < 11.7 && gb > 14.2 && gb < 15.8 && un > 30 && un < 32 && ub > 46.5 && ub < 49.5 && un > an && ub > ab;
-            Add("V1", "golf cart / UTV top speed and boost", pass, $"cart {F(gn, 1)} / {F(gb, 1)}, utv {F(un, 1)} / {F(ub, 1)} (atv {F(an, 1)} / {F(ab, 1)})", "11 / 15, 31 / 48, UTV the fastest four-wheeler");
+            Add("V1", "golf cart / UTV top speed and boost", pass, $"cart {F(gn, 1)} / {F(gb, 1)}, utv {F(un, 1)} / {F(ub, 1)} (atv {F(an, 1)} / {F(ab, 1)})", "11 / 15, 31 / 48, UTV faster than the ATV");
         }
 
         static void V2_Climbing()
@@ -151,7 +151,7 @@ namespace SimHarness
         static void V17_SlabHill()
         {
             string info = ""; bool pass = true;
-            foreach (string v in new[] { "tractor", "pickup", "utv", "farmutv", "buggy", "atv", "golfcart", "clunker", "dirtbike", "enduro" })
+            foreach (string v in new[] { "tractor", "pickup", "trophytruck", "utv", "farmutv", "buggy", "atv", "golfcart", "clunker", "dirtbike", "enduro" })
             {
                 var t = Vehicles.Make(v);
                 int run = (int)Math.Ceiling(t.WheelFront - t.WheelRear + 0.6);
@@ -177,6 +177,35 @@ namespace SimHarness
             info += $"bulldozer {F(on, 1)} at the edge, {F(top, 1)} at most, {F(over, 1)} on top";
             pass &= on > 3 && over < 0.4 * top;
             Add("V17", "half slabs uphill: nose up at the front wheels, down at the rear", pass, info, "degrees while the front / rear tyres climb: > 0.3 / < -0.3");
+        }
+
+        /// <summary>
+        /// The trophy truck: the fastest on four wheels, rough ground shakes it less than the UTV, it lands a ramp jump level, and it needs a
+        /// gap three blocks wide and three high.
+        /// </summary>
+        static void V18_TrophyTruck()
+        {
+            const string v = "trophytruck";
+            double n = Feel.FlatTop(false, Vehicles.Make(v)), b = Feel.FlatTop(true, Vehicles.Make(v));
+            double next = new[] { "utv", "buggy", "atv", "pickup", "farmutv" }.Max(o => Feel.FlatTop(true, Vehicles.Make(o)));
+            double jump = JumpHeight(v), jumpU = JumpHeight("utv");
+            var r = OnTerrain(Scenarios.TerrainByName("ramp6"), v, -30, 0.5, 31, 6, Throttle);
+            int i = r.S.FindIndex(s => s.X > 7 && s.Landed);
+            double pitch = i < 0 ? double.NaN : Math.Abs(r.S[i].Pitch) * 180 / Math.PI;
+            // real ground, five rides each: how hard the seat is shaken (g, root mean square)
+            double Shake(string o) { var tun = Vehicles.Make(o); return RealRides.RideRoutes(RealRides.Routes().First(q => q.Name.StartsWith("gentle-curves")), 28, tun).SeatRms / tun.Gravity; }
+            double st = Shake(v), su = Shake("utv");
+            bool Through(int width, int height)
+            {
+                var alley = new FnTerrain("alley", (x, z) => x >= 30 && x < 36 && (z < 0 || z >= width) ? 5 : 0);
+                var roofed = new RoofedTerrain(alley, (x, z) => x >= 30 && x < 36 ? height : double.PositiveInfinity);
+                return OnTerrain(roofed, v, 20.5, width / 2.0, 6, 8, Throttle).S.Any(s => s.X > 42);
+            }
+            bool g33 = Through(3, 3), g23 = Through(2, 3);
+            bool pass = n > 32 && n < 35 && b > next + 2 && b < 54 && jump > 2 && jump < jumpU && pitch < 12 && st < su && g33 && !g23;
+            Add("V18", "trophy truck: fastest on four wheels, softer than the UTV, lands level, 3 x 3 gate", pass,
+                $"{F(n, 1)} / {F(b, 1)} (next best {F(next, 1)}), jump {F(jump, 2)} (utv {F(jumpU, 2)}), touchdown pitch {F(pitch, 1)} deg, shaken {F(st, 2)} g (utv {F(su, 2)}), gate 3x3 {g33}, 2x3 {g23}",
+                "34 / 52, jump 2..utv, pitch < 12 deg, shaken less than the UTV, 3x3 open, 2 wide shut");
         }
 
         /// <summary>Another terrain with ceilings.</summary>

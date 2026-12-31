@@ -1,0 +1,120 @@
+{
+	code: "trophytruck",
+	class: "EntityDirtBike",
+	tags: ["inanimate", "vehicle"],
+	variantgroups: [
+		{ code: "color", states: ["red", "blue", "green", "orange", "yellow", "black", "white", "gray", "purple", "pink", "camo", "rusty", "patchwork"] }
+	],
+	weight: 2400,
+	hitboxSize: { x: 1.8, y: 2.1 },
+	selectionBoxSize: { x: 5.7, y: 2.2 },
+	attributes: {
+		shouldSwivelFromMotion: false,
+		// Trophy truck: a desert racer. The fastest thing on four wheels, half a block of wheel travel, two seats, rear-wheel
+		// drive, a small box for spares behind the cab and no tow ball.
+		vehicle: {
+			mass: 2500,   // kg with its driver
+			scale: {
+				MaxSpeed: 1.2, BoostMaxSpeed: 1.18,
+				Acceleration: 1.05, BoostAcceleration: 1.05,
+				BrakeDeceleration: 0.95,
+				EnginePower: 1.7, BoostEnginePower: 1.5, SlopeGravityFactor: 0.85,
+				StepHeight: 1.25,
+				JumpMinVelocity: 0.8, JumpMaxVelocity: 0.85,
+				TurnRateLowSpeed: 0.72, TurnRateHighSpeed: 0.92, SteerResponsiveness: 0.85,
+				LateralGripBoost: 0.94,
+				MaxSlipAngleDegrees: 1.6,
+				RideSmoothness: 0.8,
+				SuspensionTravel: 2.1, SuspensionFrequency: 0.7,
+				AirPitchAuthority: 0.45, AirPitchResponse: 0.65
+			},
+			set: {
+				// four wheels: how far the front wheels turn (degrees), hold of the tyres, share of the drive in front (none)
+				SteerLock: 34, CorneringStiffness: 185, DriveFront: 0,
+				WheelFront: 1.8125, WheelRear: -1.75,
+				NoseOffset: 2.65, TailOffset: -2.95,
+				FootprintHalfWidth: 1.05,
+				ChassisHeight: 2.1, MinHeadroom: 1.8,
+				CgHeight: 0.35, WheelieMaxDegrees: 5,
+				LeanFactor: -0.12,
+				CrossSlopeTilt: 0.95,
+				MinGrip: 0.6
+			},
+			wheelRadius: 0.5,
+			fuel: { tank: 120, per100km: 34, climb: 0.2, idle: 2.2 },
+			camera: { distance: 2.5, height: 1.0, lookUp: 0.6, minDistance: 5.3 },
+			// the spares box behind the cab sits deep between the bed sides: everything behind the cab opens it; box in model pixels
+			storage: { slots: 8, title: "modernvehicles:storage-trophytruck", box: { x1: 15.5, y1: 13, z1: -10, x2: 56, y2: 34, z2: 26 } },
+			suspension: { front: 7.5, rear: 8.5 },
+			// a row of five on the roof and two bars in the nose: they reach far (see LightSpec)
+			lights: { x: -34, y: 24, z: 8, color: "#fff3d8", far: 18, range: 22 },
+			// open side pipes ahead of the rear wheels
+			exhaust: { x: 23.5, y: 11.9, z: 23.6 },
+			// Engine sound: 7.4 litre race V8 (tools/esim/engines/v8x7440.mr, rendered by tools/esim_engine.py), open side pipes,
+			// three-speed race automatic
+			engine: {
+				sounds: "modernvehicles:sounds/engine/trophytruck/",
+				stroke: 4, idle: 1000, redline: 7600, crossfade: 0.3,
+				on: [1500, 2000, 2650, 3500, 4600, 5900, 7400],
+				off: [1400, 2200, 3300, 4800, 6600],
+				xfadeOn: [0.02, 0.01, 0.12, 0.01, 0.02, 0.04], xfadeOnRatio: [1.17, 1.19, 1.17, 1.14, 1.17, 1.16],
+				xfadeOff: [0.01, -0.09, 0.07, 0.00, 0.31], xfadeOffRatio: [0.71, 1.37, 1.33, 1.27, 1.31],
+				xfadeLoad: [-0.21, -0.13, 0.10, -0.02, 0.00, -0.24, -0.07], xfadeLoadRatio: [0.38, 0.44, 0.37, 0.42, 0.47, 0.53, 0.45],
+				gears: [0.38, 0.66, 1.06], shiftUp: 0.8,
+				shiftTime: 0.08, popRate: 0.7, pops: 16, starts: 3, startTime: 1.8
+			}
+		}
+	},
+	behaviorConfigs: {
+		seatable: {
+			seats: [
+				{
+					seatId: "rider", apName: "RiderAP", controllable: true, eyeHeight: 1.4,
+					attributes: { riderPos: { x: 0.40, y: 0.431, z: 0.385 }, animation: "sitidle2" }
+				},
+				{
+					seatId: "passenger", apName: "PassengerAP", controllable: false, eyeHeight: 1.4,
+					attributes: { riderPos: { x: 0.40, y: 0.431, z: -0.385 }, animation: "sitidle2" }
+				}
+			]
+		}
+	},
+	client: {
+		renderer: "DirtBikeRenderer",
+		size: 1,
+		shape: { base: "modernvehicles:entity/trophytruck" },
+		shapeByType: { "*-patchwork": {}, "*": { ignoreElements: ["Patchwork*"] } },
+		textures: {
+			"paint": { base: "modernvehicles:entity/vehicle/trophytruck-paint-{color}" }
+		},
+		texturesByType: {
+			"*-rusty": { "base": { base: "modernvehicles:entity/vehicle/trophytruck-base-rusty" } },
+			"*-patchwork": { "base": { base: "modernvehicles:entity/vehicle/trophytruck-base-rusty" } }
+		},
+		behaviors: [
+			{ code: "modernvehiclesphysics" },
+			{ code: "interpolateposition" },
+			{ code: "seatable" },
+			{ code: "modernvehiclesstorage" }
+		],
+		animations: [
+			{ code: "wheelspinfront", animation: "wheelspinfront", animationSpeed: 0, weight: 1, blendMode: "Add" },
+			{ code: "wheelspinrear", animation: "wheelspinrear", animationSpeed: 0, weight: 1, blendMode: "Add" },
+			{ code: "steer", animation: "steer", animationSpeed: 0, weight: 1, blendMode: "Add" },
+			{ code: "suspfl", animation: "suspfl", animationSpeed: 0, weight: 1, blendMode: "Add" },
+			{ code: "suspfr", animation: "suspfr", animationSpeed: 0, weight: 1, blendMode: "Add" },
+			{ code: "susprl", animation: "susprl", animationSpeed: 0, weight: 1, blendMode: "Add" },
+			{ code: "susprr", animation: "susprr", animationSpeed: 0, weight: 1, blendMode: "Add" },
+			{ code: "lights", animation: "lights", animationSpeed: 0, weight: 1, blendMode: "Add" },
+			{ code: "brake", animation: "brake", animationSpeed: 0, weight: 1, blendMode: "Add" }
+		]
+	},
+	server: {
+		behaviors: [
+			{ code: "modernvehiclesphysics" },
+			{ code: "seatable" },
+			{ code: "modernvehiclesstorage" }
+		]
+	},
+	sounds: { }
+}

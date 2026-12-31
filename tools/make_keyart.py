@@ -663,7 +663,6 @@ def shot_lineup():
     sc.vehicle("atv", "orange", -9.2, 2.6, 16, pose=dict(steer=12))
     sc.trailer("trailer", "orange", 1.85, 25, -9.2, 2.6, 16, fold=10)
     sc.vehicle("farmutv", "green", -5.7, -0.4, 22)
-    sc.trailer("tooltrailer", "green", 2.4, 39.4, -5.7, -0.4, 22, fold=-8)
     sc.vehicle("snowmobile", "black", -4.9, 5.0, 44, pose=dict(steer=10))
     sc.vehicle("clunker", "red", -2.2, 5.0, 42, pose=dict(steer=13))
     sc.vehicle("dirtbike", "red", 0.5, 5.0, 44, pose=dict(steer=13))
@@ -675,6 +674,7 @@ def shot_lineup():
     sc.vehicle("cargotrailer", "green", 9.2, -6.6, 24)
     sc.vehicle("bulldozer", "yellow", -13.4, -3.0, 128)
     sc.vehicle("tractor", "red", 12.9, -2.2, 112, pose=dict(steer=10))
+    sc.vehicle("trophytruck", "white", -0.9, 0.6, 38, pose=dict(steer=10))
     landscape(sc, flat=16)
     return sc, dict(size=(1600, 600), eye=(0.0, 4.4, 20.5), at=(0.0, 1.45, 0), fov=29.8, shift=(0, 0.05), final=(1600, 600)), dict(LOOK, sun=(0.0, 0.10, -0.95)), None
 

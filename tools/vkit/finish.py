@@ -33,7 +33,7 @@ FARM = _p((84, 118, 148), CREAM)
 RUSTY = {
     "dirtbike": _p((126, 146, 84), OFFWHITE), "enduro": _p((190, 156, 82), (70, 92, 104)), "atv": _p((112, 116, 78), (196, 186, 150)),
     "clunker": _p((132, 154, 134), CREAM), "golfcart": _p((122, 166, 158), CREAM), "utv": _p((198, 190, 168), SOOT, (150, 66, 46)),
-    "farmutv": _p((92, 118, 80), (206, 178, 92)), "pickup": _p((118, 148, 164), CREAM), "buggy": _p((204, 168, 84), (150, 66, 46)),
+    "farmutv": _p((92, 118, 80), (206, 178, 92)), "pickup": _p((118, 148, 164), CREAM), "trophytruck": _p((196, 186, 160), (164, 74, 48), (74, 98, 112)), "buggy": _p((204, 168, 84), (150, 66, 46)),
     "snowmobile": _p((112, 134, 168), (206, 198, 172)), "bulldozer": _p((198, 154, 62), SOOT, OFFWHITE), "tractor": FARM, "plough": FARM,
     "seeder": FARM, "harvester": FARM, "spreader": FARM, "sprayer": FARM, "mower": FARM, "trailer": _p((118, 148, 164), CREAM),
     "cargotrailer": _p((150, 146, 112), (88, 98, 84)), "sleepertrailer": _p((136, 164, 146), CREAM), "traveltrailer": _p((112, 158, 156), CREAM),
@@ -53,7 +53,7 @@ DONORS = {
 PATCHWORK = {
     "dirtbike": "sky brick grey mustard", "enduro": "teal cream oxide orange", "atv": "brick grey mustard olive", "clunker": "mustard sky oxide cream",
     "golfcart": "cream brick sky grey", "utv": "olive orange grey cream", "farmutv": "mustard olive oxide sky", "pickup": "teal cream oxide mustard",
-    "buggy": "sky orange grey cream", "snowmobile": "mint brick grey navy", "bulldozer": "mustard oxide grey sky", "tractor": "sky brick grey mustard",
+    "trophytruck": "orange sky cream oxide", "buggy": "sky orange grey cream", "snowmobile": "mint brick grey navy", "bulldozer": "mustard oxide grey sky", "tractor": "sky brick grey mustard",
     "plough": "sky brick grey", "seeder": "mustard sky oxide grey", "harvester": "brick sky mustard grey", "spreader": "grey sky brick mustard",
     "sprayer": "cream sky oxide grey", "mower": "olive brick grey sky", "trailer": "oxide teal mustard grey", "cargotrailer": "olive cream oxide sky",
     "sleepertrailer": "cream teal brick grey", "traveltrailer": "brick mustard sky", "tooltrailer": "navy cream grey orange",
@@ -61,7 +61,7 @@ PATCHWORK = {
     "livestocktrailer": "sky oxide cream olive",
     "jetski": "orange teal cream grey", "jetskitrailer": "grey sky mustard oxide",
 }
-NUMBER = {"dirtbike": "7", "enduro": "31", "atv": "4", "clunker": "13", "golfcart": "9", "utv": "66", "farmutv": "2", "pickup": "13", "buggy": "53",
+NUMBER = {"dirtbike": "7", "enduro": "31", "atv": "4", "clunker": "13", "golfcart": "9", "utv": "66", "farmutv": "2", "pickup": "13", "trophytruck": "88", "buggy": "53",
           "snowmobile": "8", "bulldozer": "1", "tractor": "5",
           "livestocktrailer": "42", "jetski": "21", "motorboat": "23"}
 
