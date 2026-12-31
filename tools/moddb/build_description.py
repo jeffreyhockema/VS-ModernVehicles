@@ -22,13 +22,14 @@ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 INK, PAPER, LINE, DARK, GOLD, CREAM = "#23251f", "#fbfaf5", "#dcd8c8", "#22261f", "#d9a84a", "#e9e4d2"
 BOX = f"margin: 20px 32px; background: #ffffff; border: 1px solid {LINE}; border-radius: 12px; overflow: hidden;"
 HEAD = (f"padding: 12px 20px; background: {DARK}; color: {GOLD}; font-weight: 800; font-size: 1.05em; "
-        f"letter-spacing: 0.02em; border-left: 6px solid {GOLD};")
-GRID = "padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 14px;"
+        f"border-left: 6px solid {GOLD};")
+GRID = "padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.92em;"
 CARD = "background: #f4f2e9; border: 1px solid #e3dfcf; border-radius: 10px; overflow: hidden;"
-IMG = "display: block; width: 100%; height: auto;"
-CAP = "padding: 10px 12px 12px; font-size: 0.92em;"
-TD_HEAD = "padding: 7px 10px; border-top: 1px solid #e3dfcf; font-weight: bold; white-space: nowrap; vertical-align: top;"
-TD = "padding: 7px 10px; border-top: 1px solid #e3dfcf; vertical-align: top;"
+IMG = "display: block; width: 100%;"
+CAP = "padding: 10px 12px 12px;"
+# spacing set once per table: a style on every cell took 12 KB, and ModDB's own stylesheet overrides cellpadding
+TABLE = "border-collapse: separate; border-spacing: 16px 9px; margin: -9px -16px; font-size: 0.95em; line-height: 1.45;"
+MAX_BYTES = 65535   # what ModDB takes (edit-mod.php: the column's size), counted after its editor has tidied the HTML
 LI = "margin: 0 0 6px;"
 
 
@@ -48,10 +49,9 @@ def build(img_base, links):
     img = lambda f: img_base + f  # noqa: E731
 
     def card(f, alt, title, text, cols=3):
-        basis = {3: "calc(33.3% - 14px)", 2: "calc(50% - 14px)", 1: "100%"}[cols]
-        mn = 190  # still fits a 360 px wide phone inside ModDB's own margins
-        return (f'<div style="flex: 1 1 {basis}; min-width: {mn}px; {CARD}"><img style="{IMG}" src="{img(f)}" alt="{e(alt)}" width="1280" />\n'
-                f'<div style="{CAP}"><strong style="font-size: 1.08em;">{e(title)}</strong><br />{text}</div>\n</div>')
+        basis = {3: "250px", 2: "350px", 1: "100%"}[cols]   # they grow to fill the row, and shrink to a phone's width
+        return (f'<div style="flex: 1 1 {basis}; {CARD}"><img style="{IMG}" src="{img(f)}" alt="{e(alt)}" />\n'
+                f'<div style="{CAP}"><strong>{e(title)}</strong><br />{text}</div>\n</div>')
 
     def section(title, inner):
         return f'<div style="{BOX}">\n<div style="{HEAD}">{e(title)}</div>\n{inner}\n</div>'
@@ -266,17 +266,16 @@ def build(img_base, links):
         ("Work boat", "16 / 22 on water", "Four-stroke outboard", "4", "24 slots", "&ndash;", "Open and roomy, needs half a block of water. Has its own trailer"),
         ("Jet ski", "28 / 42 on water", "Two-stroke twin", "2", "6 slots", "&ndash;", "Fast and nimble, steers only under throttle. Has its own trailer"),
     ]
-    th = f"padding: 7px 10px; text-align: left; color: {DARK};"
-    table = ('<table style="width: 100%; min-width: 680px; border-collapse: collapse; font-size: 0.95em;">\n<tbody>\n'
-             '<tr>' + "".join(f'<th style="{th}">{n}</th>' for n in ("", "Blocks/s, boost", "Engine", "Seats", "Storage", "Tows", "Character")) + "</tr>\n"
-             + "\n".join(f'<tr><td style="{TD_HEAD}">{r[0]}</td>' + "".join(f'<td style="{TD}">{c}</td>' for c in r[1:]) + "</tr>" for r in rows)
+    table = ('<table style="min-width: 680px; ' + TABLE + '">\n<tbody style="vertical-align: top;">\n'
+             '<tr style="text-align: left;">' + "".join(f'<th>{n}</th>' for n in ("", "Blocks/s, boost", "Engine", "Seats", "Storage", "Tows", "Character")) + "</tr>\n"
+             + "\n".join(f'<tr><td><strong>{r[0].replace(" ", "&nbsp;")}</strong></td>' + "".join(f'<td>{c}</td>' for c in r[1:]) + "</tr>" for r in rows)
              + "\n</tbody>\n</table>\n"
              '<p style="margin: 10px 0 0; font-size: 0.9em; color: #6b6e62;">Light trailers are the utility, tool, sleeper and jet ski trailer; &quot;cargo&quot; stands for the cargo, boat and livestock trailer. Everything but the bikes needs more than a 1-block gap; the buggy, the UTVs and the golf cart need 2 blocks of width and height, the pickup, the trophy truck, the tractor and its implements 3, the bulldozer\'s blade 4.</p>')
     out.append(section("The vehicles", '<div style="padding: 16px 20px 10px; overflow-x: auto;">\n' + table + "\n</div>"))
 
-    pre = "margin: 0; padding: 10px 12px; background: #f4f2e9; border: 1px solid #e3dfcf; border-radius: 8px; font-family: Consolas, monospace; font-size: 0.95em; line-height: 1.35;"
+    pre = "flex: 1 1 120px; margin: 0; padding: 8px 12px; background: #f4f2e9; border-radius: 8px;"
     recipes = ('<div style="display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0 6px;">'
-               + "".join(f'<div style="flex: 1 1 120px;"><strong>{n}</strong><pre style="{pre}">{g}</pre></div>'
+               + "".join(f'<pre style="{pre}"><strong>{n}</strong>\n{g}</pre>'
                          for n, g in [("Clunker", ". L I\nO R O\n4Y O 4Y"), ("Dirt bike", ". L .\nP G P\nP . P"), ("Enduro", ". L .\nS G S\nC G C"), ("Sport ATV", ". L .\nS G S\nS G S"),
                                       ("Dune buggy", "P L P\nS G S\nC G C"), ("Sport UTV", "2S L 2S\n G 2S G\n C  G C"), ("Utility UTV", "2S L 2S\n W G W\n C G C"),
                                       ("Snowmobile", ". L .\nS G S\nC C C"), ("Golf cart", "W L W\nM G M\nW . W"), ("Pickup", "3S L 3S\n3S 2G 3S\n C 2G C"), ("Trophy truck", "3S L 3S\n C G C\n G 3S G"),
@@ -308,8 +307,8 @@ def build(img_base, links):
         ("Tractor", "Ctrl / Space: lower / raise the implement. R: hold the row; tap A or D to move one block over"),
         ("Get off / pick up", "Sneak / Shift + right-click an empty vehicle or trailer (empty its storage first)"),
     ]
-    ctable = ('<table style="width: 100%; border-collapse: collapse; font-size: 0.95em;">\n<tbody>\n'
-              + "\n".join(f'<tr><td style="{TD_HEAD.replace(" white-space: nowrap;", "")}">{a}</td><td style="{TD}">{b}</td></tr>' for a, b in controls) + "\n</tbody>\n</table>")
+    ctable = ('<table style="' + TABLE + '">\n<tbody style="vertical-align: top;">\n'
+              + "\n".join(f'<tr><td><strong>{a}</strong></td><td>{b}</td></tr>' for a, b in controls) + "\n</tbody>\n</table>")
     out.append(section("Getting started", '<div style="padding: 16px 20px 10px;">\n'
                        '<div style="display: flex; flex-wrap: wrap; gap: 18px;">\n'
                        '<div style="flex: 1 1 calc(50% - 18px); min-width: 190px;">\n'
@@ -348,7 +347,7 @@ def build(img_base, links):
 
 GITHUB = "https://github.com/jeffreyhockema/VS-ModernVehicles"
 GITHUB_RAW = "https://raw.githubusercontent.com/jeffreyhockema/VS-ModernVehicles/main/"
-SUMMARY = "Fifteen vehicles from dirt bike to bulldozer, tractor and boats, and a camper you can live in."
+SUMMARY = "Fifteen vehicles from dirt bike to bulldozer, plus boats, a farm tractor and a camper to live in."
 GALLERY = [  # the images for ModDB's own image gallery, in upload order, with their captions
     ("hero.jpg", "On land and on water"),
     ("04-ride-together.jpg", "Riding together"),
@@ -475,7 +474,10 @@ def main():
     s = build(a.img_base, links)
     with open(a.out, "w", encoding="utf-8", newline="\n") as f:
         f.write(s)
-    print(a.out, len(s), "chars")
+    size = len(s.encode("utf-8"))
+    print(a.out, size, "bytes of", MAX_BYTES)
+    if size > MAX_BYTES - 2000:
+        print("TOO LONG: ModDB refuses it ('Excessive size'). Shorten the text or a style that many elements repeat.")
     page = os.path.join(REPO, "docs", "moddb", "index.html")
     with open(page, "w", encoding="utf-8", newline="\n") as f:
         f.write(preview_page(build("img/", links)))
