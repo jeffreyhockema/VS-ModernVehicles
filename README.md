@@ -22,7 +22,7 @@ and shrug off crashes.
 | Dirt Bike | 28 / 44 | rider + passenger | none | – | light, the best jumper; slips through 1-block gaps |
 | Enduro | 35 / 53 | rider + passenger | none | – | heavy and planted at speed, lower jumps (about 2.8 blocks full jump), levels out quickly in the air; slips through 1-block gaps |
 | Sport ATV | 27 / 42 | rider only | none | light trailers | no lean (the body rolls a little outwards and follows side slopes), the rear steps out in hard turns, keeps some grip on ice |
-| Dune Buggy | 29 / 45 | 2, side by side | none | light trailers | light with a loose tail; hardly sinks into sand, where nothing else keeps up with it |
+| Dune Buggy | 29 / 45 | 2, side by side | none | light trailers | light with a loose tail; hardly sinks into sand and is the only one that sand does not slow down |
 | Sport UTV | 31 / 48 | 2, side by side | tool locker, 6 slots | light and cargo trailers | heavy and planted, long suspension, big flat jumps (about 3.8 blocks full jump), power slides, climbs 1.5-block steps at a crawl |
 | Trophy Truck | 34 / 52 | 2, side by side | spares box, 8 slots | – | the fastest on four wheels: suspension so long that rough ground hardly shakes it, big level landings (about 3.2 blocks full jump), rear-wheel drive that steps out on loose ground; big, thirsty, wide turning circle |
 | Utility UTV | 20 / 29 | 2, side by side | bed, 24 slots | light and cargo trailers | the workhorse: strong and sure-footed, hills and trailers slow it the least, only low jumps |
@@ -31,7 +31,6 @@ and shrug off crashes.
 | Bulldozer | 8, about 4.6 with the blade working | driver only | none | light and cargo trailers | digs, pushes and fills; see [The bulldozer](#the-bulldozer) |
 | Tractor | 9, 4 to 5 with an implement at work | driver only | none | every trailer, and the only one for the farm implements | slow, strong, turns round within six blocks; ploughs, sows and harvests; see [The tractor](#the-tractor) |
 | Pickup | 27 / 40 | 5, in a crew cab | bed, 32 slots | every trailer, also the travel trailer | long, heavy and unhurried, hills hardly slow it, a small hop at most |
-
 | Work Boat | 16 / 22, on water | 4 | locker, 24 slots | – (rides on its own trailer) | open and roomy, turns with its motor, needs half a block of water; see [Boats](#boats) |
 | Jet Ski | 21 / 30, on water | rider + passenger | hatch, 6 slots | – (rides on its own trailer) | the fastest and the most nimble on the water, but it only steers under throttle; see [Boats](#boats) |
 
@@ -107,7 +106,7 @@ The world creation screen (Customize) has a tab "Modern Vehicles":
 | Option | Default | What it does |
 |---|---|---|
 | Starter vehicle | on | Every player who enters the world for the first time finds a vehicle parked next to them, with some fuel in the tank |
-| Vehicle to start with | Clunker | Any of the ten vehicles |
+| Vehicle to start with | Clunker | Any land vehicle but the bulldozer and the tractor |
 | Fuel | on | Vehicles need petrol, the golf cart a battery pack. Only with [Modern Power Tools](#fuel); without that mod everything runs for free |
 | Fuel consumption | Realistic | 2, 5, 10 or 20 times as much for a tighter game |
 
@@ -347,7 +346,7 @@ Breaking is decided by the server, respects land claims, and is rate limited (ab
 The mod id was `dirtbike` (Dirt Bike, up to 0.500) and then `morvehicles` (Modern Off-Road Vehicles, 0.600 to 0.700.0-pre.5). It is now `modernvehicles`.
 
 1. Make a backup of your world.
-2. Delete the old `dirtbike_*.zip` or `morvehicles_*.zip` from the `Mods` folder and put `modernvehicles_*.zip` in. The old and the new must not be installed together.
+2. Delete the old `dirtbike_*.zip` or `morvehicles_*.zip` from the `Mods` folder and put `modernvehicles_*.zip` in. The old and the new must not be installed together; the game tells you when you enter a world with both.
 3. Start the world. Parked vehicles and trailers with their cargo, vehicle items in chests and inventories, travel trailer furniture and packed-up travel trailers are converted on their own. Settings are copied from `morvehicles.json` / `morvehicles-client.json` (or the `dirtbike` ones) to the new file names; the old files stay. World options and key bindings carry over unchanged.
 
 - Servers with `DisableAutoRemap` switched on: run `/fixmapping applyall` once, then restart.
@@ -572,6 +571,7 @@ Current status (0.710.0-pre.1, `--quick`): all checks pass but two. The two fail
   - Fixed: on hills of half slabs every vehicle followed the steps a little late, so the nose could dip and the tail rise just as the front wheels climbed the next slab. The bulldozer now tips over an edge once its middle is past it.
   - Grade hold starts at the ground the tracks stand on, not at the height the blade happens to have. Space and Ctrl move the held height by half a block; the slopes are now on the up and down arrow keys.
   - Fixed: getting out of a bed in the parked travel trailer could put you outside its wall.
+  - If the old version of the mod (Modern Off-Road Vehicles or Dirt Bike) is still installed, a window says so when you enter your world, and which file to delete.
   - New half-block slabs of soil, sand, gravel, clay and peat, made only by the bulldozer.
   - The vehicle textures are stored with fewer colours and take about a third of the space, and the ten paints of a vehicle share one sheet, so the download has not grown with the new machines and looks (29 MB).
 

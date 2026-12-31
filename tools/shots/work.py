@@ -58,7 +58,8 @@ SHOTS = dict(
     sprayer=lambda: work("sprayer", "blue", fill(FARM, W, N, E - 4, S, -1) + fill("water-still-7", X0 + 3, Z1 + 10, X0 + 6, Z1 + 16, -1),
                          before=["wait 7000"], ms=(2900, 3700)),
     mower=lambda: work("mower", "yellow", fill("tallgrass-tall-free", W, N, X0 + 1, S)),
-    dozer=lambda: scene("dozer", "bulldozer-yellow", [], 9, 0, (1500, 2100, 2700), "118 -2", lower=1000),
+    # half a block below the held grade: deeper and the blade disappears in its own cut
+    dozer=lambda: scene("dozer", "bulldozer-yellow", [], 9, 0, (700, 1300, 1900), "88 -1", lower=250, before=["hotkey modernvehicles-gradehold", "wait 1500"]),
     dozerside=lambda: scene("dozerside", "bulldozer-yellow", [], 9, 0, (1600, 2200, 2800), "68 0", lower=1000),
     bank=lambda: scene("bank", "bulldozer-orange", fill(SOIL, W, N, X0 + 5, Z1 - 4, 0, 3), 9, 0, (3600, 4200), "62 -2", lower=560),
     tree=lambda: scene("tree", "bulldozer-red", sum([[f"tp {A.x + X0 + x:.1f} {A.y} {A.z + z:.1f}", "look 0 0", "wait 250", f"cmd /wgen tree {k} {h} 3", "wait 250"]

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
@@ -277,7 +278,7 @@ namespace DirtBike
             // whoever left the game in a sleeper trailer wakes up on coming back
             api.Event.PlayerNowPlaying += player => { if (player.Entity?.MountedOn is SleeperBunk) player.Entity.TryUnmount(); };
             string oldMod = OldModInstalled(api);
-            if (oldMod != null)
+            if (oldMod != null && api.Server.IsDedicated)   // single player gets a dialog, see StartClientSide
                 api.Event.PlayerNowPlaying += player => player.SendMessage(GlobalConstants.GeneralChatGroup, Lang.GetL(player.LanguageCode, "modernvehicles:old-mod-installed", oldMod), EnumChatType.Notification);
         }
 
@@ -350,6 +351,8 @@ namespace DirtBike
             api.Input.RegisterHotKey("modernvehicles-ripper", Lang.Get("modernvehicles:hotkey-ripper"), GlKeys.N, HotkeyType.CharacterControls);
             api.Input.SetHotKeyHandler("modernvehicles-ripper", _ => { DozerClient d = DrivenDozer(); d?.ToggleRipper(); return d != null; });
             api.Event.LeaveWorld += OnLeaveWorld;
+            if (OldModInstalled(api) != null)
+                api.Event.LevelFinalize += () => api.Event.RegisterCallback(_ => { if (api.IsSinglePlayer) new OldModDialog(api, OldModIds.Select(api.ModLoader.GetMod).Where(m => m != null)).TryOpen(); }, 1500);
 
             api.Event.RegisterGameTickListener(UpdateSpeedometer, 50);
             api.Event.RegisterGameTickListener(UpdateHitchHint, 150);

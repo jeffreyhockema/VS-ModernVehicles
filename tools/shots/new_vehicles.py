@@ -3,7 +3,7 @@
     python tools/shots/session.py --seed 421337 --playstyle surviveandbuild --option morvFuel=false --with <outdoorpower zip>
     python tools/shots/new_vehicles.py [names]      (once out.txt says READY; without names: all of them)
 
-Names: lake (before the next four) workboat jetski launch livestock colours camo finishes portraits rv clunker pickup tooltrailer sleepertrailer garage convoy trophytruck. Pictures are <root>/run/bot/<number>-<name>.png (3840x2160);
+Names: lake (before the next five) hero workboat jetski launch livestock colours camo finishes portraits rv clunker pickup tooltrailer sleepertrailer garage convoy trophytruck. Pictures are <root>/run/bot/<number>-<name>.png (3840x2160);
 look at each one before using it (other sessions' screenshots can land in the same folder). Site A: the mesa with the
 waterfall, morning sun behind the camera (see the vs-screenshot-automation notes)."""
 import math
@@ -263,7 +263,7 @@ def workboat():
 
 
 def jetski():
-    on_water("jetski-yellow", "55-jetski", (-5, 1), (28, -7), (24, -9), 270, 1200, "l", (300, 500), up=.6, crew=1)
+    on_water("jetski-yellow", "55-jetski", (-5, 1), (28, -7), (24, -9), 270, 1200, "l", (250, 400), up=.6, crew=1)
 
 
 def shore(x):
@@ -289,7 +289,19 @@ def livestock():
     send(lines + ["wait 300", "slot 0", "cmd /shot gen 3 30"] + [q for i in range(6) for q in ("wait 250", f"mega 57-livestock-{'abcdef'[i]}")] + ["slot 1"])
 
 
-SHOTS = dict(lake=lake, workboat=workboat, jetski=jetski, launch=launch, livestock=livestock, colours=colours, camo=camo, finishes=finishes, portraits=portraits, rv=rv, clunker=clunker, pickup=pickup, tooltrailer=tooltrailer, sleepertrailer=sleepertrailer, garage=garage, trophytruck=trophytruck, convoy=convoy)
+def hero(ms=1150):
+    """The page's top picture (cropped to 1280x540): on the shore and on the water at once. Needs the lake."""
+    cam = Cam(CX + 28.5, 114, CZ + 20.5, 262)
+    lines = LAKELIGHT + ["fly"] + at_lake(28, 20, 262, -4, up=.6) + ["wait 900", "cmd /shot set game:air -26 0 2 -3 9 17", "cmd /shot mow 40"]   # the bushes on the left
+    for code, f, r, face, d, who, dy, crew in (
+            ("motorboat-blue", 15, 6.5, 168, 8, "a", "-1", 3), ("jetski-yellow", 24, 5, 172, 11, "c", "-1", 0), ("trophytruck-red", 8.3, -2.5, 150, 19, "b", "g", 0),
+            ("bulldozer-yellow", 18, -8.5, 140, 4, "d", "g", 0), ("dirtbike-green", 8, .3, 164, 18.5, "e", "g", 0)):
+        sf, sr = behind(f, r, face, d)
+        lines += [cam.place(code, sf, sr, face, dy), "wait 600", "cmd /shot rider 80 " + WHO[who], "wait 200"] + ([f"cmd /shot crew 80 {crew}", "wait 300"] if crew else [])
+    send(lines + ["wait 1000", "cmd /shot drive 80 2600 f", f"wait {ms}", "mega hero", "wait 300"] + CLEAR)
+
+
+SHOTS = dict(lake=lake, hero=hero, workboat=workboat, jetski=jetski, launch=launch, livestock=livestock, colours=colours, camo=camo, finishes=finishes, portraits=portraits, rv=rv, clunker=clunker, pickup=pickup, tooltrailer=tooltrailer, sleepertrailer=sleepertrailer, garage=garage, trophytruck=trophytruck, convoy=convoy)
 
 if __name__ == "__main__":
     send(SETUP)
