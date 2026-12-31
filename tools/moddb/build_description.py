@@ -135,7 +135,7 @@ def build(img_base, links):
         card("62-motorboat.jpg", "Work boat", "Work boat",
              "An open aluminium boat with an outboard motor, a flat deck, four seats and a 24-slot locker: 16 blocks/s, 22 on boost.", cols=2),
         card("63-jetski.jpg", "Jet ski", "Jet ski",
-             "The fastest and most nimble thing on the water, with room for two and a 6-slot hatch in front: 21 blocks/s, 30 on boost.", cols=2),
+             "The fastest and most nimble thing on the water, with room for two and a 6-slot hatch in front: 28 blocks/s, 42 on boost.", cols=2),
     ]) + "\n</div>"))
 
     out.append(section("Move the ground", '<div style="padding: 16px 20px 0;">\n<p style="margin: 0 0 8px;">The bulldozer works like a real one. The blade shaves the ground, '
@@ -264,7 +264,7 @@ def build(img_base, links):
         ("Bulldozer", "8, about 5 at work", "13.6-litre diesel four", "1", "&ndash;", "Light, cargo", "On tracks, turns on the spot; cuts, pushes and fills. Does not jump"),
         ("Tractor", "9, 4 to 5 at work", "3.9-litre diesel four", "1", "&ndash;", "Every trailer, all implements", "Slow and strong, turns within six blocks. Does not jump"),
         ("Work boat", "16 / 22 on water", "Four-stroke outboard", "4", "24 slots", "&ndash;", "Open and roomy, needs half a block of water. Has its own trailer"),
-        ("Jet ski", "21 / 30 on water", "Two-stroke twin", "2", "6 slots", "&ndash;", "Fast and nimble, steers only under throttle. Has its own trailer"),
+        ("Jet ski", "28 / 42 on water", "Two-stroke twin", "2", "6 slots", "&ndash;", "Fast and nimble, steers only under throttle. Has its own trailer"),
     ]
     th = f"padding: 7px 10px; text-align: left; color: {DARK};"
     table = ('<table style="width: 100%; min-width: 680px; border-collapse: collapse; font-size: 0.95em;">\n<tbody>\n'

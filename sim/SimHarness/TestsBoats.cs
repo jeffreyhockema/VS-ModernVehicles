@@ -143,5 +143,37 @@ namespace SimHarness
             }
             Add("B7", "boat trailers: one block of water lifts the boat off", pass, info.TrimEnd(' ', ';'), "0.05-0.5");
         }
+
+        static void B8_EngineSteady()
+        {
+            // full throttle, in turns, on boost and down a fall: the engine never touches its limiter, and held straight on its revs stand still
+            string info = ""; bool pass = true;
+            foreach (string v in Boats)
+            {
+                EngineSpec spec = EngineTrace.Spec(v);
+                (double lim, double lo, double hi, double top) Listen(TestTerrain terr, double x, Func<double, BikeState, BikeInput> rider, double seconds, double from)
+                {
+                    var r = Afloat(v, terr, x, rider); var e = new EngineAudio(spec); e.Reset();
+                    double lim = 0, lo = 1e9, hi = 0, top = 0; int limiter = spec.LayerCount - 1;
+                    for (double a = 0; a < seconds; a += r.Dt)
+                    {
+                        r.Run(r.Dt); BikeState c = r.Sim.Cur;
+                        e.Update((float)r.Dt, new EngineInput { Speed = c.Speed, Throttle = c.Throttle, RearSlip = c.RearSlip, EngineLoad = c.EngineLoad, Airborne = c.Airborne, Boosting = c.Boosting, Skimming = c.Skimming, TopSpeed = r.Tuning.BoostMaxSpeed });
+                        lim = Math.Max(lim, e.Weight[limiter]); top = Math.Max(top, e.Rpm);
+                        if (a > from) { lo = Math.Min(lo, e.Rpm); hi = Math.Max(hi, e.Rpm); }
+                    }
+                    return (lim, lo, hi, top / spec.RedlineRpm);
+                }
+                TestTerrain open = Sea(6, (x, z) => -5);
+                var n = Listen(open, 0, (a, s) => new BikeInput { Forward = true }, 20, 10);
+                var b = Listen(open, 0, (a, s) => new BikeInput { Forward = true, Sprint = true }, 20, 10);
+                var w = Listen(open, 0, (a, s) => new BikeInput { Forward = a % 7 < 6, Sprint = a % 9 > 4, Left = a % 4 < 1.5, Right = a % 4 > 2.5 }, 30, 30);
+                var f = Listen(new FnTerrain("fall", (x, z) => x < 60 ? -5 : -9, null, (x, z) => x < 60 ? 0.875 : -3.125), 5, (a, s) => new BikeInput { Forward = true, Sprint = true }, 10, 10);
+                double lim = Math.Max(Math.Max(n.lim, b.lim), Math.Max(w.lim, f.lim)), top = Math.Max(Math.Max(b.top, w.top), f.top);
+                bool ok = lim < 0.001 && top < 0.97 && n.hi / n.lo < 1.01 && b.hi / b.lo < 1.01 && b.lo > n.hi * 1.1;
+                info += $"{v}: limiter {F(lim, 2)}, {F(n.lo, 0)}-{F(n.hi, 0)} rpm, boost {F(b.lo, 0)}-{F(b.hi, 0)}, at most {F(100 * top, 0)} %; "; pass &= ok;
+            }
+            Add("B8", "boats: steady revs at full throttle, never on the limiter", pass, info.TrimEnd(' ', ';'), "0, within 1 %, < 97 % of the redline");
+        }
     }
 }

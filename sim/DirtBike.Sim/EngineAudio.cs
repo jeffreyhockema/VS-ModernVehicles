@@ -70,6 +70,11 @@ namespace DirtBike.Sim
         /// race bike). A keyboard's throttle is always wide open, so without it a truck screams through every gear.</summary>
         public float ShiftUp;
         /// <summary>
+        /// A boat's propeller or jet instead of wheels: the revs at full throttle as a share of the redline, at normal speed and
+        /// on boost. The water holds them there, steady, below the limiter, which is never heard. Empty: wheels.
+        /// </summary>
+        public float[] Prop = new float[0];
+        /// <summary>
         /// An electric motor geared straight to the wheels (the golf cart): no clutch revs at launch, no free-revving
         /// off the throttle in the air, no limiter (the limiter layer is never heard and needs no file). Idle is then
         /// only the rpm below which the motor's sound fades into the controller's hum.
@@ -118,6 +123,9 @@ namespace DirtBike.Sim
         {
             if (!(IdleRpm > 0) || !(RedlineRpm > IdleRpm)) throw new ArgumentException("engine: idle must be > 0 and below redline");
             if (ShiftUp < 0 || ShiftUp > 1) throw new ArgumentException("engine: shiftUp must be in 0..1");
+            Prop ??= new float[0];
+            if (Prop.Length != 0 && (Prop.Length != 2 || !(Prop[0] > 0) || Prop[0] > 0.95f || !(Prop[1] > 0) || Prop[1] > 0.95f))
+                throw new ArgumentException("engine: prop needs two shares of the redline up to 0.95");
             if (Stroke != 2 && Stroke != 4) throw new ArgumentException("engine: stroke must be 2 or 4");
             if (SoundRedline != 0 && !(SoundRedline > IdleRpm)) throw new ArgumentException("engine: soundRedline must be above idle");
             if (!(Crossfade > 0) || Crossfade > 1) throw new ArgumentException("engine: crossfade must be in (0, 1]");
@@ -220,7 +228,8 @@ namespace DirtBike.Sim
             sinceShift += dt;
 
             float target;
-            if (free)
+            if (Spec.Prop.Length == 2) target = PropRpm(thr, Math.Abs(inp.Speed) / top, inp.Boosting, inp.Airborne);
+            else if (free)
             {
                 target = thr > 0.3f ? red * 1.02f : idle * 1.15f;
                 if (Spec.Electric) target = thr > 0.3f ? red * 0.97f : Clamp(WheelRpm(Gear, v, top), idle, red);
@@ -264,6 +273,7 @@ namespace DirtBike.Sim
             // snapping them
             float rate = free ? (target > Rpm ? 7f : 3.5f) : sinceShift < 0.4f ? 8f : 20f;
             if (Spec.Cvt && !free) rate = target > Rpm ? 5f : thr > 0.1f ? 2.2f : 3f;   // the sheaves take their time
+            if (Spec.Prop.Length == 2) rate = target > Rpm ? 4f : 3f;
             if (Spec.Lug > 0) rate = target > Rpm ? 1.7f : thr > 0.1f ? 2.6f : 1.5f;            // a heavy flywheel
             Rpm += (target - Rpm) * Exp1(dt, rate);
             Rpm = Clamp(Rpm, idle * 0.85f, red);
@@ -311,6 +321,22 @@ namespace DirtBike.Sim
             float clutch = idle + thr * 0.42f * span;
             float t = Math.Max(clutch, Clamp(want, lo, hi));
             return t > red ? red * 1.02f : t;
+        }
+
+        /// <summary>
+        /// The rpm a propeller lets the engine turn: set by the throttle, a little lower while the hull is still slow and heavy,
+        /// then steady. Out of the water (in the air) it races a little. What the wheels report as slip is only the wake here.
+        /// </summary>
+        float PropRpm(float thr, float road, bool boosting, bool air)
+        {
+            float idle = Spec.IdleRpm, red = Spec.RedlineRpm;
+            // another player's boost is not known, only the speed
+            float fast = boosting ? 1f : Clamp((road - 0.82f) / 0.1f, 0, 1);
+            float full = red * (Spec.Prop[0] + (Spec.Prop[1] - Spec.Prop[0]) * fast);
+            float way = 0.8f + 0.2f * Clamp(road / 0.6f, 0, 1);
+            float t = idle + (float)Math.Pow(thr, 0.7) * (full * way - idle);
+            if (air && thr > 0.3f) t *= 1.08f;
+            return Math.Min(Math.Max(t, idle * (1f + 0.4f * Clamp(road, 0, 1))), red * 0.96f);
         }
 
         /// <summary>The turbo spools up with load and revs; shutting the throttle on boost blows it off.</summary>

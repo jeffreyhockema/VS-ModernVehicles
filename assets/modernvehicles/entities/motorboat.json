@@ -32,7 +32,7 @@
 			storage: { slots: 24, title: "modernvehicles:storage-motorboat", box: { x1: 21, y1: 5.5, z1: -2, x2: 31.5, y2: 14, z2: 18 } },
 			lights: { x: -24.5, y: 20.1, z: 8, color: "#f4f6ff" },
 			exhaust: { x: 41, y: 11.3, z: 8 },
-			// a four-stroke twin: the sport UTV's, on the one gear of an outboard
+			// a four-stroke twin: the sport UTV's, on a propeller: full throttle holds steady revs (prop: share of the redline, normal and boost)
 			engine: {
 				sounds: "modernvehicles:sounds/engine/utv/",
 				stroke: 4, idle: 1250, redline: 8500, crossfade: 0.3,
@@ -41,7 +41,7 @@
 				xfadeOn: [0.00, 0.05, 0.08, 0.02, -0.01], xfadeOnRatio: [1.23, 1.23, 1.23, 1.20, 1.25],
 				xfadeOff: [0.08, -0.06, 0.07, -0.01, -0.09], xfadeOffRatio: [0.85, 1.36, 1.41, 1.32, 1.31],
 				xfadeLoad: [-0.02, 0.04, 0.19, -0.16, -0.03, 0.14], xfadeLoadRatio: [0.40, 0.44, 0.36, 0.41, 0.46, 0.48],
-				gears: [0.45, 1.25], cvt: true,
+				gears: [0.45, 1.25], cvt: true, prop: [0.67, 0.86],
 				shiftTime: 0.10, popRate: 0.35, pops: 16, starts: 3, startTime: 1.8
 			}
 		}

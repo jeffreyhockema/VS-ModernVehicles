@@ -78,6 +78,7 @@ namespace SimHarness
             s.BlowOff = Num("blowOff", s.BlowOff);
             s.Lug = Num("lug", s.Lug);
             s.ShiftUp = Num("shiftUp", s.ShiftUp);
+            s.Prop = Arr("prop", s.Prop);
             s.Validate();
             return s;
         }

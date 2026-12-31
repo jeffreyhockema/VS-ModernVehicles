@@ -218,6 +218,7 @@ namespace DirtBike
                 s.Cvt = e["cvt"].AsBool(s.Cvt);
                 s.Lug = e["lug"].AsFloat(s.Lug);
                 s.ShiftUp = e["shiftUp"].AsFloat(s.ShiftUp);
+                s.Prop = e["prop"].AsArray<float>(s.Prop);
                 s.Electric = e["electric"].AsBool(s.Electric);
                 s.BlowOff = e["blowOff"].AsFloat(s.BlowOff);
                 s.Validate();

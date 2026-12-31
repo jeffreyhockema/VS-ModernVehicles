@@ -16,8 +16,8 @@
 			scale: { },
 			set: {
 				Hull: 1, HullJet: 1, HullDraft: 0.22, HullProp: -1.1, HullTrim: 9, HullPlane: 0.5, HullGrip: 1.7, HullBob: 1.1,
-				MaxSpeed: 21, BoostMaxSpeed: 30, Acceleration: 10, BoostAcceleration: 13,
-				ReverseMaxSpeed: 3, ReverseAcceleration: 4, BrakeDeceleration: 10, CoastDrag: 0.35,
+				MaxSpeed: 28, BoostMaxSpeed: 42, Acceleration: 12, BoostAcceleration: 17,
+				ReverseMaxSpeed: 3, ReverseAcceleration: 4, BrakeDeceleration: 10, CoastDrag: 0.4,
 				TurnRateLowSpeed: 2.1, TurnRateHighSpeed: 1.35, SteerResponsiveness: 6,
 				StepHeight: 0.5, MomentumStepHeight: 0.5,
 				WheelFront: 0.95, WheelRear: -0.9, TrackHalf: 0.28,
@@ -32,7 +32,7 @@
 			storage: { slots: 6, title: "modernvehicles:storage-jetski", box: { x1: -14, y1: 11, z1: 3, x2: -4.5, y2: 15.5, z2: 13 } },
 			lights: { x: -14, y: 11, z: 8, color: "#f4f6ff" },
 			exhaust: { x: 26.4, y: 4.5, z: 3 },
-			// the snowmobile's two-stroke twin
+			// the snowmobile's two-stroke twin, on a water jet: full throttle holds steady revs (prop: share of the redline, normal and boost)
 			engine: {
 				sounds: "modernvehicles:sounds/engine/snowmobile/",
 				stroke: 2, idle: 1500, redline: 8300, crossfade: 0.3,
@@ -41,7 +41,7 @@
 				xfadeOn: [0.01, 0.05, 0.14, 0.10, -0.03, 0.04], xfadeOnRatio: [1.24, 1.26, 1.22, 1.21, 1.20, 1.15],
 				xfadeOff: [-0.05, -0.35, 0.15, 0.16, 0.26], xfadeOffRatio: [0.72, 1.40, 1.47, 1.34, 1.32],
 				xfadeLoad: [-0.30, -0.22, -0.19, 0.19, -0.05, 0.07, 0.09], xfadeLoadRatio: [0.36, 0.41, 0.32, 0.39, 0.43, 0.47, 0.41],
-				gears: [0.4, 1.2], cvt: true,
+				gears: [0.4, 1.2], cvt: true, prop: [0.80, 0.93],
 				shiftTime: 0.10, popRate: 0.4, pops: 16, starts: 3, startTime: 1.8
 			}
 		}
